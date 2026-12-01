@@ -2,6 +2,3 @@
 /demo.sqlite3-journal
 /demo.sqlite3-shm
 /demo.sqlite3-wal
-
-venv/
-__pycache__/
