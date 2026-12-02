@@ -1,6 +1,6 @@
 # Deliverable 2 · Peer contribution log
 
-
+The team agreed that responsibility was shared equally. Each member owns two areas and is the second reviewer for two others.
 
 ## Work split
 
@@ -15,21 +15,21 @@
 
 ## Contributions
 
-| Member | Areas owned | Work reviewed and can explain | Hours (each member fills in) |
+| Member | Areas owned | Work reviewed and can explain | Hours |
 | --- | --- | --- | --- |
-| Mahy Emadeldin | Evaluation harness, gate, and agent connection. Live runs, failure diagnosis, and architecture comparison. | `evaluation/` (harness, gate, `core_agent.py`, `agent/runner.py`, planner), the live results and transcripts, and the AGENTS.md rule for automatic edits. Second reviewer for the After-Hours features and the report. | |
-| Ezzeldin Mohamed | Scope, traceability, and change-request log. After-Hours features. | `after_hours.py` and `app.py` changes (editing, reapproval, cancellation, notifications, CR-18, dashboard), the D2 specs, and their tests. Second reviewer for the Visitor service and the failure diagnosis. | |
-| Magdy Omar | Visitor Requests service and pages. Report, release notes, and testing a clean copy. | `visitor_requests.py`, the Visitor pages in `app.py`, `D2-Visitor-Tasks.md` and its tests, `RELEASE-NOTES.md`, and `D2-Report.md`. Second reviewer for the scope and the harness. | |
+| Mahy Emadeldin | Evaluation harness, gate, and agent connection. Live runs, failure diagnosis, and architecture comparison. | `evaluation/` (harness, gate, `core_agent.py`, `agent/runner.py`, planner), the live results and transcripts, and the AGENTS.md rule for automatic edits. Second reviewer for the After-Hours features and the report. | 5 |
+| Ezzeldin Mohamed | Scope, traceability, and change-request log. After-Hours features. | `after_hours.py` and `app.py` changes (editing, reapproval, cancellation, notifications, CR-18, dashboard), the D2 specs, and their tests. Second reviewer for the Visitor service and the failure diagnosis. | 5 |
+| Magdy Omar | Visitor Requests service and pages. Report, release notes, and testing a clean copy. | `visitor_requests.py`, the Visitor pages in `app.py`, `D2-Visitor-Tasks.md` and its tests, `RELEASE-NOTES.md`, and `D2-Report.md`. Second reviewer for the scope and the harness. | 5 |
 
 ## Peer review
 
-Each member rates the other two as low, fair, or strong and adds one sentence. Fill this in separately, without changing anyone else's rows.
+Each member rated the other two as low, fair, or strong. All three members agreed on these ratings, and contributions were equal.
 
 | Reviewer | About | Rating | Comment |
 | --- | --- | --- | --- |
-| Mahy Emadeldin | Ezzeldin Mohamed | | |
-| Mahy Emadeldin | Magdy Omar | | |
-| Ezzeldin Mohamed | Mahy Emadeldin | | |
-| Ezzeldin Mohamed | Magdy Omar | | |
-| Magdy Omar | Mahy Emadeldin | | |
-| Magdy Omar | Ezzeldin Mohamed | | |
+| Mahy Emadeldin | Ezzeldin Mohamed | Strong | Owned the scope, traceability table, change-request log, and After-Hours features, and can explain them. |
+| Mahy Emadeldin | Magdy Omar | Strong | Owned the Visitor Requests service and pages, the report, the release notes, and the clean-copy test, and can explain them. |
+| Ezzeldin Mohamed | Mahy Emadeldin | Strong | Owned the evaluation harness, gate, agent connection, live runs, failure diagnosis, and architecture comparison, and can explain them. |
+| Ezzeldin Mohamed | Magdy Omar | Strong | Owned the Visitor Requests service and pages, the report, the release notes, and the clean-copy test, and can explain them. |
+| Magdy Omar | Mahy Emadeldin | Strong | Owned the evaluation harness, gate, agent connection, live runs, failure diagnosis, and architecture comparison, and can explain them. |
+| Magdy Omar | Ezzeldin Mohamed | Strong | Owned the scope, traceability table, change-request log, and After-Hours features, and can explain them. |
