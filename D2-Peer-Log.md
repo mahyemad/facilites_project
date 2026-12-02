@@ -1,24 +1,25 @@
-# Deliverable 2 · Peer contribution log
+# D2 Peer Contribution Log
 
-The team agreed that responsibility was shared equally. Each member owns separate areas, with one harder area and one lighter area each. Each member can explain their areas in the defense, including any code written by an agent.
+CS495 · Facilities After-Hours Access and Visitor Requests
 
-## Work split
+## Mahy Emadeldin
 
-| Member | Harder area | Lighter area |
-| --- | --- | --- |
-| Mahy Emadeldin | Evaluation harness, regression gate, and agent connection (`evaluation/`, `core_agent.py`, `agent/runner.py`, Docker sandbox) | Visitor Requests service and pages (`visitor_requests.py`, Visitor pages, `D2-Visitor-Tasks.md`, and their tests) |
-| Ezzeldin Mohamed | After-Hours features: editing and reapproval, cancellation, notifications, Facilities history, and the CR-18 version check (`after_hours.py`, After-Hours pages, and their tests) | Scope, traceability table, and change-request log (`D2-Traceability.md`, `D2-Change-Request-Log.md`, `D2-After-Hours-Tasks.md`) |
-| Magdy Omar | Live runs, failure diagnosis, and architecture comparison (baseline, gate demonstration, planner comparison, fix reruns, `evaluation/results/`) | Report, release notes, page layout and navigation, and the clean-copy test (`D2-Report.md`, `RELEASE-NOTES.md`, `README.md`) |
+**Evaluation harness and Visitor Requests**
 
-## Peer review
+Owned the evaluation harness, regression gate, and Docker sandbox, and connected the team's Lab 6 agent to Gemini through the harness. Reviewed the Visitor Requests service and pages, their task specs, and the acceptance checks for submission, owner-only access, Facilities decisions, and notifications.
 
-Each member rated the other two as low, fair, or strong. All three members agreed on these ratings, and contributions were equal.
+## Ezzeldin Mohamed
 
-| Reviewer | About | Rating | Comment |
-| --- | --- | --- | --- |
-| Mahy Emadeldin | Ezzeldin Mohamed | Strong | Owned the After-Hours features and the scope, traceability table, and change-request log, and can explain them. |
-| Mahy Emadeldin | Magdy Omar | Strong | Owned the live runs, failure diagnosis, architecture comparison, report, and release notes, and can explain them. |
-| Ezzeldin Mohamed | Mahy Emadeldin | Strong | Owned the evaluation harness, gate, agent connection, and the Visitor Requests service and pages, and can explain them. |
-| Ezzeldin Mohamed | Magdy Omar | Strong | Owned the live runs, failure diagnosis, architecture comparison, report, and release notes, and can explain them. |
-| Magdy Omar | Mahy Emadeldin | Strong | Owned the evaluation harness, gate, agent connection, and the Visitor Requests service and pages, and can explain them. |
-| Magdy Omar | Ezzeldin Mohamed | Strong | Owned the After-Hours features and the scope, traceability table, and change-request log, and can explain them. |
+**After-Hours features and requirements traceability**
+
+Owned the After-Hours changes for editing and reapproval, cancellation, notifications, the Facilities history, and the CR-18 version check, along with their tests. Kept the traceability table, change-request log, and D2 task specs aligned with the requirements PDFs.
+
+## Magdy Omar
+
+**Live evaluation, report, and release**
+
+Owned the live baseline, gate demonstration, planner comparison, failure diagnosis, and fix reruns. Prepared the report, release notes, and page layout, and checked that a clean copy runs from the README and passes the automated checks.
+
+## Shared review
+
+Each member reviews their own areas, and the team reviews the agent-generated changes and evaluation results together before submission.
