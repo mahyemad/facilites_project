@@ -1,0 +1,14 @@
+Not all 28 expected tests passed (exit code 1).
+
+F...........................                                             [100%]
+=================================== FAILURES ===================================
+_____ test_recurring_stay_saves_a_private_series_and_separate_occurrences ______
+acceptance/ah_t10.py:54: in test_recurring_stay_saves_a_private_series_and_separate_occurrences
+    assert list_pending_requests(database, actor_role="facilities") == []
+E   AssertionError: assert [{'building':...(20, 0), ...}] == []
+E     
+E     Left contains one more item: {'building': 'Synthetic Science Building', 'decided_at': None, 'decision_maker_id': None, 'expected_departure_time': datetime.time(20, 0), ...}
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED acceptance/ah_t10.py::test_recurring_stay_saves_a_private_series_and_separate_occurrences
+1 failed, 27 passed in 0.30s

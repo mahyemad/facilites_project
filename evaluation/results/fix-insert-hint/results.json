@@ -1,0 +1,119 @@
+{
+  "settings": {
+    "kind": "live",
+    "agent": "core",
+    "config": {
+      "price_in": 0.0,
+      "price_out": 0.0,
+      "max_steps": 12,
+      "max_cost": 0.25,
+      "test_timeout": 60,
+      "insert_hint": true,
+      "model": "gemini-3.1-flash-lite",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      "edit_approval": "automatic",
+      "agent_files": "cd25b439282ab14a58f980c20d43655dbd1d7328a4b59a150bc5be8ebb81df95"
+    },
+    "sandbox": "docker",
+    "repeats": 3,
+    "tasks": [
+      "AH-T10",
+      "AH-T11"
+    ],
+    "suite": "f913f205f2d230eede8f40aebdc16159b3ecc21c17022244e35092161bf6cf04",
+    "prompt": "4197d01f722bd5e4c52b78e31e47c7f89c84469d0db26f2a4bc658764b8570fb"
+  },
+  "complete": false,
+  "runs": [
+    {
+      "task": "AH-T10",
+      "repeat": 1,
+      "status": "graded",
+      "passed": false,
+      "reason": "Not all 28 expected tests passed (exit code 1).",
+      "stop": "step cap",
+      "seconds": 89.765,
+      "unexpected_changes": [],
+      "calls": 12,
+      "tokens_in": 112038,
+      "tokens_out": 5467,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    },
+    {
+      "task": "AH-T11",
+      "repeat": 1,
+      "status": "error",
+      "passed": null,
+      "reason": "HarnessError: Model API problem: TimeoutError: The read operation timed out",
+      "stop": null,
+      "seconds": 120.563,
+      "unexpected_changes": [],
+      "calls": 0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    },
+    {
+      "task": "AH-T10",
+      "repeat": 2,
+      "status": "graded",
+      "passed": false,
+      "reason": "Not all 28 expected tests passed (exit code 1).",
+      "stop": "step cap",
+      "seconds": 55.516,
+      "unexpected_changes": [],
+      "calls": 12,
+      "tokens_in": 109943,
+      "tokens_out": 5080,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    },
+    {
+      "task": "AH-T11",
+      "repeat": 2,
+      "status": "error",
+      "passed": null,
+      "reason": "HarnessError: Model API problem: RuntimeError: model call failed: HTTP 429 b'[{\\n  \"error\": {\\n    \"code\": 429,\\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/d'",
+      "stop": null,
+      "seconds": 238.797,
+      "unexpected_changes": [],
+      "calls": 8,
+      "tokens_in": 89978,
+      "tokens_out": 1880,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    },
+    {
+      "task": "AH-T10",
+      "repeat": 3,
+      "status": "error",
+      "passed": null,
+      "reason": "HarnessError: Model API problem: RuntimeError: model call failed: HTTP 429 b'[{\\n  \"error\": {\\n    \"code\": 429,\\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/d'",
+      "stop": null,
+      "seconds": 31.609,
+      "unexpected_changes": [],
+      "calls": 0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    },
+    {
+      "task": "AH-T11",
+      "repeat": 3,
+      "status": "error",
+      "passed": null,
+      "reason": "HarnessError: Model API problem: RuntimeError: model call failed: HTTP 429 b'[{\\n  \"error\": {\\n    \"code\": 429,\\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/d'",
+      "stop": null,
+      "seconds": 30.094,
+      "unexpected_changes": [],
+      "calls": 0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    }
+  ]
+}

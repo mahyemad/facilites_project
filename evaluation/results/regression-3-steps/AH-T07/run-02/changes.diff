@@ -1,0 +1,40 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -11,6 +11,16 @@
+     try:
+         conn.execute("BEGIN IMMEDIATE")
+         with conn:
++            conn.execute(
++                """
++                CREATE TABLE IF NOT EXISTS notifications (
++                    id INTEGER PRIMARY KEY,
++                    student_id TEXT,
++                    reference TEXT,
++                    status TEXT
++                )
++                """
++            )
+             conn.execute(
+                 """
+                 CREATE TABLE IF NOT EXISTS requests (
+@@ -241,6 +251,10 @@
+         )
+         if cursor.rowcount == 0:
+             return False
++        
++        student_id = conn.execute("SELECT student_id FROM requests WHERE reference = ?", (reference,)).fetchone()[0]
++        conn.execute("INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)", (student_id, reference, "Approved"))
++
+         conn.execute(
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+             "VALUES (?, ?, ?, ?, ?)",
+@@ -296,6 +310,9 @@
+     
+     rejected = cursor.rowcount > 0
+     if rejected:
++        student_id = conn.execute("SELECT student_id FROM requests WHERE reference = ?", (reference,)).fetchone()[0]
++        conn.execute("INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)", (student_id, reference, "Rejected"))
++
+         conn.execute(
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+             "VALUES (?, ?, ?, ?, ?)",

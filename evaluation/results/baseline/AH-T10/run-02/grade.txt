@@ -1,0 +1,17 @@
+Not all 28 expected tests passed (exit code 1).
+
+F...........................                                             [100%]
+=================================== FAILURES ===================================
+_____ test_recurring_stay_saves_a_private_series_and_separate_occurrences ______
+acceptance/ah_t10.py:60: in test_recurring_stay_saves_a_private_series_and_separate_occurrences
+    assert get_recurring_request(database, reference, student_id="student-a") == saved
+E   AssertionError: assert {'end_date': ..., 12, 7), ...} == {'end_date': ..., 12, 7), ...}
+E     
+E     Omitting 3 identical items, use -vv to show
+E     Differing items:
+E     {'status': 'Approved'} != {'status': 'Pending Approval'}
+E     {'occurrences': [{'building': 'Synthetic Science Building', 'decided_at': '2026-12-01T12:00:00+02:00', 'decision_maker...ience Building', 'decided_at': None, 'decision_maker_id': None, 'expected_departure_time': datetime.time(20, 0), ...}]} != {'occurrences': [{'building': 'Synthetic Science Building', 'decided_at': None, 'decision_maker_id': None, 'expected_d...ience Building', 'decided_at': None, 'decision_maker_id': None, 'expected_departure_time': datetime.time(20, 0), ...}]}
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED acceptance/ah_t10.py::test_recurring_stay_saves_a_private_series_and_separate_occurrences
+1 failed, 27 passed in 0.28s

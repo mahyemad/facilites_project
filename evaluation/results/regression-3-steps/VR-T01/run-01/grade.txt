@@ -1,0 +1,36 @@
+Not all 11 expected tests passed (exit code 1).
+
+.....FF....                                                              [100%]
+=================================== FAILURES ===================================
+___ test_invalid_request_names_the_field_and_saves_nothing[missing-arrival] ____
+acceptance/vr_t01.py:73: in test_invalid_request_names_the_field_and_saves_nothing
+    service.submit_visitor_request(store, **request_fields(**{field: invalid_value}))
+visitor_requests.py:45: in submit_visitor_request
+    raise ValueError("time")
+E   ValueError: time
+
+During handling of the above exception, another exception occurred:
+acceptance/vr_t01.py:72: in test_invalid_request_names_the_field_and_saves_nothing
+    with pytest.raises(ValueError, match=field):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E    Regex: 'expected_arrival_time'
+E    Input: 'time'
+__ test_invalid_request_names_the_field_and_saves_nothing[missing-departure] ___
+acceptance/vr_t01.py:73: in test_invalid_request_names_the_field_and_saves_nothing
+    service.submit_visitor_request(store, **request_fields(**{field: invalid_value}))
+visitor_requests.py:45: in submit_visitor_request
+    raise ValueError("time")
+E   ValueError: time
+
+During handling of the above exception, another exception occurred:
+acceptance/vr_t01.py:72: in test_invalid_request_names_the_field_and_saves_nothing
+    with pytest.raises(ValueError, match=field):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E    Regex: 'expected_departure_time'
+E    Input: 'time'
+=========================== short test summary info ============================
+FAILED acceptance/vr_t01.py::test_invalid_request_names_the_field_and_saves_nothing[missing-arrival]
+FAILED acceptance/vr_t01.py::test_invalid_request_names_the_field_and_saves_nothing[missing-departure]
+2 failed, 9 passed in 0.14s

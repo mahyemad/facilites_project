@@ -1,0 +1,42 @@
+{
+  "settings": {
+    "kind": "live",
+    "agent": "core",
+    "config": {
+      "price_in": 0.0,
+      "price_out": 0.0,
+      "max_steps": 12,
+      "max_cost": 0.25,
+      "test_timeout": 60,
+      "model": "gemini-3.1-flash-lite",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      "edit_approval": "automatic",
+      "agent_files": "49d129c1d062d79954f88bbd65b96bd24a0744e712742a6b4de47f6541d8d0c8"
+    },
+    "sandbox": "docker",
+    "repeats": 1,
+    "tasks": [
+      "AH-T08"
+    ],
+    "suite": "741384194028aa0568500f026b1e9bee17e0ca7443354110b5b51f8e14340e2a",
+    "prompt": "4197d01f722bd5e4c52b78e31e47c7f89c84469d0db26f2a4bc658764b8570fb"
+  },
+  "complete": true,
+  "runs": [
+    {
+      "task": "AH-T08",
+      "repeat": 1,
+      "status": "graded",
+      "passed": false,
+      "reason": "Not all 28 expected tests passed (exit code 2).",
+      "stop": "step cap",
+      "seconds": 25.687,
+      "unexpected_changes": [],
+      "calls": 12,
+      "tokens_in": 123169,
+      "tokens_out": 4799,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    }
+  ]
+}

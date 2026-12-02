@@ -1,0 +1,100 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -115,6 +115,97 @@
+     return request["status"] in CHANGEABLE_STATUSES and not _has_started(request, now)
+ 
+ 
++def get_dashboard(store_path, *, actor_role, as_of, stay_date):
++    if actor_role != "facilities":
++        raise PermissionError("Unauthorized")
++    as_of = _campus_timestamp(as_of)
++
++    with closing(_get_db(store_path)) as conn:
++        conn.row_factory = sqlite3.Row
++        
++        # Single-day requests
++        single_day_reqs = conn.execute(
++            "SELECT * FROM requests WHERE parent_reference IS NULL AND end_date IS NULL"
++        ).fetchall()
++        
++        # All requests (for upcoming)
++        all_reqs = conn.execute("SELECT * FROM requests").fetchall()
++        
++        # 1. status_counts
++        statuses = ["Pending Approval", "Approved", "Rejected", "Cancelled"]
++        counts = {s: 0 for s in statuses}
++        for r in single_day_reqs:
++            counts[r["status"]] += 1
++        
++        # 2. Groupings
++        def get_groups(key_field):
++            groups = {}
++            for r in single_day_reqs:
++                val = r[key_field].strip()
++                groups[val] = groups.get(val, 0) + 1
++            sorted_items = sorted(groups.items(), key=lambda x: (-x[1], x[0]))
++            return [{"value": v, "count": c} for v, c in sorted_items]
++
++        by_day = []
++        days = sorted(list(set(date.fromisoformat(r["stay_date"]) for r in single_day_reqs)))
++        for d in days:
++            c = sum(1 for r in single_day_reqs if date.fromisoformat(r["stay_date"]) == d)
++            by_day.append({"value": d, "count": c})
++
++        # 3. approved_stays
++        approved_stays = []
++        for r in single_day_reqs:
++            if r["status"] == "Approved" and date.fromisoformat(r["stay_date"]) == stay_date:
++                approved_stays.append(r)
++        approved_stays.sort(key=lambda r: r["start_time"])
++
++        def to_stay_fields(r):
++            return {
++                "reference": r["reference"],
++                "student_id": r["student_id"],
++                "stay_date": date.fromisoformat(r["stay_date"]),
++                "start_time": time.fromisoformat(r["start_time"]),
++                "expected_departure_time": time.fromisoformat(r["expected_departure_time"]),
++                "building": r["building"],
++                "room": r["room"],
++            }
++
++        # 4. upcoming_occurrences
++        upcoming_occurrences = []
++        for r in all_reqs:
++            if r["parent_reference"] and not _has_started(r, as_of):
++                item = to_stay_fields(r)
++                item["parent_reference"] = r["parent_reference"]
++                item["status"] = r["status"]
++                upcoming_occurrences.append(item)
++        upcoming_occurrences.sort(key=lambda r: (r["stay_date"], r["start_time"]))
++
++        # 5. upcoming_cancellations
++        upcoming_cancellations = []
++        for r in single_day_reqs:
++            if r["status"] == "Cancelled" and not _has_started(r, as_of):
++                hist = conn.execute(
++                    "SELECT decided_at, from_status FROM request_history WHERE reference = ? AND to_status = 'Cancelled' ORDER BY decided_at DESC LIMIT 1",
++                    (r["reference"],)
++                ).fetchone()
++                if hist:
++                    item = to_stay_fields(r)
++                    item["from_status"] = hist["from_status"]
++                    item["cancelled_at"] = datetime.fromisoformat(hist["decided_at"])
++                    upcoming_cancellations.append(item)
++        upcoming_cancellations.sort(key=lambda r: r["cancelled_at"], reverse=True)
++
++        return {
++            "status_counts": counts,
++            "by_day": by_day,
++            "by_building": get_groups("building"),
++            "by_reason": get_groups("reason"),
++            "approved_stays": [to_stay_fields(r) for r in approved_stays],
++            "upcoming_occurrences": upcoming_occurrences,
++            "upcoming_cancellations": upcoming_cancellations,
++        }
++
++
+ def _add_notification(conn, reference, event, created_at):
+     """Notify the owner, using the request's current status."""
+     conn.execute(

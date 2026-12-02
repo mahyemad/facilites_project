@@ -1,0 +1,57 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -11,6 +11,17 @@
+     try:
+         conn.execute("BEGIN IMMEDIATE")
+         with conn:
++            conn.execute(
++                """
++                CREATE TABLE IF NOT EXISTS notifications (
++                    notification_id INTEGER PRIMARY KEY AUTOINCREMENT,
++                    student_id TEXT,
++                    reference TEXT,
++                    status TEXT,
++                    created_at TIMESTAMP
++                )
++                """
++            )
+             conn.execute(
+                 """
+                 CREATE TABLE IF NOT EXISTS requests (
+@@ -66,6 +77,12 @@
+         raise
+     return conn
+ 
++def _add_notification(conn, student_id, reference, status):
++    conn.execute(
++        "INSERT INTO notifications (student_id, reference, status, created_at) VALUES (?, ?, ?, ?)",
++        (student_id, reference, status, datetime.now(timezone.utc).isoformat())
++    )
++
+ def _campus_timestamp(value):
+     if value.utcoffset() is None:
+         raise ValueError("Timestamp must be timezone-aware")
+@@ -235,6 +252,15 @@
+     timestamp = _campus_timestamp(decided_at).isoformat()
+     with closing(_get_db(store_path)) as conn, conn:
+         cursor = conn.execute(
++            "SELECT student_id FROM requests WHERE reference = ? AND status = 'Pending Approval'",
++            (reference,),
++        )
++        row = cursor.fetchone()
++        if not row:
++            return False
++        student_id = row["student_id"]
++        
++        cursor = conn.execute(
+             "UPDATE requests SET status = 'Approved', decision_maker_id = ?, decided_at = ? "
+             "WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL",
+             (actor_id, timestamp, reference),
+@@ -246,6 +272,7 @@
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, timestamp, "Pending Approval", "Approved"),
+         )
++        _add_notification(conn, student_id, reference, "Approved")
+         return True
+ 
+ 

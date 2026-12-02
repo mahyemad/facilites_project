@@ -1,0 +1,73 @@
+Not all 66 expected tests passed (exit code 1).
+
+FFFFFFF..F........................................................       [100%]
+=================================== FAILURES ===================================
+________________ test_version_changes_only_when_details_change _________________
+acceptance/ah_t12.py:79: in test_version_changes_only_when_details_change
+    assert version(store, reference) == 2
+E   AssertionError: assert 1 == 2
+E    +  where 1 = version(PosixPath('/tmp/pytest-of-nobody/pytest-0/test_version_changes_only_when0/versions.sqlite3'), '5d5651e6-df6e-4f25-bff2-af5afd4fa83e')
+_____________ test_outdated_decision_changes_nothing[edit-approve] _____________
+acceptance/ah_t12.py:97: in test_outdated_decision_changes_nothing
+    assert decide(store, reference, action, expected_version=reviewed) is False
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t12.py:52: in decide
+    return service.approve_request(store, reference, **REVIEWER, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: approve_request() got an unexpected keyword argument 'expected_version'
+_____________ test_outdated_decision_changes_nothing[edit-reject] ______________
+acceptance/ah_t12.py:97: in test_outdated_decision_changes_nothing
+    assert decide(store, reference, action, expected_version=reviewed) is False
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t12.py:53: in decide
+    return service.reject_request(
+E   TypeError: reject_request() got an unexpected keyword argument 'expected_version'
+__________ test_outdated_decision_changes_nothing[edit_room-approve] ___________
+acceptance/ah_t12.py:97: in test_outdated_decision_changes_nothing
+    assert decide(store, reference, action, expected_version=reviewed) is False
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t12.py:52: in decide
+    return service.approve_request(store, reference, **REVIEWER, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: approve_request() got an unexpected keyword argument 'expected_version'
+___________ test_outdated_decision_changes_nothing[edit_room-reject] ___________
+acceptance/ah_t12.py:97: in test_outdated_decision_changes_nothing
+    assert decide(store, reference, action, expected_version=reviewed) is False
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t12.py:53: in decide
+    return service.reject_request(
+E   TypeError: reject_request() got an unexpected keyword argument 'expected_version'
+___________ test_version_from_before_reapproval_is_outdated[approve] ___________
+acceptance/ah_t12.py:106: in test_version_from_before_reapproval_is_outdated
+    assert decide(store, reference, "approve", expected_version=reviewed) is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t12.py:52: in decide
+    return service.approve_request(store, reference, **REVIEWER, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: approve_request() got an unexpected keyword argument 'expected_version'
+___________ test_version_from_before_reapproval_is_outdated[reject] ____________
+acceptance/ah_t12.py:106: in test_version_from_before_reapproval_is_outdated
+    assert decide(store, reference, "approve", expected_version=reviewed) is True
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t12.py:52: in decide
+    return service.approve_request(store, reference, **REVIEWER, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: approve_request() got an unexpected keyword argument 'expected_version'
+_________________ test_existing_request_starts_at_version_one __________________
+acceptance/ah_t12.py:137: in test_existing_request_starts_at_version_one
+    assert decide(store, "legacy", "approve", expected_version=2) is False
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t12.py:52: in decide
+    return service.approve_request(store, reference, **REVIEWER, **options)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: approve_request() got an unexpected keyword argument 'expected_version'
+=========================== short test summary info ============================
+FAILED acceptance/ah_t12.py::test_version_changes_only_when_details_change - ...
+FAILED acceptance/ah_t12.py::test_outdated_decision_changes_nothing[edit-approve]
+FAILED acceptance/ah_t12.py::test_outdated_decision_changes_nothing[edit-reject]
+FAILED acceptance/ah_t12.py::test_outdated_decision_changes_nothing[edit_room-approve]
+FAILED acceptance/ah_t12.py::test_outdated_decision_changes_nothing[edit_room-reject]
+FAILED acceptance/ah_t12.py::test_version_from_before_reapproval_is_outdated[approve]
+FAILED acceptance/ah_t12.py::test_version_from_before_reapproval_is_outdated[reject]
+FAILED acceptance/ah_t12.py::test_existing_request_starts_at_version_one - Ty...
+8 failed, 58 passed in 1.12s

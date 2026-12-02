@@ -1,0 +1,42 @@
+{
+  "AH-T04": {
+    "fingerprint": "8d5f9ba32027af2af5dca9fb578875e803bfe115399b7aef942ff0d921ad1b81",
+    "expected_tests": 16
+  },
+  "AH-T06": {
+    "fingerprint": "8c780b034a5d817071cf126437044d30a1dd028b32856ae980bf38fe6947556f",
+    "expected_tests": 27
+  },
+  "AH-T07": {
+    "fingerprint": "9efc28b49820ed299c460e222b4a6f28fdb2e7d0ab3b67c75ae867ea5cdc77b4",
+    "expected_tests": 28
+  },
+  "AH-T08": {
+    "fingerprint": "7f47231ad81905f1aec413db06e556ea83066f86df5614cdbeb1268333fc9c4e",
+    "expected_tests": 28
+  },
+  "AH-T09": {
+    "fingerprint": "209f1e8e41f8ad984fc072479fb019dc5c6e01d53d72adabc9c465f396711538",
+    "expected_tests": 28
+  },
+  "AH-T10": {
+    "fingerprint": "7c20470d8c8f4d130bdfe654c1307236cc61f0f4670a390b8ec0b9ac5faa0e22",
+    "expected_tests": 28
+  },
+  "AH-T11": {
+    "fingerprint": "247d742f2046ce32c8e30b5605b6bd2491722b183daec49062742cfd830e6c3e",
+    "expected_tests": 56
+  },
+  "AH-T12": {
+    "fingerprint": "142b64eb7ae546a5b45b9cfdc630175453af84820df9c3ddc8d1b53020c7ff5a",
+    "expected_tests": 66
+  },
+  "AH-T13": {
+    "fingerprint": "2e8e40c263702fe4db6c680edd87348f8fb7887632d055115c1d741e2e1ef623",
+    "expected_tests": 75
+  },
+  "VR-T01": {
+    "fingerprint": "27ecb31ffd219c442e8a44e4f244d2d8bab19f343562faa7709fc2df67a6a314",
+    "expected_tests": 11
+  }
+}

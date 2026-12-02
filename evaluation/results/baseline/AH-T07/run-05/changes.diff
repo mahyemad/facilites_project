@@ -1,0 +1,82 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -11,6 +11,16 @@
+     try:
+         conn.execute("BEGIN IMMEDIATE")
+         with conn:
++            conn.execute(
++                """
++                CREATE TABLE IF NOT EXISTS notifications (
++                    id INTEGER PRIMARY KEY AUTOINCREMENT,
++                    student_id TEXT,
++                    reference TEXT,
++                    status TEXT
++                )
++                """
++            )
+             conn.execute(
+                 """
+                 CREATE TABLE IF NOT EXISTS requests (
+@@ -66,10 +76,19 @@
+         raise
+     return conn
+ 
+-def _campus_timestamp(value):
+-    if value.utcoffset() is None:
+-        raise ValueError("Timestamp must be timezone-aware")
+-    return value.astimezone(CAMPUS_TIME)
++def _notify_student(conn, student_id, reference, status):
++    conn.execute(
++        "INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)",
++        (student_id, reference, status)
++    )
++
++def list_student_notifications(store_path, *, student_id):
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    cursor = conn.execute("SELECT reference, status FROM notifications WHERE student_id = ?", (student_id,))
++    rows = cursor.fetchall()
++    conn.close()
++    return [dict(row) for row in rows]
+ 
+ 
+ def _validate_request(stay_date, start_time, expected_departure_time, building, room, reason, submitted_at):
+@@ -241,6 +260,8 @@
+         )
+         if cursor.rowcount == 0:
+             return False
++        student_id = conn.execute("SELECT student_id FROM requests WHERE reference = ?", (reference,)).fetchone()[0]
++        _notify_student(conn, student_id, reference, "Approved")
+         conn.execute(
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+             "VALUES (?, ?, ?, ?, ?)",
+@@ -296,6 +317,8 @@
+     
+     rejected = cursor.rowcount > 0
+     if rejected:
++        student_id = conn.execute("SELECT student_id FROM requests WHERE reference = ?", (reference,)).fetchone()[0]
++        _notify_student(conn, student_id, reference, "Rejected")
+         conn.execute(
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+             "VALUES (?, ?, ?, ?, ?)",
+@@ -359,7 +382,19 @@
+         results.append(result)
+     return results
+ 
+-def list_student_requests(store_path, *, student_id):
++def _notify_student(conn, student_id, reference, status):
++    conn.execute(
++        "INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)",
++        (student_id, reference, status)
++    )
++
++def list_student_notifications(store_path, *, student_id):
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    cursor = conn.execute("SELECT reference, status FROM notifications WHERE student_id = ?", (student_id,))
++    rows = cursor.fetchall()
++    conn.close()
++    return [dict(row) for row in rows]
+     conn = _get_db(store_path)
+     conn.row_factory = sqlite3.Row
+     cursor = conn.execute("SELECT * FROM requests WHERE student_id = ? AND parent_reference IS NULL AND end_date IS NULL", (student_id,))

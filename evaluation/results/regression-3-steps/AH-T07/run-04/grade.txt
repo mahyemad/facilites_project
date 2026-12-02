@@ -1,0 +1,59 @@
+Not all 28 expected tests passed (exit code 1).
+
+F.....F.F.FF...F........F...                                             [100%]
+=================================== FAILURES ===================================
+_______ test_submission_receipts_and_decision_notifications_are_private ________
+acceptance/ah_t07.py:9: in test_submission_receipts_and_decision_notifications_are_private
+    from after_hours import list_student_notifications, reject_request
+E   ImportError: cannot import name 'list_student_notifications' from 'after_hours' (/work/after_hours.py)
+__________________ test_facilities_approves_a_pending_request __________________
+tests/test_after_hours.py:121: in test_facilities_approves_a_pending_request
+    approve_request(
+after_hours.py:261: in approve_request
+    student_id = row["student_id"]
+                 ^^^^^^^^^^^^^^^^^
+E   TypeError: tuple indices must be integers or slices, not str
+____________ test_owner_sees_the_saved_approval_in_list_and_detail _____________
+tests/test_after_hours.py:151: in test_owner_sees_the_saved_approval_in_list_and_detail
+    approve_request(
+after_hours.py:261: in approve_request
+    student_id = row["student_id"]
+                 ^^^^^^^^^^^^^^^^^
+E   TypeError: tuple indices must be integers or slices, not str
+________ test_approval_records_reviewer_time_and_one_status_transition _________
+tests/test_after_hours.py:177: in test_approval_records_reviewer_time_and_one_status_transition
+    approve_request(
+after_hours.py:261: in approve_request
+    student_id = row["student_id"]
+                 ^^^^^^^^^^^^^^^^^
+E   TypeError: tuple indices must be integers or slices, not str
+_________________ test_approval_upgrades_an_existing_database __________________
+tests/test_after_hours.py:225: in test_approval_upgrades_an_existing_database
+    approve_request(
+after_hours.py:261: in approve_request
+    student_id = row["student_id"]
+                 ^^^^^^^^^^^^^^^^^
+E   TypeError: tuple indices must be integers or slices, not str
+_ test_owner_can_cancel_before_start_and_history_records_the_action[Approved] __
+acceptance/ah_t08.py:40: in test_owner_can_cancel_before_start_and_history_records_the_action
+    approve_request(
+after_hours.py:261: in approve_request
+    student_id = row["student_id"]
+                 ^^^^^^^^^^^^^^^^^
+E   TypeError: tuple indices must be integers or slices, not str
+_____ test_recurring_stay_saves_a_private_series_and_separate_occurrences ______
+acceptance/ah_t10.py:56: in test_recurring_stay_saves_a_private_series_and_separate_occurrences
+    approve_request(
+after_hours.py:261: in approve_request
+    student_id = row["student_id"]
+                 ^^^^^^^^^^^^^^^^^
+E   TypeError: tuple indices must be integers or slices, not str
+=========================== short test summary info ============================
+FAILED acceptance/ah_t07.py::test_submission_receipts_and_decision_notifications_are_private
+FAILED tests/test_after_hours.py::test_facilities_approves_a_pending_request
+FAILED tests/test_after_hours.py::test_owner_sees_the_saved_approval_in_list_and_detail
+FAILED tests/test_after_hours.py::test_approval_records_reviewer_time_and_one_status_transition
+FAILED tests/test_after_hours.py::test_approval_upgrades_an_existing_database
+FAILED acceptance/ah_t08.py::test_owner_can_cancel_before_start_and_history_records_the_action[Approved]
+FAILED acceptance/ah_t10.py::test_recurring_stay_saves_a_private_series_and_separate_occurrences
+7 failed, 21 passed in 0.37s

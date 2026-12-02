@@ -1,0 +1,107 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -508,6 +508,104 @@
+         results.append(result)
+     return results
+ 
++def get_dashboard(store_path, *, actor_role, as_of, stay_date):
++    if actor_role != "facilities":
++        raise PermissionError("Unauthorized")
++    if as_of.utcoffset() is None:
++        raise ValueError("Timestamp must be timezone-aware")
++
++    def _to_time(t):
++        return time.fromisoformat(t) if isinstance(t, str) else t
++
++    def _to_date(d):
++        return date.fromisoformat(d) if isinstance(d, str) else d
++
++    def _to_dt(dt):
++        return datetime.fromisoformat(dt) if isinstance(dt, str) else dt
++
++    with closing(_get_db(store_path)) as conn:
++        conn.row_factory = sqlite3.Row
++        
++        # Single-day requests
++        rows = conn.execute("SELECT * FROM requests WHERE parent_reference IS NULL AND end_date IS NULL").fetchall()
++        requests = [dict(r) for r in rows]
++        for r in requests:
++            r["stay_date"] = _to_date(r["stay_date"])
++            r["start_time"] = _to_time(r["start_time"])
++            r["expected_departure_time"] = _to_time(r["expected_departure_time"])
++
++        status_counts = {s: 0 for s in ("Pending Approval", "Approved", "Rejected", "Cancelled")}
++        for r in requests:
++            status_counts[r["status"]] = status_counts.get(r["status"], 0) + 1
++
++        from collections import Counter
++        def _group(key_func):
++            counts = Counter()
++            for r in requests:
++                val = r[key_func].strip()
++                counts[val] += 1
++            return sorted([{"value": v, "count": c} for v, c in counts.items()], key=lambda x: (-x["count"], x["value"]))
++
++        by_day = sorted([{"value": v, "count": c} for v, c in Counter([r["stay_date"] for r in requests]).items()], key=lambda x: x["value"])
++        by_building = _group("building")
++        by_reason = _group("reason")
++
++        approved_stays = sorted(
++            [r for r in requests if r["status"] == "Approved" and r["stay_date"] == stay_date],
++            key=lambda r: r["start_time"]
++        )
++        for r in approved_stays:
++            del r["rejection_reason"]
++            del r["status"]
++            del r["decision_maker_id"]
++            del r["decided_at"]
++            del r["parent_reference"]
++            del r["end_date"]
++            del r["submitted_at"]
++            del r["version"]
++            del r["reason"]
++
++        # Upcoming occurrences
++        occurrences = conn.execute("SELECT * FROM requests WHERE parent_reference IS NOT NULL").fetchall()
++        upcoming_occurrences = []
++        for r in occurrences:
++            r = dict(r)
++            s_date = _to_date(r["stay_date"])
++            s_time = _to_time(r["start_time"])
++            start_dt = datetime.combine(s_date, s_time, tzinfo=CAMPUS_TIME)
++            if start_dt > as_of:
++                r["stay_date"] = s_date
++                r["start_time"] = s_time
++                r["expected_departure_time"] = _to_time(r["expected_departure_time"])
++                upcoming_occurrences.append({k: r[k] for k in ("reference", "student_id", "stay_date", "start_time", "expected_departure_time", "building", "room", "parent_reference", "status")})
++        upcoming_occurrences.sort(key=lambda r: (r["stay_date"], r["start_time"]))
++
++        # Upcoming cancellations
++        cancellations = conn.execute("SELECT r.*, h.decided_at AS cancelled_at, h.from_status FROM requests r JOIN request_history h ON r.reference = h.reference WHERE r.status = 'Cancelled' AND h.to_status = 'Cancelled'").fetchall()
++        upcoming_cancellations = []
++        for r in cancellations:
++            r = dict(r)
++            s_date = _to_date(r["stay_date"])
++            s_time = _to_time(r["start_time"])
++            start_dt = datetime.combine(s_date, s_time, tzinfo=CAMPUS_TIME)
++            if start_dt > as_of:
++                r["stay_date"] = s_date
++                r["start_time"] = s_time
++                r["expected_departure_time"] = _to_time(r["expected_departure_time"])
++                r["cancelled_at"] = _to_dt(r["cancelled_at"])
++                upcoming_cancellations.append({k: r[k] for k in ("reference", "student_id", "stay_date", "start_time", "expected_departure_time", "building", "room", "parent_reference", "status", "from_status", "cancelled_at")})
++        upcoming_cancellations.sort(key=lambda r: r["cancelled_at"], reverse=True)
++
++        return {
++            "status_counts": status_counts,
++            "by_day": by_day,
++            "by_building": by_building,
++            "by_reason": by_reason,
++            "approved_stays": approved_stays,
++            "upcoming_occurrences": upcoming_occurrences,
++            "upcoming_cancellations": upcoming_cancellations
++        }
++
+ def get_student_request(store_path, reference, *, student_id):
+     conn = _get_db(store_path)
+     conn.row_factory = sqlite3.Row

@@ -1,0 +1,49 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -45,6 +45,16 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN end_date DATE")
+             conn.execute(
+                 """
++                CREATE TABLE IF NOT EXISTS notifications (
++                    id INTEGER PRIMARY KEY AUTOINCREMENT,
++                    student_id TEXT,
++                    reference TEXT,
++                    status TEXT
++                )
++                """
++            )
++            conn.execute(
++                """
+                 CREATE TABLE IF NOT EXISTS request_history (
+                     reference TEXT,
+                     actor_id TEXT,
+@@ -241,6 +251,10 @@
+         )
+         if cursor.rowcount == 0:
+             return False
++        
++        student_id = conn.execute("SELECT student_id FROM requests WHERE reference = ?", (reference,)).fetchone()[0]
++        conn.execute("INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, 'Approved')", (student_id, reference))
++        
+         conn.execute(
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+             "VALUES (?, ?, ?, ?, ?)",
+@@ -288,6 +302,10 @@
+         raise PermissionError("Unauthorized")
+     
+     conn = _get_db(store_path)
++    student_id = conn.execute("SELECT student_id FROM requests WHERE reference = ?", (reference,)).fetchone()
++    if student_id:
++        student_id = student_id[0]
++    
+     cursor = conn.execute(
+         "UPDATE requests SET status = 'Rejected', decision_maker_id = ?, decided_at = ?, rejection_reason = ? "
+         "WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL",
+@@ -296,6 +314,7 @@
+     
+     rejected = cursor.rowcount > 0
+     if rejected:
++        conn.execute("INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, 'Rejected')", (student_id, reference))
+         conn.execute(
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+             "VALUES (?, ?, ?, ?, ?)",

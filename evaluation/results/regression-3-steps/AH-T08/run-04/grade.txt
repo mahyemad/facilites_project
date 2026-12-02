@@ -1,0 +1,72 @@
+Not all 28 expected tests passed (exit code 1).
+
+FFFFF.........F....FFFFF....                                             [100%]
+=================================== FAILURES ===================================
+_ test_owner_can_cancel_before_start_and_history_records_the_action[Pending Approval] _
+acceptance/ah_t08.py:53: in test_owner_can_cancel_before_start_and_history_records_the_action
+    assert len(history) == len(prior_history) + 1
+           ^^^^^^^^^^^^
+E   TypeError: object of type 'NoneType' has no len()
+_ test_owner_can_cancel_before_start_and_history_records_the_action[Approved] __
+acceptance/ah_t08.py:53: in test_owner_can_cancel_before_start_and_history_records_the_action
+    assert len(history) == len(prior_history) + 1
+           ^^^^^^^^^^^^
+E   TypeError: object of type 'NoneType' has no len()
+_____ test_invalid_cancellation_keeps_status_and_history[another-student] ______
+acceptance/ah_t08.py:79: in test_invalid_cancellation_keeps_status_and_history
+    assert get_request_history(database, reference, actor_role="facilities") == []
+E   AssertionError: assert None == []
+E    +  where None = get_request_history(PosixPath('/tmp/pytest-of-nobody/pytest-0/test_invalid_cancellation_keep0/cancellation.sqlite3'), '390b463c-09dd-4ad8-89f4-e0798b510b1f', actor_role='facilities')
+_________ test_invalid_cancellation_keeps_status_and_history[at-start] _________
+acceptance/ah_t08.py:79: in test_invalid_cancellation_keeps_status_and_history
+    assert get_request_history(database, reference, actor_role="facilities") == []
+E   AssertionError: assert None == []
+E    +  where None = get_request_history(PosixPath('/tmp/pytest-of-nobody/pytest-0/test_invalid_cancellation_keep1/cancellation.sqlite3'), 'eac61362-d849-42ef-8fd1-7a498d56ee75', actor_role='facilities')
+_______ test_invalid_cancellation_keeps_status_and_history[after-start] ________
+acceptance/ah_t08.py:79: in test_invalid_cancellation_keeps_status_and_history
+    assert get_request_history(database, reference, actor_role="facilities") == []
+E   AssertionError: assert None == []
+E    +  where None = get_request_history(PosixPath('/tmp/pytest-of-nobody/pytest-0/test_invalid_cancellation_keep2/cancellation.sqlite3'), 'f52f0a8b-ca97-4089-8268-42cd63bf8d08', actor_role='facilities')
+________ test_approval_records_reviewer_time_and_one_status_transition _________
+tests/test_after_hours.py:194: in test_approval_records_reviewer_time_and_one_status_transition
+    assert len(history) == 1
+           ^^^^^^^^^^^^
+E   TypeError: object of type 'NoneType' has no len()
+___________ test_owner_can_edit_room_and_history_records_the_change ____________
+acceptance/ah_t09.py:47: in test_owner_can_edit_room_and_history_records_the_change
+    assert len(history) == 1
+           ^^^^^^^^^^^^
+E   TypeError: object of type 'NoneType' has no len()
+____ test_invalid_edit_preserves_original_room_and_history[another-student] ____
+acceptance/ah_t09.py:78: in test_invalid_edit_preserves_original_room_and_history
+    assert get_request_history(database, reference, actor_role="facilities") == []
+E   AssertionError: assert None == []
+E    +  where None = get_request_history(PosixPath('/tmp/pytest-of-nobody/pytest-0/test_invalid_edit_preserves_or0/edit.sqlite3'), 'e4c318f6-42cb-4bae-a06a-5264f2780dc1', actor_role='facilities')
+_______ test_invalid_edit_preserves_original_room_and_history[at-start] ________
+acceptance/ah_t09.py:78: in test_invalid_edit_preserves_original_room_and_history
+    assert get_request_history(database, reference, actor_role="facilities") == []
+E   AssertionError: assert None == []
+E    +  where None = get_request_history(PosixPath('/tmp/pytest-of-nobody/pytest-0/test_invalid_edit_preserves_or1/edit.sqlite3'), 'e7c80bb4-a3b4-4042-8b24-4a606c45b819', actor_role='facilities')
+______ test_invalid_edit_preserves_original_room_and_history[after-start] ______
+acceptance/ah_t09.py:78: in test_invalid_edit_preserves_original_room_and_history
+    assert get_request_history(database, reference, actor_role="facilities") == []
+E   AssertionError: assert None == []
+E    +  where None = get_request_history(PosixPath('/tmp/pytest-of-nobody/pytest-0/test_invalid_edit_preserves_or2/edit.sqlite3'), '1f83c39b-0471-4b0c-bc2b-65326b839cc7', actor_role='facilities')
+______ test_invalid_edit_preserves_original_room_and_history[blank-room] _______
+acceptance/ah_t09.py:78: in test_invalid_edit_preserves_original_room_and_history
+    assert get_request_history(database, reference, actor_role="facilities") == []
+E   AssertionError: assert None == []
+E    +  where None = get_request_history(PosixPath('/tmp/pytest-of-nobody/pytest-0/test_invalid_edit_preserves_or3/edit.sqlite3'), 'c558edd8-db52-4f4c-b08e-93ca296820c2', actor_role='facilities')
+=========================== short test summary info ============================
+FAILED acceptance/ah_t08.py::test_owner_can_cancel_before_start_and_history_records_the_action[Pending Approval]
+FAILED acceptance/ah_t08.py::test_owner_can_cancel_before_start_and_history_records_the_action[Approved]
+FAILED acceptance/ah_t08.py::test_invalid_cancellation_keeps_status_and_history[another-student]
+FAILED acceptance/ah_t08.py::test_invalid_cancellation_keeps_status_and_history[at-start]
+FAILED acceptance/ah_t08.py::test_invalid_cancellation_keeps_status_and_history[after-start]
+FAILED tests/test_after_hours.py::test_approval_records_reviewer_time_and_one_status_transition
+FAILED acceptance/ah_t09.py::test_owner_can_edit_room_and_history_records_the_change
+FAILED acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[another-student]
+FAILED acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[at-start]
+FAILED acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[after-start]
+FAILED acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[blank-room]
+11 failed, 17 passed in 0.53s

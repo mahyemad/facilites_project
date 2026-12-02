@@ -1,0 +1,28 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -62,7 +62,8 @@
+                     from_status TEXT,
+                     to_status TEXT,
+                     old_room TEXT,
+-                    new_room TEXT
++                    new_room TEXT,
++                    changes TEXT
+                 )
+                 """
+             )
+@@ -71,6 +72,15 @@
+                 conn.execute("ALTER TABLE request_history ADD COLUMN old_room TEXT")
+             if "new_room" not in history_columns:
+                 conn.execute("ALTER TABLE request_history ADD COLUMN new_room TEXT")
++            if "changes" not in history_columns:
++                conn.execute("ALTER TABLE request_history ADD COLUMN changes TEXT")
++            
++            # Update student_notifications
++            notifications_columns = {column[1] for column in conn.execute("PRAGMA table_info(student_notifications)")}
++            if "event" not in notifications_columns:
++                conn.execute("ALTER TABLE student_notifications ADD COLUMN event TEXT")
++            if "created_at" not in notifications_columns:
++                conn.execute("ALTER TABLE student_notifications ADD COLUMN created_at TIMESTAMP")
+     except Exception:
+         conn.close()
+         raise

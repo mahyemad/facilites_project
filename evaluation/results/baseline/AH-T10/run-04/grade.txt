@@ -1,0 +1,26 @@
+Not all 28 expected tests passed (exit code 1).
+
+F........F..................                                             [100%]
+=================================== FAILURES ===================================
+_____ test_recurring_stay_saves_a_private_series_and_separate_occurrences ______
+acceptance/ah_t10.py:60: in test_recurring_stay_saves_a_private_series_and_separate_occurrences
+    assert get_recurring_request(database, reference, student_id="student-a") == saved
+E   AssertionError: assert {'building': ... 12, 14), ...} == {'building': ... 12, 14), ...}
+E     
+E     Omitting 13 identical items, use -vv to show
+E     Differing items:
+E     {'decision_maker_id': 'reviewer-a'} != {'decision_maker_id': None}
+E     {'occurrences': [{'building': 'Synthetic Science Building', 'decided_at': '2026-12-01T12:00:00+02:00', 'decision_maker...ience Building', 'decided_at': None, 'decision_maker_id': None, 'expected_departure_time': datetime.time(20, 0), ...}]} != {'occurrences': [{'building': 'Synthetic Science Building', 'decided_at': None, 'decision_maker_id': None, 'expected_d...ience Building', 'decided_at': None, 'decision_maker_id': None, 'expected_departure_t...
+E     
+E     ...Full output truncated (4 lines hidden), use '-vv' to show
+__________________ test_facilities_approves_a_pending_request __________________
+tests/test_after_hours.py:119: in test_facilities_approves_a_pending_request
+    assert [request["reference"] for request in pending] == [reference]
+E   AssertionError: assert [] == ['7c1a6d2e-16...8f630500afd9']
+E     
+E     Right contains one more item: '7c1a6d2e-165f-4a19-a28f-8f630500afd9'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED acceptance/ah_t10.py::test_recurring_stay_saves_a_private_series_and_separate_occurrences
+FAILED tests/test_after_hours.py::test_facilities_approves_a_pending_request
+2 failed, 26 passed in 0.33s

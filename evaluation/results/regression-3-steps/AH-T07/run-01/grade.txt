@@ -1,0 +1,15 @@
+Not all 28 expected tests passed (exit code 1).
+
+F...........................                                             [100%]
+=================================== FAILURES ===================================
+_______ test_submission_receipts_and_decision_notifications_are_private ________
+acceptance/ah_t07.py:43: in test_submission_receipts_and_decision_notifications_are_private
+    assert sorted(decisions) == sorted([(approved, "Approved"), (rejected, "Rejected")])
+E   AssertionError: assert [('b380d091-d..., 'Approved')] == [('777d5559-a..., 'Approved')]
+E     
+E     At index 0 diff: ('b380d091-d9b7-4a87-9f07-360cfa5569ec', 'Approved') != ('777d5559-a2b6-42c3-935e-c29f1ca119cb', 'Rejected')
+E     Right contains one more item: ('b380d091-d9b7-4a87-9f07-360cfa5569ec', 'Approved')
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED acceptance/ah_t07.py::test_submission_receipts_and_decision_notifications_are_private
+1 failed, 27 passed in 0.28s

@@ -1,0 +1,129 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -26,7 +26,26 @@
+                     status TEXT,
+                     decision_maker_id TEXT,
+                     decided_at TIMESTAMP,
+-                    rejection_reason TEXT
++                    rejection_reason TEXT,
++                    parent_reference TEXT
++                )
++                """
++            )
++            conn.execute(
++                """
++                CREATE TABLE IF NOT EXISTS recurring_requests (
++                    reference TEXT PRIMARY KEY,
++                    student_id TEXT,
++                    submitted_at TIMESTAMP,
++                    start_date DATE,
++                    end_date DATE,
++                    weekdays TEXT,
++                    start_time TIME,
++                    expected_departure_time TIME,
++                    building TEXT,
++                    room TEXT,
++                    reason TEXT,
++                    status TEXT
+                 )
+                 """
+             )
+@@ -47,6 +66,8 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN decided_at TIMESTAMP")
+             if "rejection_reason" not in columns:
+                 conn.execute("ALTER TABLE requests ADD COLUMN rejection_reason TEXT")
++            if "parent_reference" not in columns:
++                conn.execute("ALTER TABLE requests ADD COLUMN parent_reference TEXT")
+             conn.execute(
+                 """
+                 CREATE TABLE IF NOT EXISTS request_history (
+@@ -104,24 +125,73 @@
+     return stay_date
+ 
+ 
+-def submit_request(store_path, *, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason):
++def submit_recurring_request(store_path, *, student_id, submitted_at, start_date, end_date, weekdays, start_time, expected_departure_time, building, room, reason):
++    if end_date < start_date:
++        raise ValueError("Invalid range")
++    if not weekdays:
++        raise ValueError("Empty weekday selection")
++
+     submitted_at = _campus_timestamp(submitted_at)
+-    stay_date = _validate_request(
+-        stay_date, start_time, expected_departure_time, building, room, reason, submitted_at
+-    )
+-    reference = str(uuid.uuid4())
++    
++    # Validate fields (reusing _validate_request logic partially)
++    if not isinstance(building, str) or not building.strip(): raise ValueError("building")
++    if not isinstance(room, str) or not room.strip(): raise ValueError("room")
++    if not isinstance(reason, str) or not reason.strip(): raise ValueError("reason")
++    if not isinstance(start_time, time) or start_time.tzinfo is not None: raise ValueError("start_time")
++    if not isinstance(expected_departure_time, time) or expected_departure_time.tzinfo is not None or expected_departure_time <= start_time: raise ValueError("expected_departure_time")
++
++    # Generate dates
++    occurrences = []
++    current_date = start_date
++    while current_date <= end_date:
++        if current_date.weekday() in weekdays:
++            occurrences.append(current_date)
++        current_date = date.fromordinal(current_date.toordinal() + 1)
++    
++    if not occurrences:
++        raise ValueError("Range with no matching date")
++        
++    parent_reference = str(uuid.uuid4())
+     status = "Pending Approval"
+-
+-    conn = _get_db(store_path)
+-    conn.execute(
+-        "INSERT INTO requests (reference, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+-        (reference, student_id, submitted_at.isoformat(), stay_date.isoformat(),
+-         start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status)
+-    )
+-    conn.commit()
+-    conn.close()
+-    
+-    return {"reference": reference, "status": status}
++    
++    conn = _get_db(store_path)
++    with conn:
++        conn.execute(
++            "INSERT INTO recurring_requests (reference, student_id, submitted_at, start_date, end_date, weekdays, start_time, expected_departure_time, building, room, reason, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            (parent_reference, student_id, submitted_at.isoformat(), start_date.isoformat(), end_date.isoformat(), ",".join(map(str, weekdays)), start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status)
++        )
++        for occ_date in occurrences:
++            conn.execute(
++                "INSERT INTO requests (reference, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason, status, parent_reference) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++                (str(uuid.uuid4()), student_id, submitted_at.isoformat(), occ_date.isoformat(), start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status, parent_reference)
++            )
++            
++    conn.close()
++    return {"reference": parent_reference, "status": status}
++
++def get_recurring_request(store_path, reference, *, student_id):
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    parent = conn.execute("SELECT * FROM recurring_requests WHERE reference = ? AND student_id = ?", (reference, student_id)).fetchone()
++    if not parent:
++        conn.close()
++        return None
++    
++    occurrences = conn.execute("SELECT * FROM requests WHERE parent_reference = ? ORDER BY stay_date ASC", (reference,)).fetchall()
++    conn.close()
++    
++    result = dict(parent)
++    result["start_date"] = date.fromisoformat(result["start_date"])
++    result["end_date"] = date.fromisoformat(result["end_date"])
++    result["occurrences"] = []
++    for occ in occurrences:
++        occ_dict = dict(occ)
++        occ_dict["stay_date"] = date.fromisoformat(occ_dict["stay_date"])
++        occ_dict["start_time"] = time.fromisoformat(occ_dict["start_time"])
++        occ_dict["expected_departure_time"] = time.fromisoformat(occ_dict["expected_departure_time"])
++        result["occurrences"].append(occ_dict)
++        
++    return result
+ 
+ def get_request(store_path, reference):
+     conn = _get_db(store_path)

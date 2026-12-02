@@ -1,0 +1,12 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -26,7 +26,8 @@
+                     status TEXT,
+                     decision_maker_id TEXT,
+                     decided_at TIMESTAMP,
+-                    rejection_reason TEXT
++                    rejection_reason TEXT,
++                    parent_reference TEXT
+                 )
+                 """
+             )

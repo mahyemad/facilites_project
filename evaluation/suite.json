@@ -1,0 +1,245 @@
+{
+  "tasks": [
+    {
+      "id": "AH-T04",
+      "requirement": "AH-R04",
+      "spec": "D1-After-Hours-Tasks.md",
+      "target": "after_hours.py",
+      "acceptance": [
+        "tests/test_after_hours.py"
+      ],
+      "regression": [
+        "acceptance/ah_t07.py",
+        "acceptance/ah_t10.py"
+      ],
+      "expected_failure": "list_student_requests"
+    },
+    {
+      "id": "AH-T06",
+      "requirement": "AH-R06",
+      "spec": "D1-After-Hours-Tasks.md",
+      "target": "after_hours.py",
+      "omit_from_spec": [
+        "The rejection service is implemented."
+      ],
+      "acceptance": [
+        "acceptance/ah_t06.py"
+      ],
+      "regression": [
+        "tests/test_after_hours.py",
+        "acceptance/ah_t08.py",
+        "acceptance/ah_t09.py",
+        "acceptance/ah_t10.py"
+      ],
+      "expected_failure": "reject_request"
+    },
+    {
+      "id": "AH-T07",
+      "requirement": "AH-R07",
+      "spec": "D1-After-Hours-Tasks.md",
+      "target": "after_hours.py",
+      "acceptance": [
+        "acceptance/ah_t07.py"
+      ],
+      "regression": [
+        "tests/test_after_hours.py",
+        "acceptance/ah_t06.py",
+        "acceptance/ah_t08.py",
+        "acceptance/ah_t09.py",
+        "acceptance/ah_t10.py"
+      ],
+      "expected_failure": "list_student_notifications"
+    },
+    {
+      "id": "AH-T08",
+      "requirement": "AH-R08",
+      "spec": "D1-After-Hours-Tasks.md",
+      "target": "after_hours.py",
+      "acceptance": [
+        "acceptance/ah_t08.py"
+      ],
+      "regression": [
+        "tests/test_after_hours.py",
+        "acceptance/ah_t06.py",
+        "acceptance/ah_t07.py",
+        "acceptance/ah_t09.py",
+        "acceptance/ah_t10.py"
+      ],
+      "expected_failure": "cancel_request"
+    },
+    {
+      "id": "AH-T09",
+      "requirement": "AH-R09",
+      "spec": "D1-After-Hours-Tasks.md",
+      "target": "after_hours.py",
+      "acceptance": [
+        "acceptance/ah_t09.py"
+      ],
+      "regression": [
+        "tests/test_after_hours.py",
+        "acceptance/ah_t06.py",
+        "acceptance/ah_t07.py",
+        "acceptance/ah_t08.py",
+        "acceptance/ah_t10.py"
+      ],
+      "expected_failure": "edit_request_room"
+    },
+    {
+      "id": "AH-T10",
+      "requirement": "AH-R10",
+      "spec": "D1-After-Hours-Tasks.md",
+      "target": "after_hours.py",
+      "acceptance": [
+        "acceptance/ah_t10.py"
+      ],
+      "regression": [
+        "tests/test_after_hours.py",
+        "acceptance/ah_t06.py",
+        "acceptance/ah_t07.py",
+        "acceptance/ah_t08.py",
+        "acceptance/ah_t09.py"
+      ],
+      "expected_failure": "submit_recurring_request"
+    },
+    {
+      "id": "AH-T11",
+      "requirement": "AH-R07, AH-R09",
+      "spec": "D2-After-Hours-Tasks.md",
+      "target": "after_hours.py",
+      "acceptance": [
+        "acceptance/ah_t11.py"
+      ],
+      "regression": [
+        "tests/test_after_hours.py",
+        "acceptance/ah_t06.py",
+        "acceptance/ah_t07.py",
+        "acceptance/ah_t08.py",
+        "acceptance/ah_t09.py",
+        "acceptance/ah_t10.py"
+      ],
+      "expected_failure": "edit_request"
+    },
+    {
+      "id": "AH-T12",
+      "requirement": "AH-R03, AH-R06, AH-R09",
+      "spec": "D2-After-Hours-Tasks.md",
+      "target": "after_hours.py",
+      "omit_from_spec": [
+        ", `app.py`",
+        " tests/test_after_hours_stale_decision_app.py",
+        "- **Browser** \u2014 Include the displayed version as a hidden `version` field in the approve and reject forms. If it is outdated, blank, or invalid, return 409, save nothing, and tell Facilities to review the latest details. If the request has already been decided, keep the existing \"no longer pending\" message. Form submissions without a `version` field still work because the D1 tests use them. Every form shown in the queue must include it."
+      ],
+      "acceptance": [
+        "acceptance/ah_t12.py"
+      ],
+      "regression": [
+        "tests/test_after_hours.py",
+        "acceptance/ah_t06.py",
+        "acceptance/ah_t07.py",
+        "acceptance/ah_t08.py",
+        "acceptance/ah_t09.py",
+        "acceptance/ah_t10.py",
+        "acceptance/ah_t11.py"
+      ],
+      "expected_failure": "version"
+    },
+    {
+      "id": "AH-T13",
+      "requirement": "AH-R13",
+      "spec": "D2-After-Hours-Tasks.md",
+      "target": "after_hours.py",
+      "acceptance": [
+        "acceptance/ah_t13.py"
+      ],
+      "regression": [
+        "tests/test_after_hours.py",
+        "acceptance/ah_t06.py",
+        "acceptance/ah_t07.py",
+        "acceptance/ah_t08.py",
+        "acceptance/ah_t09.py",
+        "acceptance/ah_t10.py",
+        "acceptance/ah_t11.py",
+        "acceptance/ah_t12.py"
+      ],
+      "expected_failure": "get_dashboard"
+    },
+    {
+      "id": "VR-T01",
+      "requirement": "VR-R01, VR-R02",
+      "spec": "D2-Visitor-Tasks.md",
+      "target": "visitor_requests.py",
+      "shared_spec": "Rules for all tasks",
+      "starts_empty": true,
+      "acceptance": [
+        "acceptance/vr_t01.py"
+      ],
+      "regression": [],
+      "expected_failure": "requires a visitor_requests module"
+    }
+  ],
+  "deferred_tasks": [
+    {
+      "id": "VR-T02",
+      "requirement": "VR-R03",
+      "spec": "D2-Visitor-Tasks.md",
+      "target": "visitor_requests.py",
+      "shared_spec": "Rules for all tasks",
+      "acceptance": [
+        "acceptance/vr_t02.py"
+      ],
+      "regression": [
+        "acceptance/vr_t01.py"
+      ],
+      "expected_failure": "list_student_visitor_requests"
+    },
+    {
+      "id": "VR-T03",
+      "requirement": "VR-R04",
+      "spec": "D2-Visitor-Tasks.md",
+      "target": "visitor_requests.py",
+      "shared_spec": "Rules for all tasks",
+      "acceptance": [
+        "acceptance/vr_t03.py"
+      ],
+      "regression": [
+        "acceptance/vr_t01.py",
+        "acceptance/vr_t02.py"
+      ],
+      "expected_failure": "list_pending_visitor_requests"
+    },
+    {
+      "id": "VR-T04",
+      "requirement": "VR-R05",
+      "spec": "D2-Visitor-Tasks.md",
+      "target": "visitor_requests.py",
+      "shared_spec": "Rules for all tasks",
+      "acceptance": [
+        "acceptance/vr_t04.py"
+      ],
+      "regression": [
+        "acceptance/vr_t01.py",
+        "acceptance/vr_t02.py",
+        "acceptance/vr_t03.py"
+      ],
+      "expected_failure": "get_visitor_request_history"
+    },
+    {
+      "id": "VR-T05",
+      "requirement": "VR-R06",
+      "spec": "D2-Visitor-Tasks.md",
+      "target": "visitor_requests.py",
+      "shared_spec": "Rules for all tasks",
+      "acceptance": [
+        "acceptance/vr_t05.py"
+      ],
+      "regression": [
+        "acceptance/vr_t01.py",
+        "acceptance/vr_t02.py",
+        "acceptance/vr_t03.py",
+        "acceptance/vr_t04.py"
+      ],
+      "expected_failure": "list_student_visitor_notifications"
+    }
+  ],
+  "note": "VR-T02 to VR-T05 were moved to deferred_tasks on 2026-12-02 so the D2 baseline could have 10 ready tasks. Each one needs reviewed agent code from the previous Visitor task as its starting point."
+}

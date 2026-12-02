@@ -1,0 +1,11 @@
+Not all 28 expected tests passed (exit code 1).
+
+F...........................                                             [100%]
+=================================== FAILURES ===================================
+_______ test_submission_receipts_and_decision_notifications_are_private ________
+acceptance/ah_t07.py:9: in test_submission_receipts_and_decision_notifications_are_private
+    from after_hours import list_student_notifications, reject_request
+E   ImportError: cannot import name 'list_student_notifications' from 'after_hours' (/work/after_hours.py)
+=========================== short test summary info ============================
+FAILED acceptance/ah_t07.py::test_submission_receipts_and_decision_notifications_are_private
+1 failed, 27 passed in 0.28s

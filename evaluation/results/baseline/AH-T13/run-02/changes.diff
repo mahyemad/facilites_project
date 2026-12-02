@@ -1,0 +1,93 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -526,3 +526,90 @@
+     result["expected_departure_time"] = time.fromisoformat(result["expected_departure_time"])
+     
+     return result
++
++def get_dashboard(store_path, *, actor_role, as_of, stay_date):
++    if actor_role != "facilities":
++        raise PermissionError("Unauthorized")
++    if as_of.utcoffset() is None:
++        raise ValueError("as_of must be timezone-aware")
++
++    now = _campus_timestamp(as_of)
++
++    with closing(_get_db(store_path)) as conn:
++        conn.row_factory = sqlite3.Row
++        
++        all_requests = conn.execute("SELECT * FROM requests").fetchall()
++
++        # Helper to parse dates/times
++        def parse_req(r):
++            res = dict(r)
++            res["stay_date"] = date.fromisoformat(res["stay_date"])
++            res["start_time"] = time.fromisoformat(res["start_time"])
++            res["expected_departure_time"] = time.fromisoformat(res["expected_departure_time"])
++            if res.get("decided_at"):
++                res["decided_at"] = datetime.fromisoformat(res["decided_at"])
++            return res
++
++        single_day = [parse_req(r) for r in all_requests if r["parent_reference"] is None and r["end_date"] is None]
++        
++        counts = {"Pending Approval": 0, "Approved": 0, "Rejected": 0, "Cancelled": 0}
++        for r in single_day:
++            counts[r["status"]] += 1
++        
++        def get_groups(key):
++            groups = {}
++            for r in single_day:
++                val = r[key].strip()
++                groups[val] = groups.get(val, 0) + 1
++            sorted_items = sorted(groups.items(), key=lambda x: (-x[1], x[0]))
++            return [{"value": v, "count": c} for v, c in sorted_items]
++
++        by_day_map = {}
++        for r in single_day:
++            by_day_map[r["stay_date"]] = by_day_map.get(r["stay_date"], 0) + 1
++        by_day = [{"value": d, "count": by_day_map[d]} for d in sorted(by_day_map.keys())]
++
++        by_building = get_groups("building")
++        by_reason = get_groups("reason")
++
++        approved_stays = []
++        for r in single_day:
++            if r["status"] == "Approved" and r["stay_date"] == stay_date:
++                approved_stays.append(r)
++        approved_stays.sort(key=lambda x: x["start_time"])
++
++        upcoming_occurrences = []
++        for r in all_requests:
++            if r["parent_reference"] and r["status"] == "Pending Approval":
++                r_parsed = parse_req(r)
++                start = datetime.combine(r_parsed["stay_date"], r_parsed["start_time"], tzinfo=CAMPUS_TIME)
++                if now < start:
++                    # Parent reference fields needed: parent_reference, status
++                    r_parsed["parent_reference"] = r["parent_reference"]
++                    r_parsed["status"] = r["status"]
++                    upcoming_occurrences.append(r_parsed)
++        upcoming_occurrences.sort(key=lambda x: (x["stay_date"], x["start_time"]))
++
++        cancellations = conn.execute(
++            "SELECT r.*, h.decided_at as cancelled_at, h.from_status FROM requests r JOIN request_history h ON r.reference = h.reference "
++            "WHERE r.status = 'Cancelled' AND h.to_status = 'Cancelled'").fetchall()
++        upcoming_cancellations = []
++        for c in cancellations:
++            c_parsed = parse_req(c)
++            c_parsed["cancelled_at"] = datetime.fromisoformat(c["cancelled_at"])
++            c_parsed["from_status"] = c["from_status"]
++            
++            start = datetime.combine(c_parsed["stay_date"], c_parsed["start_time"], tzinfo=CAMPUS_TIME)
++            if now < start:
++                upcoming_cancellations.append(c_parsed)
++        upcoming_cancellations.sort(key=lambda x: x["cancelled_at"], reverse=True)
++
++        return {
++            "status_counts": counts,
++            "by_day": by_day,
++            "by_building": by_building,
++            "by_reason": by_reason,
++            "approved_stays": approved_stays,
++            "upcoming_occurrences": upcoming_occurrences,
++            "upcoming_cancellations": upcoming_cancellations,
++        }

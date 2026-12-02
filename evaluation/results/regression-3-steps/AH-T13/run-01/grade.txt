@@ -1,0 +1,87 @@
+Not all 75 expected tests passed (exit code 1).
+
+FFFFFFFFF............................................................... [ 96%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+_______________ test_counts_and_groups_cover_single_day_requests _______________
+acceptance/ah_t13.py:91: in test_counts_and_groups_cover_single_day_requests
+    result = dashboard(store)
+             ^^^^^^^^^^^^^^^^
+acceptance/ah_t13.py:45: in dashboard
+    return service.get_dashboard(
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'get_dashboard'
+____________________ test_equal_groups_are_sorted_by_value _____________________
+acceptance/ah_t13.py:108: in test_equal_groups_are_sorted_by_value
+    result = dashboard(store)
+             ^^^^^^^^^^^^^^^^
+acceptance/ah_t13.py:45: in dashboard
+    return service.get_dashboard(
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'get_dashboard'
+_________________ test_approved_stays_match_the_selected_date __________________
+acceptance/ah_t13.py:115: in test_approved_stays_match_the_selected_date
+    stays = dashboard(store)["approved_stays"]
+            ^^^^^^^^^^^^^^^^
+acceptance/ah_t13.py:45: in dashboard
+    return service.get_dashboard(
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'get_dashboard'
+____________ test_stay_needing_reapproval_is_not_listed_as_approved ____________
+acceptance/ah_t13.py:136: in test_stay_needing_reapproval_is_not_listed_as_approved
+    result = dashboard(store)
+             ^^^^^^^^^^^^^^^^
+acceptance/ah_t13.py:45: in dashboard
+    return service.get_dashboard(
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'get_dashboard'
+____________ test_upcoming_recurring_dates_stop_at_their_start_time ____________
+acceptance/ah_t13.py:144: in test_upcoming_recurring_dates_stop_at_their_start_time
+    items = dashboard(store)["upcoming_occurrences"]
+            ^^^^^^^^^^^^^^^^
+acceptance/ah_t13.py:45: in dashboard
+    return service.get_dashboard(
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'get_dashboard'
+______________ test_upcoming_cancellations_show_the_latest_first _______________
+acceptance/ah_t13.py:165: in test_upcoming_cancellations_show_the_latest_first
+    items = dashboard(store)["upcoming_cancellations"]
+            ^^^^^^^^^^^^^^^^
+acceptance/ah_t13.py:45: in dashboard
+    return service.get_dashboard(
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'get_dashboard'
+___________ test_dashboard_is_read_only_and_hides_rejection_reasons ____________
+acceptance/ah_t13.py:195: in test_dashboard_is_read_only_and_hides_rejection_reasons
+    assert REJECTION_REASON not in repr(dashboard(store))
+                                        ^^^^^^^^^^^^^^^^
+acceptance/ah_t13.py:45: in dashboard
+    return service.get_dashboard(
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'get_dashboard'
+__________________ test_empty_dashboard_includes_zero_counts ___________________
+acceptance/ah_t13.py:200: in test_empty_dashboard_includes_zero_counts
+    result = dashboard(tmp_path / "empty.sqlite3")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t13.py:45: in dashboard
+    return service.get_dashboard(
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'get_dashboard'
+______________ test_dashboard_requires_facilities_and_a_timezone _______________
+acceptance/ah_t13.py:214: in test_dashboard_requires_facilities_and_a_timezone
+    dashboard(store, actor_role="student")
+acceptance/ah_t13.py:45: in dashboard
+    return service.get_dashboard(
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'get_dashboard'
+=========================== short test summary info ============================
+FAILED acceptance/ah_t13.py::test_counts_and_groups_cover_single_day_requests
+FAILED acceptance/ah_t13.py::test_equal_groups_are_sorted_by_value - Attribut...
+FAILED acceptance/ah_t13.py::test_approved_stays_match_the_selected_date - At...
+FAILED acceptance/ah_t13.py::test_stay_needing_reapproval_is_not_listed_as_approved
+FAILED acceptance/ah_t13.py::test_upcoming_recurring_dates_stop_at_their_start_time
+FAILED acceptance/ah_t13.py::test_upcoming_cancellations_show_the_latest_first
+FAILED acceptance/ah_t13.py::test_dashboard_is_read_only_and_hides_rejection_reasons
+FAILED acceptance/ah_t13.py::test_empty_dashboard_includes_zero_counts - Attr...
+FAILED acceptance/ah_t13.py::test_dashboard_requires_facilities_and_a_timezone
+9 failed, 66 passed in 1.35s

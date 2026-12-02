@@ -1,0 +1,28 @@
+Not all 28 expected tests passed (exit code 2).
+
+==================================== ERRORS ====================================
+____________________ ERROR collecting acceptance/ah_t08.py _____________________
+ImportError while importing test module '/work/acceptance/ah_t08.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t08.py:7: in <module>
+    from after_hours import approve_request, get_request, get_request_history, get_student_request, submit_request
+E   ImportError: cannot import name 'get_request_history' from 'after_hours' (/work/after_hours.py)
+____________________ ERROR collecting acceptance/ah_t09.py _____________________
+ImportError while importing test module '/work/acceptance/ah_t09.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t09.py:7: in <module>
+    from after_hours import get_request_history, get_student_request, submit_request
+E   ImportError: cannot import name 'get_request_history' from 'after_hours' (/work/after_hours.py)
+=========================== short test summary info ============================
+ERROR acceptance/ah_t08.py
+ERROR acceptance/ah_t09.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+2 errors in 1.10s

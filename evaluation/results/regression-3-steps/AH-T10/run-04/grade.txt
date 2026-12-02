@@ -1,0 +1,14 @@
+Not all 28 expected tests passed (exit code 1).
+
+F...........................                                             [100%]
+=================================== FAILURES ===================================
+_____ test_recurring_stay_saves_a_private_series_and_separate_occurrences ______
+acceptance/ah_t10.py:31: in test_recurring_stay_saves_a_private_series_and_separate_occurrences
+    receipt = submit_recurring_request(database, **fields)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:194: in submit_recurring_request
+    conn.execute(
+E   sqlite3.ProgrammingError: Incorrect number of bindings supplied. The current statement uses 11, and there are 10 supplied.
+=========================== short test summary info ============================
+FAILED acceptance/ah_t10.py::test_recurring_stay_saves_a_private_series_and_separate_occurrences
+1 failed, 27 passed in 0.38s

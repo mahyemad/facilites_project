@@ -1,0 +1,12 @@
+Not all 28 expected tests passed (exit code 1).
+
+..............F.............                                             [100%]
+=================================== FAILURES ===================================
+________ test_approval_records_reviewer_time_and_one_status_transition _________
+tests/test_after_hours.py:205: in test_approval_records_reviewer_time_and_one_status_transition
+    with pytest.raises(PermissionError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'PermissionError'>
+=========================== short test summary info ============================
+FAILED tests/test_after_hours.py::test_approval_records_reviewer_time_and_one_status_transition
+1 failed, 27 passed in 0.34s

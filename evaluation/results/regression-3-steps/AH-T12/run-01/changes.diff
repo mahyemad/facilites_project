@@ -1,0 +1,11 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -65,6 +65,8 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN parent_reference TEXT")
+             if "end_date" not in columns:
+                 conn.execute("ALTER TABLE requests ADD COLUMN end_date DATE")
++            if "version" not in columns:
++                conn.execute("ALTER TABLE requests ADD COLUMN version INTEGER DEFAULT 1")
+             conn.execute(
+                 """
+                 CREATE TABLE IF NOT EXISTS request_history (

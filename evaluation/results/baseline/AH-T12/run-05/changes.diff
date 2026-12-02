@@ -1,0 +1,110 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -65,6 +65,8 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN parent_reference TEXT")
+             if "end_date" not in columns:
+                 conn.execute("ALTER TABLE requests ADD COLUMN end_date DATE")
++            if "version" not in columns:
++                conn.execute("ALTER TABLE requests ADD COLUMN version INTEGER DEFAULT 1")
+             conn.execute(
+                 """
+                 CREATE TABLE IF NOT EXISTS request_history (
+@@ -159,7 +161,7 @@
+ 
+     with closing(_get_db(store_path)) as conn, conn:
+         conn.execute(
+-            "INSERT INTO requests (reference, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            "INSERT INTO requests (reference, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason, status, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
+             (reference, student_id, submitted_at.isoformat(), stay_date.isoformat(),
+              start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status)
+         )
+@@ -219,13 +221,13 @@
+     with closing(_get_db(store_path)) as conn, conn:
+         # Parent row
+         conn.execute(
+-            "INSERT INTO requests (reference, student_id, submitted_at, status, start_time, expected_departure_time, building, room, reason, stay_date, end_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            "INSERT INTO requests (reference, student_id, submitted_at, status, start_time, expected_departure_time, building, room, reason, stay_date, end_date, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
+             (parent_reference, student_id, submitted_at.isoformat(), status, start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, start_date.isoformat(), end_date.isoformat())
+         )
+         # Occurrences
+         for d in dates:
+             conn.execute(
+-                "INSERT INTO requests (reference, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason, status, parent_reference) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++                "INSERT INTO requests (reference, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason, status, parent_reference, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
+                 (str(uuid.uuid4()), student_id, submitted_at.isoformat(), d.isoformat(), start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status, parent_reference)
+             )
+     return {"reference": parent_reference, "status": status}
+@@ -276,17 +278,22 @@
+         results.append(result)
+     return results
+ 
+-def approve_request(store_path, reference, *, actor_role, actor_id, decided_at):
++def approve_request(store_path, reference, *, actor_role, actor_id, decided_at, expected_version=None):
+     if actor_role != "facilities":
+         raise PermissionError("Unauthorized")
+ 
+     timestamp = _campus_timestamp(decided_at).isoformat()
+     with closing(_get_db(store_path)) as conn, conn:
+-        cursor = conn.execute(
++        query = (
+             "UPDATE requests SET status = 'Approved', decision_maker_id = ?, decided_at = ? "
+-            "WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL",
+-            (actor_id, timestamp, reference),
+-        )
++            "WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL"
++        )
++        params = [actor_id, timestamp, reference]
++        if expected_version is not None:
++            query += " AND version = ?"
++            params.append(expected_version)
++        
++        cursor = conn.execute(query, params)
+         if cursor.rowcount == 0:
+             return False
+         conn.execute(
+@@ -327,17 +334,22 @@
+         return True
+ 
+ 
+-def reject_request(store_path, reference, *, actor_role, actor_id, decided_at, reason):
++def reject_request(store_path, reference, *, actor_role, actor_id, decided_at, reason, expected_version=None):
+     if actor_role != "facilities":
+         raise PermissionError("Unauthorized")
+     
+     timestamp = _campus_timestamp(decided_at).isoformat()
+     with closing(_get_db(store_path)) as conn, conn:
+-        cursor = conn.execute(
++        query = (
+             "UPDATE requests SET status = 'Rejected', decision_maker_id = ?, decided_at = ?, rejection_reason = ? "
+-            "WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL",
+-            (actor_id, timestamp, reason, reference),
+-        )
++            "WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL"
++        )
++        params = [actor_id, timestamp, reason, reference]
++        if expected_version is not None:
++            query += " AND version = ?"
++            params.append(expected_version)
++
++        cursor = conn.execute(query, params)
+         if cursor.rowcount == 0:
+             return False
+         conn.execute(
+@@ -394,7 +406,7 @@
+         status = "Pending Approval" if needs_reapproval else row["status"]
+         conn.execute(
+             "UPDATE requests SET stay_date = ?, start_time = ?, expected_departure_time = ?, "
+-            "building = ?, room = ?, reason = ?, status = ?, decision_maker_id = ?, decided_at = ? "
++            "building = ?, room = ?, reason = ?, status = ?, decision_maker_id = ?, decided_at = ?, version = version + 1 "
+             "WHERE reference = ?",
+             (*new.values(), status,
+              None if needs_reapproval else row["decision_maker_id"],
+@@ -440,7 +452,7 @@
+             raise ValueError("Edit at or after start")
+ 
+         old_room = row["room"]
+-        conn.execute("UPDATE requests SET room = ? WHERE reference = ?", (room, reference))
++        conn.execute("UPDATE requests SET room = ?, version = version + 1 WHERE reference = ?", (room, reference))
+         conn.execute(
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status, old_room, new_room, changes) "
+             "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",

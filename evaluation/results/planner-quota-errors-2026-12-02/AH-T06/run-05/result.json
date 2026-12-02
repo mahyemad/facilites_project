@@ -1,0 +1,14 @@
+{
+  "task": "AH-T06",
+  "repeat": 5,
+  "status": "error",
+  "passed": null,
+  "reason": "HarnessError: Model API problem: RuntimeError: model call failed: HTTP 429 b'[{\\n  \"error\": {\\n    \"code\": 429,\\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/d'",
+  "stop": null,
+  "seconds": 29.266,
+  "unexpected_changes": [],
+  "calls": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null
+}

@@ -1,0 +1,72 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -60,7 +60,9 @@
+                     actor_id TEXT,
+                     decided_at TIMESTAMP,
+                     from_status TEXT,
+-                    to_status TEXT
++                    to_status TEXT,
++                    old_room TEXT,
++                    new_room TEXT
+                 )
+                 """
+             )
+@@ -68,6 +70,13 @@
+         conn.close()
+         raise
+     return conn
++
++def _migrate_db(conn):
++    columns = {column[1] for column in conn.execute("PRAGMA table_info(request_history)")}
++    if "old_room" not in columns:
++        conn.execute("ALTER TABLE request_history ADD COLUMN old_room TEXT")
++    if "new_room" not in columns:
++        conn.execute("ALTER TABLE request_history ADD COLUMN new_room TEXT")
+ 
+ def _campus_timestamp(value):
+     if value.utcoffset() is None:
+@@ -337,6 +346,44 @@
+         results.append(result)
+     return results
+ 
++def edit_request_room(store_path, reference, *, student_id, room, edited_at):
++    if not isinstance(room, str) or not room.strip():
++        raise ValueError("room")
++    
++    with closing(_get_db(store_path)) as conn, conn:
++        conn.row_factory = sqlite3.Row
++        row = conn.execute(
++            "SELECT student_id, room, status, stay_date, start_time FROM requests WHERE reference = ? AND parent_reference IS NULL AND end_date IS NULL",
++            (reference,),
++        ).fetchone()
++        
++        if row is None:
++            return
++        
++        if row["student_id"] != student_id:
++            raise PermissionError("Unauthorized")
++        
++        if row["status"] != "Pending Approval":
++            return
++
++        start = datetime.combine(
++            date.fromisoformat(row["stay_date"]),
++            time.fromisoformat(row["start_time"]),
++            tzinfo=CAMPUS_TIME,
++        )
++        
++        if edited_at.astimezone(timezone.utc) >= start.astimezone(timezone.utc):
++            raise ValueError("Cannot edit at or after start time")
++            
++        old_room = row["room"]
++        
++        conn.execute("UPDATE requests SET room = ? WHERE reference = ?", (room, reference))
++        conn.execute(
++            "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status, old_room, new_room) "
++            "VALUES (?, ?, ?, ?, ?, ?, ?)",
++            (reference, student_id, _campus_timestamp(edited_at).isoformat(), "Pending Approval", "Pending Approval", old_room, room)
++        )
++
+ def list_student_notifications(store_path, *, student_id):
+     conn = _get_db(store_path)
+     conn.row_factory = sqlite3.Row

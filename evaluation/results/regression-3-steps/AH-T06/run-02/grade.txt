@@ -1,0 +1,16 @@
+Not all 27 expected tests passed (exit code 1).
+
+FF.........................                                              [100%]
+=================================== FAILURES ===================================
+_________ test_facilities_rejection_is_persisted_and_visible_to_owner __________
+acceptance/ah_t06.py:31: in test_facilities_rejection_is_persisted_and_visible_to_owner
+    from after_hours import approve_request, reject_request
+E   ImportError: cannot import name 'reject_request' from 'after_hours' (/work/after_hours.py). Did you mean: 'get_request'?
+______________ test_student_cannot_reject_even_their_own_request _______________
+acceptance/ah_t06.py:58: in test_student_cannot_reject_even_their_own_request
+    from after_hours import reject_request
+E   ImportError: cannot import name 'reject_request' from 'after_hours' (/work/after_hours.py). Did you mean: 'get_request'?
+=========================== short test summary info ============================
+FAILED acceptance/ah_t06.py::test_facilities_rejection_is_persisted_and_visible_to_owner
+FAILED acceptance/ah_t06.py::test_student_cannot_reject_even_their_own_request
+2 failed, 25 passed in 0.29s

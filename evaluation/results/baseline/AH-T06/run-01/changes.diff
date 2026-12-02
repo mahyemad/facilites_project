@@ -1,0 +1,56 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -46,6 +46,8 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN decision_maker_id TEXT")
+             if "decided_at" not in columns:
+                 conn.execute("ALTER TABLE requests ADD COLUMN decided_at TIMESTAMP")
++            if "rejection_reason" not in columns:
++                conn.execute("ALTER TABLE requests ADD COLUMN rejection_reason TEXT")
+             if "parent_reference" not in columns:
+                 conn.execute("ALTER TABLE requests ADD COLUMN parent_reference TEXT")
+             if "end_date" not in columns:
+@@ -261,6 +263,27 @@
+         return True
+ 
+ 
++def reject_request(store_path, reference, *, actor_role, actor_id, decided_at, reason):
++    if actor_role != "facilities":
++        raise PermissionError("Unauthorized")
++
++    timestamp = _campus_timestamp(decided_at).isoformat()
++    with closing(_get_db(store_path)) as conn, conn:
++        cursor = conn.execute(
++            "UPDATE requests SET status = 'Rejected', decision_maker_id = ?, decided_at = ?, rejection_reason = ? "
++            "WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL",
++            (actor_id, timestamp, reason, reference),
++        )
++        if cursor.rowcount == 0:
++            return False
++        conn.execute(
++            "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
++            "VALUES (?, ?, ?, ?, ?)",
++            (reference, actor_id, timestamp, "Pending Approval", "Rejected"),
++        )
++        return True
++
++
+ def cancel_request(store_path, reference, *, student_id, cancelled_at):
+     if cancelled_at.utcoffset() is None:
+         raise ValueError("Cancellation time must be timezone-aware")
+@@ -370,6 +393,8 @@
+         result["stay_date"] = date.fromisoformat(result["stay_date"])
+         result["start_time"] = time.fromisoformat(result["start_time"])
+         result["expected_departure_time"] = time.fromisoformat(result["expected_departure_time"])
++        if "rejection_reason" in result:
++            del result["rejection_reason"]
+         results.append(result)
+     return results
+ 
+@@ -389,4 +414,7 @@
+     result["start_time"] = time.fromisoformat(result["start_time"])
+     result["expected_departure_time"] = time.fromisoformat(result["expected_departure_time"])
+     
++    if "rejection_reason" in result:
++        del result["rejection_reason"]
++    
+     return result

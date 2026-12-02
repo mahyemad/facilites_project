@@ -1,0 +1,119 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -41,6 +41,8 @@
+                 """
+             )
+             columns = {column[1] for column in conn.execute("PRAGMA table_info(requests)")}
++            if "parent_reference" not in columns:
++                conn.execute("ALTER TABLE requests ADD COLUMN parent_reference TEXT")
+             if "decision_maker_id" not in columns:
+                 conn.execute("ALTER TABLE requests ADD COLUMN decision_maker_id TEXT")
+             if "decided_at" not in columns:
+@@ -104,24 +106,90 @@
+     return stay_date
+ 
+ 
+-def submit_request(store_path, *, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason):
+-    submitted_at = _campus_timestamp(submitted_at)
+-    stay_date = _validate_request(
+-        stay_date, start_time, expected_departure_time, building, room, reason, submitted_at
+-    )
+-    reference = str(uuid.uuid4())
++def submit_recurring_request(store_path, *, student_id, submitted_at, start_date, end_date, weekdays, start_time, expected_departure_time, building, room, reason):
++    if start_date > end_date:
++        raise ValueError("Invalid range")
++    if not weekdays:
++        raise ValueError("Empty weekday selection")
++    
++    submitted_at_campus = _campus_timestamp(submitted_at)
++    
++    occurrences = []
++    curr = start_date
++    while curr <= end_date:
++        if curr.weekday() in weekdays:
++            occurrences.append(curr)
++        curr = date.fromordinal(curr.toordinal() + 1)
++    
++    if not occurrences:
++        raise ValueError("No matching date")
++    
++    parent_reference = str(uuid.uuid4())
+     status = "Pending Approval"
+-
+-    conn = _get_db(store_path)
+-    conn.execute(
+-        "INSERT INTO requests (reference, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+-        (reference, student_id, submitted_at.isoformat(), stay_date.isoformat(),
+-         start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status)
+-    )
+-    conn.commit()
+-    conn.close()
+-    
+-    return {"reference": reference, "status": status}
++    
++    conn = _get_db(store_path)
++    with conn:
++        for stay_date in occurrences:
++            reference = str(uuid.uuid4())
++            conn.execute(
++                """INSERT INTO requests (reference, parent_reference, student_id, submitted_at, stay_date, 
++                                     start_time, expected_departure_time, building, room, reason, status) 
++                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
++                (reference, parent_reference, student_id, submitted_at_campus.isoformat(), stay_date.isoformat(),
++                 start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status)
++            )
++            
++    conn.close()
++    return {"reference": parent_reference, "status": status}
++
++def get_recurring_request(store_path, reference, *, student_id):
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    
++    rows = conn.execute("SELECT * FROM requests WHERE (reference = ? OR parent_reference = ?) AND student_id = ?", 
++                        (reference, reference, student_id)).fetchall()
++    conn.close()
++    
++    if not rows:
++        return None
++        
++    parent = None
++    occurrences = []
++    
++    for row in rows:
++        r = dict(row)
++        r["submitted_at"] = datetime.fromisoformat(r["submitted_at"])
++        r["stay_date"] = date.fromisoformat(r["stay_date"])
++        r["start_time"] = time.fromisoformat(r["start_time"])
++        r["expected_departure_time"] = time.fromisoformat(r["expected_departure_time"])
++        if r.get("decided_at"):
++            r["decided_at"] = datetime.fromisoformat(r["decided_at"])
++        
++        if r["reference"] == reference:
++            parent = r
++        else:
++            occurrences.append(r)
++            
++    if not parent:
++        # Check if reference is actually an occurrence, return the parent if so?
++        # Specification says "return the parent reference". If the passed ref is an occurrence,
++        # need to find the parent.
++        parent_ref = rows[0]["parent_reference"]
++        return get_recurring_request(store_path, parent_ref, student_id=student_id)
++        
++    # Re-order occurrences by date
++    occurrences.sort(key=lambda x: x["stay_date"])
++    
++    start_date = min(o["stay_date"] for o in occurrences)
++    end_date = max(o["stay_date"] for o in occurrences)
++    
++    return {
++        "reference": parent["reference"],
++        "status": parent["status"],
++        "start_date": start_date,
++        "end_date": end_date,
++        "occurrences": occurrences
++    }
+ 
+ def get_request(store_path, reference):
+     conn = _get_db(store_path)

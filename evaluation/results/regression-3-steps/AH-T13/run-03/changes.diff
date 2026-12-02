@@ -1,0 +1,137 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -279,6 +279,134 @@
+         results.append(result)
+     return results
+ 
++def get_dashboard(store_path, *, actor_role, as_of, stay_date):
++
++    if actor_role != "facilities":
++        raise PermissionError("Unauthorized")
++    if as_of.utcoffset() is None:
++        raise ValueError("as_of must be timezone-aware")
++    as_of_utc = as_of.astimezone(timezone.utc)
++
++    with closing(_get_db(store_path)) as conn:
++        conn.row_factory = sqlite3.Row
++        
++        # 1. Status counts
++        statuses = ["Pending Approval", "Approved", "Rejected", "Cancelled"]
++        rows = conn.execute("SELECT status, count(*) FROM requests WHERE parent_reference IS NULL AND end_date IS NULL GROUP BY status").fetchall()
++        status_counts = {s: 0 for s in statuses}
++        for row in rows:
++            if row[0] in status_counts:
++                status_counts[row[0]] = row[1]
++        
++        # 2. Groupings
++        def get_groups(column):
++            sql = f"SELECT {column}, count(*) FROM requests WHERE parent_reference IS NULL AND end_date IS NULL GROUP BY {column} ORDER BY count(*) DESC, {column} ASC"
++            results = []
++            for row in conn.execute(sql):
++                val = row[0].strip()
++                count = row[1]
++                if not results or results[-1]["value"] != val:
++                    results.append({"value": val, "count": count})
++                else:
++                    results[-1]["count"] += count
++            
++            # Re-sort if we merged some
++            results.sort(key=lambda x: (-x["count"], x["value"]))
++            return results
++
++        # For by_day we need all statuses for non-recurring single-day
++        by_day_data = conn.execute("SELECT stay_date, count(*) FROM requests WHERE parent_reference IS NULL AND end_date IS NULL GROUP BY stay_date ORDER BY stay_date").fetchall()
++        by_day = [{"value": date.fromisoformat(row[0]), "count": row[1]} for row in by_day_data]
++        by_building = get_groups("building")
++        by_reason = get_groups("reason")
++
++        # 3. Approved stays
++        approved_stays = []
++        rows = conn.execute("SELECT * FROM requests WHERE status = 'Approved' AND parent_reference IS NULL AND end_date IS NULL AND stay_date = ? ORDER BY start_time", (stay_date.isoformat(),)).fetchall()
++        for row in rows:
++            r = dict(row)
++            approved_stays.append({
++                "reference": r["reference"],
++                "student_id": r["student_id"],
++                "stay_date": date.fromisoformat(r["stay_date"]),
++                "start_time": time.fromisoformat(r["start_time"]),
++                "expected_departure_time": time.fromisoformat(r["expected_departure_time"]),
++                "building": r["building"],
++                "room": r["room"],
++            })
++
++        # 4. Upcoming occurrences
++        upcoming_occurrences = []
++        rows = conn.execute("SELECT * FROM requests WHERE parent_reference IS NOT NULL AND status = 'Pending Approval'").fetchall()
++        for row in rows:
++            r = dict(row)
++            d = date.fromisoformat(r["stay_date"])
++            t = time.fromisoformat(r["start_time"])
++            if as_of_utc < datetime.combine(d, t, tzinfo=CAMPUS_TIME).astimezone(timezone.utc):
++                upcoming_occurrences.append({
++                    "reference": r["reference"],
++                    "parent_reference": r["parent_reference"],
++                    "student_id": r["student_id"],
++                    "stay_date": d,
++                    "start_time": t,
++                    "expected_departure_time": time.fromisoformat(r["expected_departure_time"]),
++                    "building": r["building"],
++                    "room": r["room"],
++                    "status": r["status"],
++                })
++        upcoming_occurrences.sort(key=lambda x: (x["stay_date"], x["start_time"]))
++
++        # 5. Upcoming cancellations
++        upcoming_cancellations = []
++        # Need history for cancelled_at and from_status
++        rows = conn.execute("SELECT r.*, h.from_status, h.decided_at as cancelled_at FROM requests r JOIN request_history h ON r.reference = h.reference WHERE r.status = 'Cancelled' AND h.to_status = 'Cancelled'").fetchall()
++        for row in rows:
++            r = dict(row)
++            d = date.fromisoformat(r["stay_date"])
++            t = time.fromisoformat(r["start_time"])
++            if as_of_utc < datetime.combine(d, t, tzinfo=CAMPUS_TIME).astimezone(timezone.utc):
++                upcoming_cancellations.append({
++                    "reference": r["reference"],
++                    "student_id": r["student_id"],
++                    "stay_date": d,
++                    "start_time": t,
++                    "expected_departure_time": time.fromisoformat(r["expected_departure_time"]),
++                    "building": r["building"],
++                    "room": r["room"],
++                    "from_status": r["from_status"],
++                    "cancelled_at": datetime.fromisoformat(r["cancelled_at"]),
++                })
++        upcoming_cancellations.sort(key=lambda x: x["cancelled_at"], reverse=True)
++
++    return {
++        "status_counts": status_counts,
++        "by_day": by_day,
++        "by_building": by_building,
++        "by_reason": by_reason,
++        "approved_stays": approved_stays,
++        "upcoming_occurrences": upcoming_occurrences,
++        "upcoming_cancellations": upcoming_cancellations,
++    }
++
++    if actor_role != "facilities":
++        raise PermissionError("Unauthorized")
++    
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    cursor = conn.execute("SELECT * FROM requests WHERE status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL")
++    rows = cursor.fetchall()
++    conn.close()
++    
++    results = []
++    for row in rows:
++        result = dict(row)
++        result["submitted_at"] = datetime.fromisoformat(result["submitted_at"])
++        result["stay_date"] = date.fromisoformat(result["stay_date"])
++        result["start_time"] = time.fromisoformat(result["start_time"])
++        result["expected_departure_time"] = time.fromisoformat(result["expected_departure_time"])
++        results.append(result)
++    return results
++
+ def approve_request(store_path, reference, *, actor_role, actor_id, decided_at, expected_version=None):
+     if actor_role != "facilities":
+         raise PermissionError("Unauthorized")

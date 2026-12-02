@@ -1,0 +1,11 @@
+Not all 27 expected tests passed (exit code 1).
+
+F..........................                                              [100%]
+=================================== FAILURES ===================================
+_________ test_facilities_rejection_is_persisted_and_visible_to_owner __________
+acceptance/ah_t06.py:47: in test_facilities_rejection_is_persisted_and_visible_to_owner
+    assert "rejection_reason" not in student_view
+E   AssertionError: assert 'rejection_reason' not in {'building': 'Synthetic Science Building', 'decided_at': '2026-12-02T11:30:00+02:00', 'decision_maker_id': 'reviewer-a', 'end_date': None, ...}
+=========================== short test summary info ============================
+FAILED acceptance/ah_t06.py::test_facilities_rejection_is_persisted_and_visible_to_owner
+1 failed, 26 passed in 0.34s

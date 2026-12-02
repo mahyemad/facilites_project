@@ -1,0 +1,42 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -331,6 +331,39 @@
+             (reference, student_id, _campus_timestamp(edited_at).isoformat(), "Pending Approval", "Pending Approval", old_room, room),
+         )
+ 
++def cancel_request(store_path, reference, *, student_id, cancelled_at):
++    cancelled_at_campus = _campus_timestamp(cancelled_at)
++
++    with closing(_get_db(store_path)) as conn, conn:
++        conn.execute("BEGIN IMMEDIATE")
++        conn.row_factory = sqlite3.Row
++        row = conn.execute(
++            "SELECT student_id, status, stay_date, start_time FROM requests WHERE reference = ? AND parent_reference IS NULL AND end_date IS NULL",
++            (reference,),
++        ).fetchone()
++
++        if row is None:
++            return
++        if row["student_id"] != student_id:
++            raise PermissionError("Unauthorized")
++        if row["status"] not in ("Pending Approval", "Approved"):
++            return
++
++        start = datetime.combine(
++            date.fromisoformat(row["stay_date"]),
++            time.fromisoformat(row["start_time"]),
++            tzinfo=CAMPUS_TIME,
++        )
++        if cancelled_at_campus >= start:
++            raise ValueError("Cancelled at or after start")
++
++        conn.execute("UPDATE requests SET status = 'Cancelled' WHERE reference = ?", (reference,))
++        conn.execute(
++            "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
++            "VALUES (?, ?, ?, ?, ?)",
++            (reference, student_id, cancelled_at_campus.isoformat(), row["status"], "Cancelled"),
++        )
++
+ def get_request_history(store_path, reference, *, actor_role):
+     if actor_role != "facilities":
+         raise PermissionError("Unauthorized")

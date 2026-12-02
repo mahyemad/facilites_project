@@ -1,0 +1,45 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -11,6 +11,16 @@
+     try:
+         conn.execute("BEGIN IMMEDIATE")
+         with conn:
++            conn.execute(
++                """
++                CREATE TABLE IF NOT EXISTS notifications (
++                    notification_id INTEGER PRIMARY KEY,
++                    student_id TEXT,
++                    reference TEXT,
++                    status TEXT
++                )
++                """
++            )
+             conn.execute(
+                 """
+                 CREATE TABLE IF NOT EXISTS requests (
+@@ -119,6 +129,14 @@
+     
+     return {"reference": reference, "status": status}
+ 
++def list_student_notifications(store_path, *, student_id):
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    cursor = conn.execute("SELECT reference, status FROM notifications WHERE student_id = ?", (student_id,))
++    rows = cursor.fetchall()
++    conn.close()
++    return [dict(row) for row in rows]
++
+ def get_request(store_path, reference):
+     conn = _get_db(store_path)
+     conn.row_factory = sqlite3.Row
+@@ -245,6 +263,10 @@
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, timestamp, "Pending Approval", "Approved"),
++        )
++        conn.execute(
++            "INSERT INTO notifications (student_id, reference, status) SELECT student_id, reference, 'Approved' FROM requests WHERE reference = ?",
++            (reference,)
+         )
+         return True
+ 

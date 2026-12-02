@@ -1,0 +1,14 @@
+{
+  "task": "AH-T08",
+  "repeat": 1,
+  "status": "graded",
+  "passed": false,
+  "reason": "Not all 28 expected tests passed (exit code 2).",
+  "stop": "step cap",
+  "seconds": 119.937,
+  "unexpected_changes": [],
+  "calls": 13,
+  "tokens_in": 123391,
+  "tokens_out": 2424,
+  "cost_usd": 0.0
+}

@@ -1,0 +1,80 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -508,7 +508,7 @@
+         results.append(result)
+     return results
+ 
+-def get_student_request(store_path, reference, *, student_id):
++def list_student_request(store_path, reference, *, student_id):
+     conn = _get_db(store_path)
+     conn.row_factory = sqlite3.Row
+     cursor = conn.execute("SELECT * FROM requests WHERE reference = ? AND student_id = ? AND parent_reference IS NULL AND end_date IS NULL", (reference, student_id))
+@@ -526,3 +526,68 @@
+     result["expected_departure_time"] = time.fromisoformat(result["expected_departure_time"])
+     
+     return result
++
++def get_dashboard(store_path, *, actor_role, as_of, stay_date):
++    if actor_role != "facilities":
++        raise PermissionError("Unauthorized")
++    if as_of.utcoffset() is None:
++        raise ValueError("as_of must be timezone-aware")
++
++    now = _campus_timestamp(as_of)
++    now_dt = now.astimezone(timezone.utc)
++
++    with closing(_get_db(store_path)) as conn:
++        conn.row_factory = sqlite3.Row
++        
++        status_counts = {s: 0 for s in ("Pending Approval", "Approved", "Rejected", "Cancelled")}
++        for row in conn.execute("SELECT status, count(*) FROM requests WHERE parent_reference IS NULL AND end_date IS NULL GROUP BY status"):
++            status_counts[row[0]] = row[1]
++
++        def get_groups(query):
++            counts = {}
++            for row in conn.execute(query):
++                val = row[0].strip()
++                counts[val] = counts.get(val, 0) + row[1]
++            return sorted([{"value": v, "count": c} for v, c in counts.items()], key=lambda x: (-x["count"], x["value"]))
++
++        by_day = sorted([{"value": date.fromisoformat(row[0]), "count": row[1]} for row in conn.execute("SELECT stay_date, count(*) FROM requests WHERE parent_reference IS NULL AND end_date IS NULL GROUP BY stay_date")], key=lambda x: x["value"])
++        by_building = get_groups("SELECT building, count(*) FROM requests WHERE parent_reference IS NULL AND end_date IS NULL GROUP BY building")
++        by_reason = get_groups("SELECT reason, count(*) FROM requests WHERE parent_reference IS NULL AND end_date IS NULL GROUP BY reason")
++
++        def format_stay(row):
++            return {
++                "reference": row["reference"], "student_id": row["student_id"], "stay_date": date.fromisoformat(row["stay_date"]),
++                "start_time": time.fromisoformat(row["start_time"]), "expected_departure_time": time.fromisoformat(row["expected_departure_time"]),
++                "building": row["building"], "room": row["room"]
++            }
++
++        approved_stays = [format_stay(row) for row in conn.execute(
++            "SELECT * FROM requests WHERE stay_date = ? AND status = 'Approved' AND parent_reference IS NULL ORDER BY start_time",
++            (stay_date.isoformat(),)
++        )]
++
++        upcoming_occurrences = []
++        for row in conn.execute("SELECT * FROM requests WHERE parent_reference IS NOT NULL"):
++            occ_start = datetime.combine(date.fromisoformat(row["stay_date"]), time.fromisoformat(row["start_time"]), tzinfo=CAMPUS_TIME).astimezone(timezone.utc)
++            if occ_start > now_dt:
++                item = format_stay(row)
++                item.update({"parent_reference": row["parent_reference"], "status": row["status"]})
++                upcoming_occurrences.append(item)
++        upcoming_occurrences.sort(key=lambda x: (x["stay_date"], x["start_time"]))
++
++        upcoming_cancellations = []
++        for row in conn.execute("SELECT * FROM requests WHERE status = 'Cancelled' AND parent_reference IS NULL"):
++            occ_start = datetime.combine(date.fromisoformat(row["stay_date"]), time.fromisoformat(row["start_time"]), tzinfo=CAMPUS_TIME).astimezone(timezone.utc)
++            if occ_start > now_dt:
++                hist = conn.execute("SELECT decided_at, from_status FROM request_history WHERE reference = ? AND to_status = 'Cancelled' ORDER BY decided_at DESC LIMIT 1", (row["reference"],)).fetchone()
++                if hist:
++                    item = format_stay(row)
++                    item.update({"from_status": hist["from_status"], "cancelled_at": datetime.fromisoformat(hist["decided_at"])})
++                    upcoming_cancellations.append(item)
++        upcoming_cancellations.sort(key=lambda x: x["cancelled_at"], reverse=True)
++
++    return {
++        "status_counts": status_counts, "by_day": by_day, "by_building": by_building,
++        "by_reason": by_reason, "approved_stays": approved_stays,
++        "upcoming_occurrences": upcoming_occurrences, "upcoming_cancellations": upcoming_cancellations
++    }

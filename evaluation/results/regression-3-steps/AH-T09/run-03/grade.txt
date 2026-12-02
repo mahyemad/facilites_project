@@ -1,0 +1,31 @@
+Not all 28 expected tests passed (exit code 1).
+
+FFFFF.......................                                             [100%]
+=================================== FAILURES ===================================
+___________ test_owner_can_edit_room_and_history_records_the_change ____________
+acceptance/ah_t09.py:34: in test_owner_can_edit_room_and_history_records_the_change
+    from after_hours import edit_request_room
+E   ImportError: cannot import name 'edit_request_room' from 'after_hours' (/work/after_hours.py)
+____ test_invalid_edit_preserves_original_room_and_history[another-student] ____
+acceptance/ah_t09.py:69: in test_invalid_edit_preserves_original_room_and_history
+    from after_hours import edit_request_room
+E   ImportError: cannot import name 'edit_request_room' from 'after_hours' (/work/after_hours.py)
+_______ test_invalid_edit_preserves_original_room_and_history[at-start] ________
+acceptance/ah_t09.py:69: in test_invalid_edit_preserves_original_room_and_history
+    from after_hours import edit_request_room
+E   ImportError: cannot import name 'edit_request_room' from 'after_hours' (/work/after_hours.py)
+______ test_invalid_edit_preserves_original_room_and_history[after-start] ______
+acceptance/ah_t09.py:69: in test_invalid_edit_preserves_original_room_and_history
+    from after_hours import edit_request_room
+E   ImportError: cannot import name 'edit_request_room' from 'after_hours' (/work/after_hours.py)
+______ test_invalid_edit_preserves_original_room_and_history[blank-room] _______
+acceptance/ah_t09.py:69: in test_invalid_edit_preserves_original_room_and_history
+    from after_hours import edit_request_room
+E   ImportError: cannot import name 'edit_request_room' from 'after_hours' (/work/after_hours.py)
+=========================== short test summary info ============================
+FAILED acceptance/ah_t09.py::test_owner_can_edit_room_and_history_records_the_change
+FAILED acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[another-student]
+FAILED acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[at-start]
+FAILED acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[after-start]
+FAILED acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[blank-room]
+5 failed, 23 passed in 0.31s

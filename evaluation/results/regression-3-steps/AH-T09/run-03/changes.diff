@@ -1,0 +1,13 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -60,7 +60,9 @@
+                     actor_id TEXT,
+                     decided_at TIMESTAMP,
+                     from_status TEXT,
+-                    to_status TEXT
++                    to_status TEXT,
++                    old_room TEXT,
++                    new_room TEXT
+                 )
+                 """
+             )

@@ -1,0 +1,14 @@
+{
+  "task": "AH-T08",
+  "repeat": 1,
+  "status": "error",
+  "passed": null,
+  "reason": "HarnessError: Model API problem: RuntimeError: model call failed: HTTP 503 b'[{\\n  \"error\": {\\n    \"code\": 503,\\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\\n    \"status\": \"UNAVAILABLE\"\\n  }\\n}\\n]'",
+  "stop": null,
+  "seconds": 87.203,
+  "unexpected_changes": [],
+  "calls": 1,
+  "tokens_in": 5756,
+  "tokens_out": 273,
+  "cost_usd": 0.0
+}

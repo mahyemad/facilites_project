@@ -1,0 +1,11 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -46,6 +46,8 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN decision_maker_id TEXT")
+             if "decided_at" not in columns:
+                 conn.execute("ALTER TABLE requests ADD COLUMN decided_at TIMESTAMP")
++            if "rejection_reason" not in columns:
++                conn.execute("ALTER TABLE requests ADD COLUMN rejection_reason TEXT")
+             if "parent_reference" not in columns:
+                 conn.execute("ALTER TABLE requests ADD COLUMN parent_reference TEXT")
+             if "end_date" not in columns:

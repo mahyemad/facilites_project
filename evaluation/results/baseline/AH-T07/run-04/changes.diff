@@ -1,0 +1,57 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -11,6 +11,16 @@
+     try:
+         conn.execute("BEGIN IMMEDIATE")
+         with conn:
++            conn.execute(
++                """
++                CREATE TABLE IF NOT EXISTS notifications (
++                    id INTEGER PRIMARY KEY AUTOINCREMENT,
++                    student_id TEXT,
++                    reference TEXT,
++                    status TEXT
++                )
++                """
++            )
+             conn.execute(
+                 """
+                 CREATE TABLE IF NOT EXISTS requests (
+@@ -119,6 +129,13 @@
+     
+     return {"reference": reference, "status": status}
+ 
++def list_student_notifications(store_path, *, student_id):
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    rows = conn.execute("SELECT reference, status FROM notifications WHERE student_id = ?", (student_id,)).fetchall()
++    conn.close()
++    return [dict(row) for row in rows]
++
+ def get_request(store_path, reference):
+     conn = _get_db(store_path)
+     conn.row_factory = sqlite3.Row
+@@ -245,6 +262,11 @@
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, timestamp, "Pending Approval", "Approved"),
++        )
++        student_id = conn.execute("SELECT student_id FROM requests WHERE reference = ?", (reference,)).fetchone()[0]
++        conn.execute(
++            "INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)",
++            (student_id, reference, "Approved")
+         )
+         return True
+ 
+@@ -301,6 +323,11 @@
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, _campus_timestamp(decided_at).isoformat(), "Pending Approval", "Rejected")
+         )
++        student_id = conn.execute("SELECT student_id FROM requests WHERE reference = ?", (reference,)).fetchone()[0]
++        conn.execute(
++            "INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)",
++            (student_id, reference, "Rejected")
++        )
+         
+     conn.commit()
+     conn.close()

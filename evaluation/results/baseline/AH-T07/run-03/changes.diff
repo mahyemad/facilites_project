@@ -1,0 +1,41 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -45,6 +45,16 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN end_date DATE")
+             conn.execute(
+                 """
++                CREATE TABLE IF NOT EXISTS notifications (
++                    notification_id INTEGER PRIMARY KEY AUTOINCREMENT,
++                    student_id TEXT,
++                    reference TEXT,
++                    status TEXT
++                )
++                """
++            )
++            conn.execute(
++                """
+                 CREATE TABLE IF NOT EXISTS request_history (
+                     reference TEXT,
+                     actor_id TEXT,
+@@ -246,6 +256,10 @@
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, timestamp, "Pending Approval", "Approved"),
+         )
++        conn.execute(
++            "INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)",
++            (row["student_id"], reference, "Approved"),
++        )
+         return True
+ 
+ 
+@@ -301,6 +315,10 @@
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, _campus_timestamp(decided_at).isoformat(), "Pending Approval", "Rejected")
+         )
++        conn.execute(
++            "INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)",
++            (row["student_id"], reference, "Rejected"),
++        )
+         
+     conn.commit()
+     conn.close()

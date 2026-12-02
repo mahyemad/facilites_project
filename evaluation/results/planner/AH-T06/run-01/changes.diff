@@ -1,0 +1,61 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -50,6 +50,8 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN parent_reference TEXT")
+             if "end_date" not in columns:
+                 conn.execute("ALTER TABLE requests ADD COLUMN end_date DATE")
++            if "rejection_reason" not in columns:
++                conn.execute("ALTER TABLE requests ADD COLUMN rejection_reason TEXT")
+             conn.execute(
+                 """
+                 CREATE TABLE IF NOT EXISTS request_history (
+@@ -235,27 +237,27 @@
+         results.append(result)
+     return results
+ 
+-def approve_request(store_path, reference, *, actor_role, actor_id, decided_at):
++def reject_request(store_path, reference, *, actor_role, actor_id, decided_at, reason):
+     if actor_role != "facilities":
+         raise PermissionError("Unauthorized")
+ 
+     timestamp = _campus_timestamp(decided_at).isoformat()
+     with closing(_get_db(store_path)) as conn, conn:
+         cursor = conn.execute(
+-            "UPDATE requests SET status = 'Approved', decision_maker_id = ?, decided_at = ? "
++            "UPDATE requests SET status = 'Rejected', rejection_reason = ?, decision_maker_id = ?, decided_at = ? "
+             "WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL",
+-            (actor_id, timestamp, reference),
++            (reason, actor_id, timestamp, reference),
+         )
+         if cursor.rowcount == 0:
+             return False
+         conn.execute(
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+             "VALUES (?, ?, ?, ?, ?)",
+-            (reference, actor_id, timestamp, "Pending Approval", "Approved"),
++            (reference, actor_id, timestamp, "Pending Approval", "Rejected"),
+         )
+         conn.execute(
+             "INSERT INTO student_notifications (student_id, reference, status) "
+-            "SELECT student_id, reference, 'Approved' FROM requests WHERE reference = ?",
++            "SELECT student_id, reference, 'Rejected' FROM requests WHERE reference = ?",
+             (reference,),
+         )
+         return True
+@@ -370,6 +372,8 @@
+         result["stay_date"] = date.fromisoformat(result["stay_date"])
+         result["start_time"] = time.fromisoformat(result["start_time"])
+         result["expected_departure_time"] = time.fromisoformat(result["expected_departure_time"])
++        if "rejection_reason" in result:
++            del result["rejection_reason"]
+         results.append(result)
+     return results
+ 
+@@ -389,4 +393,7 @@
+     result["start_time"] = time.fromisoformat(result["start_time"])
+     result["expected_departure_time"] = time.fromisoformat(result["expected_departure_time"])
+     
++    if "rejection_reason" in result and result["rejection_reason"] is None:
++        del result["rejection_reason"]
++    
+     return result

@@ -1,0 +1,14 @@
+{
+  "task": "AH-T08",
+  "repeat": 5,
+  "status": "error",
+  "passed": null,
+  "reason": "HarnessError: Model API problem: TimeoutError: The read operation timed out",
+  "stop": null,
+  "seconds": 303.36,
+  "unexpected_changes": [],
+  "calls": 2,
+  "tokens_in": 13376,
+  "tokens_out": 665,
+  "cost_usd": 0.0
+}

@@ -1,0 +1,14 @@
+{
+  "task": "AH-T13",
+  "repeat": 5,
+  "status": "error",
+  "passed": null,
+  "reason": "HarnessError: Docker could not run the tests: ",
+  "stop": "step cap",
+  "seconds": 77.093,
+  "unexpected_changes": [],
+  "calls": 3,
+  "tokens_in": 33070,
+  "tokens_out": 2645,
+  "cost_usd": 0.0
+}

@@ -1,0 +1,14 @@
+{
+  "task": "AH-T08",
+  "repeat": 1,
+  "status": "error",
+  "passed": null,
+  "reason": "HarnessError: Model API problem: HTTP 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011ChcmLeyruXAVzr1Bf6jAg'}",
+  "stop": null,
+  "seconds": 0.781,
+  "unexpected_changes": [],
+  "calls": 0,
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "cost_usd": 0.0
+}

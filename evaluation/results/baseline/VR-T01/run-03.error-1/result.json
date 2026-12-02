@@ -1,0 +1,14 @@
+{
+  "task": "VR-T01",
+  "repeat": 3,
+  "status": "error",
+  "passed": null,
+  "reason": "HarnessError: Model API problem: TimeoutError: The read operation timed out",
+  "stop": null,
+  "seconds": 120.609,
+  "unexpected_changes": [],
+  "calls": 0,
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "cost_usd": 0.0
+}

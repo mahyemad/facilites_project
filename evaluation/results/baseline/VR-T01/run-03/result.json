@@ -1,0 +1,14 @@
+{
+  "task": "VR-T01",
+  "repeat": 3,
+  "status": "graded",
+  "passed": true,
+  "reason": "All expected tests passed.",
+  "stop": "stuck (repeated after a nudge)",
+  "seconds": 23.688,
+  "unexpected_changes": [],
+  "calls": 5,
+  "tokens_in": 15374,
+  "tokens_out": 891,
+  "cost_usd": 0.0
+}

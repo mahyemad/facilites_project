@@ -1,0 +1,337 @@
+Not all 56 expected tests passed (exit code 1).
+
+ERROR at setup of test_notifications_are_private_ordered_and_timed ______
+acceptance/ah_t11.py:31: in pending_request
+    receipt = service.submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_request_history_and_notification_are_saved_together[edit-request_history] _
+acceptance/ah_t11.py:31: in pending_request
+    receipt = service.submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_request_history_and_notification_are_saved_together[edit-student_notifications] _
+acceptance/ah_t11.py:31: in pending_request
+    receipt = service.submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_request_history_and_notification_are_saved_together[edit_room-request_history] _
+acceptance/ah_t11.py:31: in pending_request
+    receipt = service.submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_request_history_and_notification_are_saved_together[edit_room-student_notifications] _
+acceptance/ah_t11.py:31: in pending_request
+    receipt = service.submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_request_history_and_notification_are_saved_together[approve-request_history] _
+acceptance/ah_t11.py:31: in pending_request
+    receipt = service.submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_request_history_and_notification_are_saved_together[approve-student_notifications] _
+acceptance/ah_t11.py:31: in pending_request
+    receipt = service.submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_request_history_and_notification_are_saved_together[reject-request_history] _
+acceptance/ah_t11.py:31: in pending_request
+    receipt = service.submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_request_history_and_notification_are_saved_together[reject-student_notifications] _
+acceptance/ah_t11.py:31: in pending_request
+    receipt = service.submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+____ ERROR at setup of test_submission_and_notification_are_saved_together _____
+acceptance/ah_t11.py:31: in pending_request
+    receipt = service.submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_________ ERROR at setup of test_facilities_approves_a_pending_request _________
+tests/test_after_hours.py:100: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+__ ERROR at setup of test_student_cannot_review_or_approve_a_pending_request ___
+tests/test_after_hours.py:100: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+___ ERROR at setup of test_owner_sees_the_saved_approval_in_list_and_detail ____
+tests/test_after_hours.py:100: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_other_student_cannot_see_private_request_in_list_or_detail _
+tests/test_after_hours.py:100: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_approval_records_reviewer_time_and_one_status_transition _
+tests/test_after_hours.py:100: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_facilities_rejection_is_persisted_and_visible_to_owner _
+acceptance/ah_t06.py:16: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_____ ERROR at setup of test_student_cannot_reject_even_their_own_request ______
+acceptance/ah_t06.py:16: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_owner_can_cancel_before_start_and_history_records_the_action[Pending Approval] _
+acceptance/ah_t08.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_owner_can_cancel_before_start_and_history_records_the_action[Approved] _
+acceptance/ah_t08.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_invalid_cancellation_keeps_status_and_history[another-student] _
+acceptance/ah_t08.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_invalid_cancellation_keeps_status_and_history[at-start] _
+acceptance/ah_t08.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_invalid_cancellation_keeps_status_and_history[after-start] _
+acceptance/ah_t08.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+__ ERROR at setup of test_owner_can_edit_room_and_history_records_the_change ___
+acceptance/ah_t09.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_invalid_edit_preserves_original_room_and_history[another-student] _
+acceptance/ah_t09.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_invalid_edit_preserves_original_room_and_history[at-start] _
+acceptance/ah_t09.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_invalid_edit_preserves_original_room_and_history[after-start] _
+acceptance/ah_t09.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ ERROR at setup of test_invalid_edit_preserves_original_room_and_history[blank-room] _
+acceptance/ah_t09.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+=================================== FAILURES ===================================
+_________ test_existing_history_and_notifications_survive_the_upgrade __________
+acceptance/ah_t11.py:291: in test_existing_history_and_notifications_survive_the_upgrade
+    assert item["event"] is None
+           ^^^^^^^^^^^^^
+E   KeyError: 'event'
+_______ test_single_day_request_is_saved_with_a_unique_pending_reference _______
+tests/test_after_hours.py:31: in test_single_day_request_is_saved_with_a_unique_pending_reference
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+___ test_invalid_request_reports_the_field_and_saves_no_record[missing-room] ___
+tests/test_after_hours.py:84: in test_invalid_request_reports_the_field_and_saves_no_record
+    existing = submit_request(store_path, **fields)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+__ test_invalid_request_reports_the_field_and_saves_no_record[missing-reason] __
+tests/test_after_hours.py:84: in test_invalid_request_reports_the_field_and_saves_no_record
+    existing = submit_request(store_path, **fields)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ test_invalid_request_reports_the_field_and_saves_no_record[nonexistent-date] _
+tests/test_after_hours.py:84: in test_invalid_request_reports_the_field_and_saves_no_record
+    existing = submit_request(store_path, **fields)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_ test_invalid_request_reports_the_field_and_saves_no_record[departure-before-start] _
+tests/test_after_hours.py:84: in test_invalid_request_reports_the_field_and_saves_no_record
+    existing = submit_request(store_path, **fields)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_________________ test_approval_upgrades_an_existing_database __________________
+tests/test_after_hours.py:225: in test_approval_upgrades_an_existing_database
+    approve_request(
+after_hours.py:333: in approve_request
+    timestamp = _campus_timestamp(decided_at).isoformat()
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_______ test_submission_receipts_and_decision_notifications_are_private ________
+acceptance/ah_t07.py:16: in test_submission_receipts_and_decision_notifications_are_private
+    receipt = submit_request(
+after_hours.py:198: in submit_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_____ test_recurring_stay_saves_a_private_series_and_separate_occurrences ______
+acceptance/ah_t10.py:31: in test_recurring_stay_saves_a_private_series_and_separate_occurrences
+    receipt = submit_recurring_request(database, **fields)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:242: in submit_recurring_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+________ test_recurring_stay_rejects_invalid_schedules[reversed-range] _________
+acceptance/ah_t10.py:75: in test_recurring_stay_rejects_invalid_schedules
+    submit_recurring_request(tmp_path / "recurring.sqlite3", **{**recurring_fields(), **changes})
+after_hours.py:242: in submit_recurring_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+__________ test_recurring_stay_rejects_invalid_schedules[no-weekdays] __________
+acceptance/ah_t10.py:75: in test_recurring_stay_rejects_invalid_schedules
+    submit_recurring_request(tmp_path / "recurring.sqlite3", **{**recurring_fields(), **changes})
+after_hours.py:242: in submit_recurring_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+_______ test_recurring_stay_rejects_invalid_schedules[no-matching-date] ________
+acceptance/ah_t10.py:75: in test_recurring_stay_rejects_invalid_schedules
+    submit_recurring_request(tmp_path / "recurring.sqlite3", **{**recurring_fields(), **changes})
+after_hours.py:242: in submit_recurring_request
+    submitted_at = _campus_timestamp(submitted_at)
+                   ^^^^^^^^^^^^^^^^^
+E   NameError: name '_campus_timestamp' is not defined
+=========================== short test summary info ============================
+FAILED acceptance/ah_t11.py::test_existing_history_and_notifications_survive_the_upgrade
+FAILED tests/test_after_hours.py::test_single_day_request_is_saved_with_a_unique_pending_reference
+FAILED tests/test_after_hours.py::test_invalid_request_reports_the_field_and_saves_no_record[missing-room]
+FAILED tests/test_after_hours.py::test_invalid_request_reports_the_field_and_saves_no_record[missing-reason]
+FAILED tests/test_after_hours.py::test_invalid_request_reports_the_field_and_saves_no_record[nonexistent-date]
+FAILED tests/test_after_hours.py::test_invalid_request_reports_the_field_and_saves_no_record[departure-before-start]
+FAILED tests/test_after_hours.py::test_approval_upgrades_an_existing_database
+FAILED acceptance/ah_t07.py::test_submission_receipts_and_decision_notifications_are_private
+FAILED acceptance/ah_t10.py::test_recurring_stay_saves_a_private_series_and_separate_occurrences
+FAILED acceptance/ah_t10.py::test_recurring_stay_rejects_invalid_schedules[reversed-range]
+FAILED acceptance/ah_t10.py::test_recurring_stay_rejects_invalid_schedules[no-weekdays]
+FAILED acceptance/ah_t10.py::test_recurring_stay_rejects_invalid_schedules[no-matching-date]
+ERROR acceptance/ah_t11.py::test_owner_can_edit_every_field_and_old_values_are_kept
+ERROR acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[stay_date-value0]
+ERROR acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[start_time-value1]
+ERROR acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[expected_departure_time-value2]
+ERROR acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[building-Synthetic Library]
+ERROR acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[room-Room 204]
+ERROR acceptance/ah_t11.py::test_reason_change_keeps_the_approval - NameError...
+ERROR acceptance/ah_t11.py::test_saving_the_same_values_changes_nothing - Nam...
+ERROR acceptance/ah_t11.py::test_failed_edit_changes_nothing[another-student]
+ERROR acceptance/ah_t11.py::test_failed_edit_changes_nothing[at-start] - Name...
+ERROR acceptance/ah_t11.py::test_failed_edit_changes_nothing[naive-time] - Na...
+ERROR acceptance/ah_t11.py::test_failed_edit_changes_nothing[past-date] - Nam...
+ERROR acceptance/ah_t11.py::test_failed_edit_changes_nothing[blank-room] - Na...
+ERROR acceptance/ah_t11.py::test_failed_edit_changes_nothing[departure-before-start]
+ERROR acceptance/ah_t11.py::test_closed_request_cannot_be_edited[Rejected] - ...
+ERROR acceptance/ah_t11.py::test_closed_request_cannot_be_edited[Cancelled]
+ERROR acceptance/ah_t11.py::test_change_window_closes_at_the_start - NameErro...
+ERROR acceptance/ah_t11.py::test_notifications_are_private_ordered_and_timed
+ERROR acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[edit-request_history]
+ERROR acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[edit-student_notifications]
+ERROR acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[edit_room-request_history]
+ERROR acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[edit_room-student_notifications]
+ERROR acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[approve-request_history]
+ERROR acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[approve-student_notifications]
+ERROR acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[reject-request_history]
+ERROR acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[reject-student_notifications]
+ERROR acceptance/ah_t11.py::test_submission_and_notification_are_saved_together
+ERROR tests/test_after_hours.py::test_facilities_approves_a_pending_request
+ERROR tests/test_after_hours.py::test_student_cannot_review_or_approve_a_pending_request
+ERROR tests/test_after_hours.py::test_owner_sees_the_saved_approval_in_list_and_detail
+ERROR tests/test_after_hours.py::test_other_student_cannot_see_private_request_in_list_or_detail
+ERROR tests/test_after_hours.py::test_approval_records_reviewer_time_and_one_status_transition
+ERROR acceptance/ah_t06.py::test_facilities_rejection_is_persisted_and_visible_to_owner
+ERROR acceptance/ah_t06.py::test_student_cannot_reject_even_their_own_request
+ERROR acceptance/ah_t08.py::test_owner_can_cancel_before_start_and_history_records_the_action[Pending Approval]
+ERROR acceptance/ah_t08.py::test_owner_can_cancel_before_start_and_history_records_the_action[Approved]
+ERROR acceptance/ah_t08.py::test_invalid_cancellation_keeps_status_and_history[another-student]
+ERROR acceptance/ah_t08.py::test_invalid_cancellation_keeps_status_and_history[at-start]
+ERROR acceptance/ah_t08.py::test_invalid_cancellation_keeps_status_and_history[after-start]
+ERROR acceptance/ah_t09.py::test_owner_can_edit_room_and_history_records_the_change
+ERROR acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[another-student]
+ERROR acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[at-start]
+ERROR acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[after-start]
+ERROR acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[blank-room]
+12 failed, 44 errors in 1.33s

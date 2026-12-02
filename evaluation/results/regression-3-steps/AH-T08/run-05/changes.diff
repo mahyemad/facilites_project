@@ -1,0 +1,60 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -331,21 +331,43 @@
+             (reference, student_id, _campus_timestamp(edited_at).isoformat(), "Pending Approval", "Pending Approval", old_room, room),
+         )
+ 
+-def get_request_history(store_path, reference, *, actor_role):
+-    if actor_role != "facilities":
+-        raise PermissionError("Unauthorized")
++def cancel_request(store_path, reference, *, student_id, cancelled_at):
++    if cancelled_at.utcoffset() is None:
++        raise ValueError("Cancellation time must be timezone-aware")
++    cancelled_at = cancelled_at.astimezone(CAMPUS_TIME)
++
++    with closing(_get_db(store_path)) as conn, conn:
++        conn.execute("BEGIN IMMEDIATE")
++        row = conn.execute(
++            "SELECT student_id, status, stay_date, start_time FROM requests WHERE reference = ?",
++            (reference,),
++        ).fetchone()
++        if not row:
++            return
+         
+-    conn = _get_db(store_path)
+-    conn.row_factory = sqlite3.Row
+-    rows = conn.execute("SELECT * FROM request_history WHERE reference = ?", (reference,)).fetchall()
+-    conn.close()
+-    
+-    results = []
+-    for row in rows:
+-        result = dict(row)
+-        result["decided_at"] = datetime.fromisoformat(result["decided_at"])
+-        results.append(result)
+-    return results
++        db_student_id, status, stay_date, start_time = row
++        if db_student_id != student_id:
++            raise PermissionError("Unauthorized")
++        if status not in ["Pending Approval", "Approved"]:
++            return
++
++        start = datetime.combine(
++            date.fromisoformat(stay_date),
++            time.fromisoformat(start_time),
++            tzinfo=CAMPUS_TIME,
++        )
++        if cancelled_at >= start:
++            raise ValueError("Cannot cancel at or after start")
++
++        conn.execute(
++            "UPDATE requests SET status = 'Cancelled' WHERE reference = ?",
++            (reference,),
++        )
++        conn.execute(
++            "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
++            "VALUES (?, ?, ?, ?, ?)",
++            (reference, student_id, cancelled_at.isoformat(), status, "Cancelled"),
++        )
+ 
+ def list_student_notifications(store_path, *, student_id):
+     conn = _get_db(store_path)

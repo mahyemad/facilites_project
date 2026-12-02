@@ -1,0 +1,14 @@
+{
+  "task": "AH-T13",
+  "repeat": 5,
+  "status": "graded",
+  "passed": true,
+  "reason": "All expected tests passed.",
+  "stop": "stuck (repeated after a nudge)",
+  "seconds": 30.485,
+  "unexpected_changes": [],
+  "calls": 7,
+  "tokens_in": 91215,
+  "tokens_out": 3295,
+  "cost_usd": 0.0
+}

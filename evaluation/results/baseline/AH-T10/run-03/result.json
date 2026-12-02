@@ -1,0 +1,14 @@
+{
+  "task": "AH-T10",
+  "repeat": 3,
+  "status": "graded",
+  "passed": false,
+  "reason": "Not all 28 expected tests passed (exit code 2).",
+  "stop": "gave up (said done twice, tests still fail)",
+  "seconds": 21.172,
+  "unexpected_changes": [],
+  "calls": 9,
+  "tokens_in": 76137,
+  "tokens_out": 5742,
+  "cost_usd": 0.0
+}

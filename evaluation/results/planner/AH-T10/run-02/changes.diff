@@ -1,0 +1,116 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -26,7 +26,8 @@
+                     status TEXT,
+                     decision_maker_id TEXT,
+                     decided_at TIMESTAMP,
+-                    rejection_reason TEXT
++                    rejection_reason TEXT,
++                    parent_reference TEXT
+                 )
+                 """
+             )
+@@ -47,6 +48,10 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN decided_at TIMESTAMP")
+             if "rejection_reason" not in columns:
+                 conn.execute("ALTER TABLE requests ADD COLUMN rejection_reason TEXT")
++            if "parent_reference" not in columns:
++                conn.execute("ALTER TABLE requests ADD COLUMN parent_reference TEXT")
++            if "end_date" not in columns:
++                conn.execute("ALTER TABLE requests ADD COLUMN end_date DATE")
+             conn.execute(
+                 """
+                 CREATE TABLE IF NOT EXISTS request_history (
+@@ -104,6 +109,82 @@
+     return stay_date
+ 
+ 
++def submit_recurring_request(store_path, *, student_id, submitted_at, start_date, end_date, weekdays, start_time, expected_departure_time, building, room, reason):
++    if start_date > end_date:
++        raise ValueError("Invalid range")
++    if not weekdays:
++        raise ValueError("Empty weekday selection")
++    
++    submitted_at = _campus_timestamp(submitted_at)
++    
++    # Reuse validation logic - slightly adapted
++    _validate_request(start_date, start_time, expected_departure_time, building, room, reason, submitted_at)
++    
++    occurrences = []
++    current_date = start_date
++    while current_date <= end_date:
++        if current_date.weekday() in weekdays:
++            occurrences.append(current_date)
++        current_date = date.fromordinal(current_date.toordinal() + 1)
++    
++    if not occurrences:
++        raise ValueError("Range with no matching date")
++    
++    parent_reference = str(uuid.uuid4())
++    status = "Pending Approval"
++    
++    conn = _get_db(store_path)
++    try:
++        with conn:
++            conn.execute(
++                "INSERT INTO requests (reference, student_id, submitted_at, stay_date, end_date, start_time, expected_departure_time, building, room, reason, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++                (parent_reference, student_id, submitted_at.isoformat(), start_date.isoformat(), end_date.isoformat(),
++                 start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status)
++            )
++            for occ_date in occurrences:
++                conn.execute(
++                    "INSERT INTO requests (reference, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason, status, parent_reference) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++                    (str(uuid.uuid4()), student_id, submitted_at.isoformat(), occ_date.isoformat(),
++                     start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status, parent_reference)
++                )
++    finally:
++        conn.close()
++        
++    return {"reference": parent_reference, "status": status}
++
++
++def get_recurring_request(store_path, reference, *, student_id):
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    row = conn.execute("SELECT * FROM requests WHERE reference = ? AND student_id = ? AND parent_reference IS NULL", (reference, student_id)).fetchone()
++    
++    if not row:
++        conn.close()
++        return None
++    
++    result = dict(row)
++    # Convert back to types
++    result["submitted_at"] = datetime.fromisoformat(result["submitted_at"])
++    result["start_date"] = date.fromisoformat(result["stay_date"])
++    result["end_date"] = date.fromisoformat(result["end_date"])
++    
++    cursor = conn.execute("SELECT * FROM requests WHERE parent_reference = ? ORDER BY stay_date ASC", (reference,))
++    occurrence_rows = cursor.fetchall()
++    conn.close()
++    
++    occurrences = []
++    for occ_row in occurrence_rows:
++        occ = dict(occ_row)
++        occ["stay_date"] = date.fromisoformat(occ["stay_date"])
++        occ["start_time"] = time.fromisoformat(occ["start_time"])
++        occ["expected_departure_time"] = time.fromisoformat(occ["expected_departure_time"])
++        occurrences.append(occ)
++        
++    result["occurrences"] = occurrences
++    
++    return result
++
++
+ def submit_request(store_path, *, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason):
+     submitted_at = _campus_timestamp(submitted_at)
+     stay_date = _validate_request(
+@@ -150,7 +231,8 @@
+     
+     conn = _get_db(store_path)
+     conn.row_factory = sqlite3.Row
+-    cursor = conn.execute("SELECT * FROM requests WHERE status = 'Pending Approval'")
++    # Recurring requests (parent) have a non-null end_date
++    cursor = conn.execute("SELECT * FROM requests WHERE status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL")
+     rows = cursor.fetchall()
+     conn.close()
+     

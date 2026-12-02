@@ -1,0 +1,107 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -259,7 +259,103 @@
+     res["occurrences"] = res_occurrences
+     return res
+ 
+-def list_pending_requests(store_path, *, actor_role):
++def get_dashboard(store_path, *, actor_role, as_of, stay_date):
++    if actor_role != "facilities":
++        raise PermissionError("Unauthorized")
++    if as_of.utcoffset() is None:
++        raise ValueError("as_of must be timezone-aware")
++
++    now = _campus_timestamp(as_of)
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    try:
++        requests = conn.execute("SELECT * FROM requests").fetchall()
++        history = conn.execute("SELECT * FROM request_history").fetchall()
++    finally:
++        conn.close()
++
++    status_counts = {
++        "Pending Approval": 0, "Approved": 0, "Rejected": 0, "Cancelled": 0,
++    }
++    by_day, by_building, by_reason = {}, {}, {}
++
++    def add_to_group(group, val):
++        val = val.strip()
++        group[val] = group.get(val, 0) + 1
++
++    approved_stays = []
++    upcoming_occurrences = []
++    upcoming_cancellations = []
++
++    for r in requests:
++        if r["parent_reference"] or r["end_date"]:
++            continue
++        
++        status = r["status"]
++        status_counts[status] = status_counts.get(status, 0) + 1
++        
++        r_stay_date = date.fromisoformat(r["stay_date"])
++        add_to_group(by_day, r_stay_date.isoformat())
++        add_to_group(by_building, r["building"])
++        add_to_group(by_reason, r["reason"])
++
++        r_start_time = time.fromisoformat(r["start_time"])
++        r_departure_time = time.fromisoformat(r["expected_departure_time"])
++        r_start_dt = datetime.combine(r_stay_date, r_start_time, tzinfo=CAMPUS_TIME)
++
++        if status == "Approved" and r_stay_date == stay_date and not _has_started(r, now):
++            approved_stays.append({
++                "reference": r["reference"], "student_id": r["student_id"],
++                "stay_date": r_stay_date, "start_time": r_start_time,
++                "expected_departure_time": r_departure_time, "building": r["building"],
++                "room": r["room"]
++            })
++        elif status == "Cancelled" and r_start_dt > now:
++            cancel_event = next((h for h in history if h["reference"] == r["reference"] and h["to_status"] == "Cancelled"), None)
++            upcoming_cancellations.append({
++                "reference": r["reference"], "student_id": r["student_id"],
++                "stay_date": r_stay_date, "start_time": r_start_time,
++                "expected_departure_time": r_departure_time, "building": r["building"],
++                "room": r["room"], "from_status": cancel_event["from_status"],
++                "cancelled_at": datetime.fromisoformat(cancel_event["decided_at"])
++            })
++
++    # Recurring
++    for r in requests:
++        if r["parent_reference"] and not r["end_date"]:
++            r_stay_date = date.fromisoformat(r["stay_date"])
++            r_start_time = time.fromisoformat(r["start_time"])
++            r_start_dt = datetime.combine(r_stay_date, r_start_time, tzinfo=CAMPUS_TIME)
++            if r_start_dt > now:
++                parent = next(p for p in requests if p["reference"] == r["parent_reference"])
++                upcoming_occurrences.append({
++                    "reference": r["reference"], "student_id": r["student_id"],
++                    "stay_date": r_stay_date, "start_time": r_start_time,
++                    "expected_departure_time": time.fromisoformat(r["expected_departure_time"]),
++                    "building": r["building"], "room": r["room"],
++                    "parent_reference": r["parent_reference"], "status": r["status"]
++                })
++
++    def sort_group(group_dict, key_func=lambda x: x[0]):
++        items = [{"value": k, "count": v} for k, v in group_dict.items()]
++        # If keys are dates, need proper conversion for sorting
++        if group_dict == by_day:
++            items = [{"value": date.fromisoformat(k), "count": v} for k, v in group_dict.items()]
++            items.sort(key=lambda x: x["value"])
++        else:
++            items.sort(key=lambda x: (-x["count"], x["value"]))
++        return items
++
++    return {
++        "status_counts": status_counts,
++        "by_day": sort_group(by_day),
++        "by_building": sort_group(by_building),
++        "by_reason": sort_group(by_reason),
++        "approved_stays": sorted(approved_stays, key=lambda x: x["start_time"]),
++        "upcoming_occurrences": sorted(upcoming_occurrences, key=lambda x: (x["stay_date"], x["start_time"])),
++        "upcoming_cancellations": sorted(upcoming_cancellations, key=lambda x: x["cancelled_at"], reverse=True)
++    }
++
+     if actor_role != "facilities":
+         raise PermissionError("Unauthorized")
+     

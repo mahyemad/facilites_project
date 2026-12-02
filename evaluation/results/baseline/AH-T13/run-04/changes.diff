@@ -1,0 +1,147 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -259,25 +259,127 @@
+     res["occurrences"] = res_occurrences
+     return res
+ 
+-def list_pending_requests(store_path, *, actor_role):
++def get_dashboard(store_path, *, actor_role, as_of, stay_date):
+     if actor_role != "facilities":
+         raise PermissionError("Unauthorized")
+-    
+-    conn = _get_db(store_path)
+-    conn.row_factory = sqlite3.Row
+-    cursor = conn.execute("SELECT * FROM requests WHERE status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL")
+-    rows = cursor.fetchall()
+-    conn.close()
+-    
+-    results = []
+-    for row in rows:
+-        result = dict(row)
+-        result["submitted_at"] = datetime.fromisoformat(result["submitted_at"])
+-        result["stay_date"] = date.fromisoformat(result["stay_date"])
+-        result["start_time"] = time.fromisoformat(result["start_time"])
+-        result["expected_departure_time"] = time.fromisoformat(result["expected_departure_time"])
+-        results.append(result)
+-    return results
++    if as_of.utcoffset() is None:
++        raise ValueError("as_of must be timezone-aware")
++
++    def format_row(row):
++        r = dict(row)
++        r["stay_date"] = date.fromisoformat(r["stay_date"])
++        r["start_time"] = time.fromisoformat(r["start_time"])
++        r["expected_departure_time"] = time.fromisoformat(r["expected_departure_time"])
++        return r
++
++    with closing(_get_db(store_path)) as conn:
++        conn.row_factory = sqlite3.Row
++        
++        # 1. Status counts (single-day)
++        all_requests = conn.execute(
++            "SELECT status FROM requests WHERE parent_reference IS NULL AND end_date IS NULL"
++        ).fetchall()
++        statuses = ["Pending Approval", "Approved", "Rejected", "Cancelled"]
++        status_counts = {s: 0 for s in statuses}
++        for r in all_requests:
++            status_counts[r["status"]] += 1
++            
++        # 2. Groups
++        def get_groups(column):
++            rows = conn.execute(
++                f"SELECT TRIM({column}) as val, COUNT(*) as cnt FROM requests "
++                "WHERE parent_reference IS NULL AND end_date IS NULL GROUP BY 1"
++            ).fetchall()
++            sorted_rows = sorted(rows, key=lambda x: (-x["cnt"], x["val"]))
++            return [{"value": r["val"], "count": r["cnt"]} for r in sorted_rows]
++        
++        by_day = [{"value": date.fromisoformat(r["val"]), "count": r["cnt"]} 
++                  for r in conn.execute("SELECT stay_date as val, COUNT(*) as cnt FROM requests WHERE parent_reference IS NULL AND end_date IS NULL GROUP BY 1 ORDER BY 1").fetchall()]
++        by_building = get_groups("building")
++        by_reason = get_groups("reason")
++        
++        # 3. Approved stays for stay_date
++        # Need to check if request is currently approved (status 'Approved')
++        # And not started before as_of (already checked by _has_started logic in list/get)
++        # Wait, the spec says "currently approved ... single-day requests for stay_date".
++        # Need to filter out any that might have been changed to Pending Approval.
++        # Edit_request sets them to Pending Approval.
++        
++        approved_rows = conn.execute(
++            "SELECT * FROM requests WHERE status = 'Approved' AND parent_reference IS NULL AND end_date IS NULL AND stay_date = ?",
++            (stay_date.isoformat(),)
++        ).fetchall()
++        
++        # Also ensure they haven't started (as per other methods)
++        approved_stays = []
++        for row in approved_rows:
++            if not _has_started(row, as_of):
++                r = format_row(row)
++                approved_stays.append({k: r[k] for k in ["reference", "student_id", "stay_date", "start_time", "expected_departure_time", "building", "room"]})
++        approved_stays.sort(key=lambda x: x["start_time"])
++        
++        # 4. Upcoming occurrences
++        # Recurring, not reached start time at as_of. 
++        # Need to join or something? "Include the approved_stays fields plus parent_reference and status"
++        # Wait, "Do not include the parent request".
++        # Occurrences have parent_reference NOT NULL.
++        
++        # "Upcoming": not reached their start time at as_of.
++        # recurring dates.
++        
++        upcoming_occurrences = []
++        occurrences = conn.execute("SELECT * FROM requests WHERE parent_reference IS NOT NULL").fetchall()
++        for row in occurrences:
++            if not _has_started(row, as_of):
++                r = format_row(row)
++                item = {k: r[k] for k in ["reference", "student_id", "stay_date", "start_time", "expected_departure_time", "building", "room"]}
++                item["parent_reference"] = row["parent_reference"]
++                item["status"] = row["status"]
++                upcoming_occurrences.append(item)
++        upcoming_occurrences.sort(key=lambda x: (x["stay_date"], x["start_time"]))
++        
++        # 5. Upcoming cancellations
++        # "Cancelled single-day requests that had not reached their start time at as_of, with the latest cancellation first."
++        # Need to join with history to get cancelled_at.
++        
++        # Wait, the request table doesn't have cancelled_at.
++        # "Include cancelled single-day requests... with the latest cancellation first."
++        # "Include the approved_stays fields plus from_status and cancelled_at."
++        
++        # Let's get them from history.
++        
++        cancelled_items = []
++        # Find all requests that were cancelled.
++        # The history table has from_status and to_status (to 'Cancelled').
++        # Actually it's simpler: look in history for to_status = 'Cancelled'.
++        
++        # Query history for latest cancellation first.
++        history_rows = conn.execute(
++            "SELECT * FROM request_history WHERE to_status = 'Cancelled' ORDER BY decided_at DESC"
++        ).fetchall()
++        
++        for h_row in history_rows:
++            ref = h_row["reference"]
++            # Check if this request was a single-day request (no parent_reference, no end_date)
++            req = conn.execute("SELECT * FROM requests WHERE reference = ? AND parent_reference IS NULL AND end_date IS NULL", (ref,)).fetchone()
++            if req:
++                # "had not reached their start time at as_of"
++                if not _has_started(req, as_of):
++                    r = format_row(req)
++                    item = {k: r[k] for k in ["reference", "student_id", "stay_date", "start_time", "expected_departure_time", "building", "room"]}
++                    item["from_status"] = h_row["from_status"]
++                    item["cancelled_at"] = datetime.fromisoformat(h_row["decided_at"])
++                    cancelled_items.append(item)
++        
++    return {
++        "status_counts": status_counts,
++        "by_day": by_day,
++        "by_building": by_building,
++        "by_reason": by_reason,
++        "approved_stays": approved_stays,
++        "upcoming_occurrences": upcoming_occurrences,
++        "upcoming_cancellations": cancelled_items,
++    }
+ 
+ def approve_request(store_path, reference, *, actor_role, actor_id, decided_at, expected_version=None):
+     if actor_role != "facilities":

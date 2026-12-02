@@ -26,6 +26,7 @@ The assigned check and existing regression checks must pass before the change is
 - `lab6_after_hours.py` sends the task spec and selected test to the model. Give Lab 6 any relevant instructions from this file explicitly. The launcher builds its context from selected files.
 - **Allow** listing files, reading task files, and running pytest through the provided tool.
 - **Ask** for human approval before a write. The launcher permits approved writes to the assigned `after_hours.py` or `app.py`. Backlog service tasks use approved exact-snippet edits to `after_hours.py`.
+- **D2 evaluation runs:** Evaluation runs may automatically approve edits to the assigned target file inside the agent container. Ezzeldin Mohamed approved this on 2026-12-02 for the D2 baseline and comparison. The harness blocks changes to other files, and a teammate reviews the transcripts and changes. See [evaluation/README.md](evaluation/README.md).
 - **Deny** all other tools and writes, including acceptance test edits and arbitrary shell commands. Use only synthetic or anonymized data. Keep API keys, credentials, tokens used for authentication, and personal information out of prompts, output, files, and Git.
 - The Lab 6 defaults are 12 steps and a $0.25 estimated-cost threshold per run. The meter uses `PRICE_IN` and `PRICE_OUT` in dollars per million tokens. It checks usage after API calls, so the provider can charge for a call that crosses the threshold. The D1 Gemini runs used configured free-tier rates.
 

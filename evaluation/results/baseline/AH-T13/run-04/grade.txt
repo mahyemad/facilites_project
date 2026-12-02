@@ -1,0 +1,58 @@
+Not all 75 expected tests passed (exit code 1).
+
+..............FF.................F....FFFFF......................F...... [ 96%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+__________________ test_facilities_approves_a_pending_request __________________
+tests/test_after_hours.py:115: in test_facilities_approves_a_pending_request
+    from after_hours import approve_request, get_request, list_pending_requests
+E   ImportError: cannot import name 'list_pending_requests' from 'after_hours' (/work/after_hours.py). Did you mean: 'list_student_requests'?
+___________ test_student_cannot_review_or_approve_a_pending_request ____________
+tests/test_after_hours.py:130: in test_student_cannot_review_or_approve_a_pending_request
+    from after_hours import approve_request, get_request, list_pending_requests
+E   ImportError: cannot import name 'list_pending_requests' from 'after_hours' (/work/after_hours.py). Did you mean: 'list_student_requests'?
+_____ test_recurring_stay_saves_a_private_series_and_separate_occurrences ______
+acceptance/ah_t10.py:24: in test_recurring_stay_saves_a_private_series_and_separate_occurrences
+    from after_hours import (
+E   ImportError: cannot import name 'list_pending_requests' from 'after_hours' (/work/after_hours.py). Did you mean: 'list_student_requests'?
+____ test_schedule_or_location_change_requires_reapproval[stay_date-value0] ____
+acceptance/ah_t11.py:116: in test_schedule_or_location_change_requires_reapproval
+    queue = service.list_pending_requests(store, actor_role="facilities")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'list_pending_requests'. Did you mean: 'list_student_requests'?
+___ test_schedule_or_location_change_requires_reapproval[start_time-value1] ____
+acceptance/ah_t11.py:116: in test_schedule_or_location_change_requires_reapproval
+    queue = service.list_pending_requests(store, actor_role="facilities")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'list_pending_requests'. Did you mean: 'list_student_requests'?
+_ test_schedule_or_location_change_requires_reapproval[expected_departure_time-value2] _
+acceptance/ah_t11.py:116: in test_schedule_or_location_change_requires_reapproval
+    queue = service.list_pending_requests(store, actor_role="facilities")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'list_pending_requests'. Did you mean: 'list_student_requests'?
+_ test_schedule_or_location_change_requires_reapproval[building-Synthetic Library] _
+acceptance/ah_t11.py:116: in test_schedule_or_location_change_requires_reapproval
+    queue = service.list_pending_requests(store, actor_role="facilities")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'list_pending_requests'. Did you mean: 'list_student_requests'?
+_____ test_schedule_or_location_change_requires_reapproval[room-Room 204] ______
+acceptance/ah_t11.py:116: in test_schedule_or_location_change_requires_reapproval
+    queue = service.list_pending_requests(store, actor_role="facilities")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'list_pending_requests'. Did you mean: 'list_student_requests'?
+________________ test_version_changes_only_when_details_change _________________
+acceptance/ah_t12.py:82: in test_version_changes_only_when_details_change
+    queue = service.list_pending_requests(store, actor_role="facilities")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'list_pending_requests'. Did you mean: 'list_student_requests'?
+=========================== short test summary info ============================
+FAILED tests/test_after_hours.py::test_facilities_approves_a_pending_request
+FAILED tests/test_after_hours.py::test_student_cannot_review_or_approve_a_pending_request
+FAILED acceptance/ah_t10.py::test_recurring_stay_saves_a_private_series_and_separate_occurrences
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[stay_date-value0]
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[start_time-value1]
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[expected_departure_time-value2]
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[building-Synthetic Library]
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[room-Room 204]
+FAILED acceptance/ah_t12.py::test_version_changes_only_when_details_change - ...
+9 failed, 66 passed in 0.64s

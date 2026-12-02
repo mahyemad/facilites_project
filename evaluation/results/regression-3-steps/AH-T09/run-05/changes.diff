@@ -1,0 +1,68 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -60,7 +60,9 @@
+                     actor_id TEXT,
+                     decided_at TIMESTAMP,
+                     from_status TEXT,
+-                    to_status TEXT
++                    to_status TEXT,
++                    old_room TEXT,
++                    new_room TEXT
+                 )
+                 """
+             )
+@@ -68,6 +70,43 @@
+         conn.close()
+         raise
+     return conn
++
++def edit_request_room(store_path, reference, *, student_id, room, edited_at):
++    if not isinstance(room, str) or not room.strip():
++        raise ValueError("Invalid room")
++    edited_at = _campus_timestamp(edited_at)
++
++    with closing(_get_db(store_path)) as conn, conn:
++        conn.row_factory = sqlite3.Row
++        request = conn.execute(
++            "SELECT * FROM requests WHERE reference = ? AND parent_reference IS NULL AND end_date IS NULL",
++            (reference,)
++        ).fetchone()
++
++        if request is None:
++            raise ValueError("Request not found")
++        if request["student_id"] != student_id:
++            raise PermissionError("Unauthorized")
++        if request["status"] != "Pending Approval":
++            raise PermissionError("Only pending requests can be edited")
++
++        start = datetime.combine(
++            date.fromisoformat(request["stay_date"]),
++            time.fromisoformat(request["start_time"]),
++            tzinfo=CAMPUS_TIME,
++        )
++        if edited_at >= start:
++            raise ValueError("Cannot edit at or after start time")
++
++        old_room = request["room"]
++        conn.execute(
++            "UPDATE requests SET room = ? WHERE reference = ?",
++            (room, reference)
++        )
++        conn.execute(
++            "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status, old_room, new_room) VALUES (?, ?, ?, ?, ?, ?, ?)",
++            (reference, student_id, edited_at.isoformat(), "Pending Approval", "Pending Approval", old_room, room)
++        )
+ 
+ def _campus_timestamp(value):
+     if value.utcoffset() is None:
+@@ -334,6 +373,10 @@
+     for row in rows:
+         result = dict(row)
+         result["decided_at"] = datetime.fromisoformat(result["decided_at"])
++        if result.get("old_room"):
++            result["old_room"] = result["old_room"]
++        if result.get("new_room"):
++            result["new_room"] = result["new_room"]
+         results.append(result)
+     return results
+ 

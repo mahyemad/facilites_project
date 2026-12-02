@@ -1,0 +1,16 @@
+Not all 16 expected tests passed (exit code 1).
+
+.......FF.......                                                         [100%]
+=================================== FAILURES ===================================
+____________ test_owner_sees_the_saved_approval_in_list_and_detail _____________
+tests/test_after_hours.py:143: in test_owner_sees_the_saved_approval_in_list_and_detail
+    from after_hours import approve_request, get_student_request, list_student_requests
+E   ImportError: cannot import name 'get_student_request' from 'after_hours' (/work/after_hours.py). Did you mean: 'get_recurring_request'?
+_______ test_other_student_cannot_see_private_request_in_list_or_detail ________
+tests/test_after_hours.py:165: in test_other_student_cannot_see_private_request_in_list_or_detail
+    from after_hours import get_student_request, list_student_requests
+E   ImportError: cannot import name 'get_student_request' from 'after_hours' (/work/after_hours.py). Did you mean: 'get_recurring_request'?
+=========================== short test summary info ============================
+FAILED tests/test_after_hours.py::test_owner_sees_the_saved_approval_in_list_and_detail
+FAILED tests/test_after_hours.py::test_other_student_cannot_see_private_request_in_list_or_detail
+2 failed, 14 passed in 0.24s

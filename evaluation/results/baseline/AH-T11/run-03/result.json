@@ -1,0 +1,14 @@
+{
+  "task": "AH-T11",
+  "repeat": 3,
+  "status": "graded",
+  "passed": false,
+  "reason": "Not all 56 expected tests passed (exit code 2).",
+  "stop": "step cap",
+  "seconds": 41.359,
+  "unexpected_changes": [],
+  "calls": 12,
+  "tokens_in": 162021,
+  "tokens_out": 4247,
+  "cost_usd": 0.0
+}
