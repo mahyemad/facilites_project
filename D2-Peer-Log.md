@@ -15,11 +15,11 @@ The team agreed that responsibility was shared equally. Each member owns two are
 
 ## Contributions
 
-| Member | Areas owned | Work reviewed and can explain | Hours |
-| --- | --- | --- | --- |
-| Mahy Emadeldin | Evaluation harness, gate, and agent connection. Live runs, failure diagnosis, and architecture comparison. | `evaluation/` (harness, gate, `core_agent.py`, `agent/runner.py`, planner), the live results and transcripts, and the AGENTS.md rule for automatic edits. Second reviewer for the After-Hours features and the report. | 5 |
-| Ezzeldin Mohamed | Scope, traceability, and change-request log. After-Hours features. | `after_hours.py` and `app.py` changes (editing, reapproval, cancellation, notifications, CR-18, dashboard), the D2 specs, and their tests. Second reviewer for the Visitor service and the failure diagnosis. | 5 |
-| Magdy Omar | Visitor Requests service and pages. Report, release notes, and testing a clean copy. | `visitor_requests.py`, the Visitor pages in `app.py`, `D2-Visitor-Tasks.md` and its tests, `RELEASE-NOTES.md`, and `D2-Report.md`. Second reviewer for the scope and the harness. | 5 |
+| Member | Areas owned | Work reviewed and can explain |
+| --- | --- | --- |
+| Mahy Emadeldin | Evaluation harness, gate, and agent connection. Live runs, failure diagnosis, and architecture comparison. | `evaluation/` (harness, gate, `core_agent.py`, `agent/runner.py`, planner), the live results and transcripts, and the AGENTS.md rule for automatic edits. Second reviewer for the After-Hours features and the report. |
+| Ezzeldin Mohamed | Scope, traceability, and change-request log. After-Hours features. | `after_hours.py` and `app.py` changes (editing, reapproval, cancellation, notifications, CR-18, dashboard), the D2 specs, and their tests. Second reviewer for the Visitor service and the failure diagnosis. |
+| Magdy Omar | Visitor Requests service and pages. Report, release notes, and testing a clean copy. | `visitor_requests.py`, the Visitor pages in `app.py`, `D2-Visitor-Tasks.md` and its tests, `RELEASE-NOTES.md`, and `D2-Report.md`. Second reviewer for the scope and the harness. |
 
 ## Peer review
 
