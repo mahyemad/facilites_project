@@ -124,12 +124,12 @@ The D1 and D2 tasks are not directly comparable. D1 started each task from code 
 
 - **Daily request quota:** one baseline with error reruns used the free tier's 500 requests per project per day. After that, we ran batches in order of priority, reran only errors, reduced the planner comparison to 2 repeats, and limited the fix reruns to the affected tasks. The remaining fix reruns were completed on 5 December with the next day's quota.
 - **Extra calls after passing:** 24 of 33 passing runs kept running passed tests until `core.py` stopped them as "stuck". `--stop-hint` tells the agent to stop once the tests pass.
-- **Prompt caching:** when we tested Claude Opus 5.5 as an alternative model, we enabled prompt caching. Without it, a single run with that model would cost about $0.40, which is more than the $0.25 limit.
+- **Prompt caching:** when we tested Claude support, we enabled prompt caching. Without it, a single Claude Opus 5.5 run would cost about $0.40, which is more than the $0.25 limit.
 - **Planner cost:** the planner added about 9% more tokens per run without improving the pass rate, so we kept the single agent (§4).
 - **Context fix trade-off:** whole-file reads made AH-T11 runs 35% more expensive (213,359 vs 158,105 tokens). AH-T07 cost about the same (89,502 vs 88,212) and passed twice as often. We would keep the fix and also limit how often the agent rereads the file.
 - **Stop instruction:** `--stop-hint` saved less than one call per run on AH-T09, so it barely affects cost.
 
-Development sessions with Claude Code (Claude Opus 5.5) are recorded in the work log, with the tool and model for each entry. Claude Code does not report token usage. The Visitor service and pages were not written by our own agent, so they are not used as evidence that it works (CR-22).
+Most of the D2 code, harness, and documents were written with Claude Code (Claude Opus 5.5) under human direction. These sessions are recorded in the work log, but Claude Code does not report token usage. Claude Code wrote the Visitor service and pages. They are not used as evidence that our own agent works (CR-22).
 
 ## 6. Release readiness and known issues
 
