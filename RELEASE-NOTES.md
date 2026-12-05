@@ -4,7 +4,21 @@ Date: 2026-12-02. This release is for the Testing course. It uses synthetic acco
 
 ## How to run
 
-Follow [Run the demo](README.md#run-the-demo) and [Run the checks](README.md#run-the-checks) in the README. On Windows, install `tzdata` first. A clean copy with pytest and tzdata installed passes all 175 checks.
+Use the [D2 release at commit `85dd2bf`](https://github.com/mahyemad/facilites_project/tree/85dd2bf12e2a90b8c43c82d0295e2dc901a65713) and run commands from the repository root. Start the demo with `python3 app.py` on macOS or Linux, or `py app.py` on Windows. On Windows, first run `py -m pip install tzdata`. Open [the local sign-in page](http://127.0.0.1:8000/login) and use the synthetic accounts.
+
+With pytest installed, run `python3 -m pytest -q tests acceptance` on macOS or Linux, or `py -m pytest -q tests acceptance` on Windows. A clean copy passes all 175 app and acceptance checks. The tagged README includes a [demo walkthrough](https://github.com/mahyemad/facilites_project/blob/85dd2bf12e2a90b8c43c82d0295e2dc901a65713/README.md#run-the-demo) and [test setup](https://github.com/mahyemad/facilites_project/blob/85dd2bf12e2a90b8c43c82d0295e2dc901a65713/README.md#run-the-checks).
+
+## Reproduce the evaluation checks
+
+Use Python 3.10 or newer. Install the test dependencies with `python -m pip install pytest anthropic`, adding `tzdata` on Windows. From the tagged repository root, run `python -m pytest -q tests acceptance evaluation`. The clean Python 3.13 export passed 265 tests. Use the command for your installed interpreter, such as `python3` or `py`.
+
+The saved gate demonstration runs offline and returns exit code 1 because the reduced step limit causes a regression.
+
+```sh
+python evaluation/gate.py evaluation/results/baseline/results.json evaluation/results/regression-3-steps/results.json
+```
+
+The evaluation README documents live Docker runs. The archived results identify the earlier runner by fingerprint; an exact live rerun requires that snapshot.
 
 ## What's new since D1
 
