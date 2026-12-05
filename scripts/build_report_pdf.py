@@ -1,4 +1,4 @@
-"""Build D2-Report.pdf from D2-Report.md with Google Chrome or Microsoft Edge.
+"""Build docs/d2/D2-Report.pdf from docs/d2/D2-Report.md with Google Chrome or Microsoft Edge.
 
     py -m pip install markdown
     py scripts/build_report_pdf.py
@@ -16,10 +16,13 @@ from pathlib import Path
 import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE, TARGET = ROOT / "D2-Report.md", ROOT / "D2-Report.pdf"
+SOURCE = ROOT / "docs" / "d2" / "D2-Report.md"
+TARGET = ROOT / "docs" / "d2" / "D2-Report.pdf"
 BROWSERS = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
     "google-chrome", "chromium", "msedge",
 ]
 STYLE = """@page { size: A4; margin: 16mm 15mm; }

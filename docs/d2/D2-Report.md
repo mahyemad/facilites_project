@@ -18,7 +18,7 @@ Two changes improved safety. First, decisions now include the request version Fa
 
 ## 2. Evaluation harness and regression gate
 
-The harness ([evaluation/README.md](evaluation/README.md)) runs our Lab 6 agent on 10 tasks from this repository, 5 times each. Nine tasks are After-Hours service tasks. VR-T01 asks the agent to create the Visitor service. Each task has frozen starting code without the finished feature, the task's spec, and its acceptance and regression tests. Fingerprints detect any change to these inputs. Results from different versions cannot be mixed or compared.
+The harness ([evaluation/README.md](../../evaluation/README.md)) runs our Lab 6 agent on 10 tasks from this repository, 5 times each. Nine tasks are After-Hours service tasks. VR-T01 asks the agent to create the Visitor service. Each task has frozen starting code without the finished feature, the task's spec, and its acceptance and regression tests. Fingerprints detect any change to these inputs. Results from different versions cannot be mixed or compared.
 
 **Agent under test.** The agent is a team member's completed Lab 6 `core.py`, copied without changes. The team has not confirmed that it is the version used in D1. It uses the Lab 9 Gemini adapter, `gemini-3.1-flash-lite`, a 12-step limit, and a $0.25 cost limit. Usage was recorded at the configured free-tier rate of $0, as in D1.
 
@@ -107,7 +107,7 @@ All live runs used `gemini-3.1-flash-lite` on the free tier, with configured pri
 | AH-T09 | 100,690 + 3,245 | 72,369 + 1,692 | 9.8 |
 | AH-T10 | 96,935 + 1,969 | 94,260 + 4,625 | 11.4 |
 
-\*From [D1-Agent-Work-Log.md](D1-Agent-Work-Log.md). Each D1 task was run once. The AH-T09 run reached the 12-step limit and was finished during review. The other runs listed here passed. The AH-T06 total excludes two earlier failed attempts, which used 49,117 input and 8,130 output tokens.
+\*From [D1-Agent-Work-Log.md](../d1/D1-Agent-Work-Log.md). Each D1 task was run once. The AH-T09 run reached the 12-step limit and was finished during review. The other runs listed here passed. The AH-T06 total excludes two earlier failed attempts, which used 49,117 input and 8,130 output tokens.
 
 The D1 and D2 tasks are not directly comparable. D1 started each task from code that had just been written and kept the earlier D1 tests, while D2 starts from frozen code with only the task's tests. D2 also puts the whole starting file and the acceptance tests in the prompt, uses the snippet-edit tool for every task, and checks completion against the task's own tests. Across the 50 baseline runs, the agent made 9.9 calls per run on average and used 4.61 million input and 144,000 output tokens. Failed runs used more tokens than passed runs (118,038 vs 83,136), because many failures reached the 12-step limit. Dividing all baseline tokens by the 33 passes gives **143,943 tokens for each passing run**. This counts the cost of failed attempts against the passes.
 
@@ -123,7 +123,7 @@ Most of the D2 code, harness, and documents were written with Claude Code (Claud
 
 ## 6. Release readiness and known issues
 
-[RELEASE-NOTES.md](RELEASE-NOTES.md) gives the run instructions, changes, and known issues. A clean copy with `pytest` and `tzdata` installed in a new Windows environment passed all 175 checks. Every page heading now starts with its module name, either After-Hours Access or Visitor Requests. The main known issues are synthetic sign-in, open policies waiting for Facilities, and missing filters and duplicate checks.
+[RELEASE-NOTES.md](../../RELEASE-NOTES.md) gives the run instructions, changes, and known issues. A clean copy with `pytest` and `tzdata` installed in a new Windows environment passed all 175 checks. Every page heading now starts with its module name, either After-Hours Access or Visitor Requests. The main known issues are synthetic sign-in, open policies waiting for Facilities, and missing filters and duplicate checks.
 
 ## 7. Lessons
 

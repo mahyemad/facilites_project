@@ -1,6 +1,6 @@
 # Deliverable 2 · Visitor Requests task specs
 
-Source: [Visitor Request Management Requirements](Visitor_Request_Management_Requirements.pdf). The IDs and priorities below are proposed by the project team. Scope decisions and assumptions are in the [change-request log](D2-Change-Request-Log.md). Status is tracked in the [traceability table](D2-Traceability.md).
+Source: [Visitor Request Management Requirements](docs/requirements/Visitor_Request_Management_Requirements.pdf). The IDs and priorities below are proposed by the project team. Scope decisions and assumptions are in the [change-request log](docs/d2/D2-Change-Request-Log.md). Status is tracked in the [traceability table](docs/d2/D2-Traceability.md).
 
 | Requirement | Priority | Expected behavior | Source section |
 | --- | --- | --- | --- |

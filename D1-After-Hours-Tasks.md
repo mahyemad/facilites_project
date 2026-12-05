@@ -1,6 +1,6 @@
 # Deliverable 1 · After-Hours Access task specs
 
-Source: [After-Hours Access Management Requirements](After_Hours_Access_Management_Requirements.pdf). The IDs below are assigned for this project. Must and Should are proposed backlog priorities based on the module draft.
+Source: [After-Hours Access Management Requirements](docs/requirements/After_Hours_Access_Management_Requirements.pdf). The IDs below are assigned for this project. Must and Should are proposed backlog priorities based on the module draft.
 
 **D1 vertical slice:** A student submits a single-day request, authorized Facilities staff approve it, and the student sees the saved decision. Tasks AH-T01 through AH-T05 make up the slice, and AH-BROWSER integrates them in the demo. AH-T06 through AH-T10 are implemented and checked at the service layer.
 

@@ -1,6 +1,6 @@
 # Deliverable 2 · After-Hours task specs
 
-Source: [After-Hours Access Management Requirements](After_Hours_Access_Management_Requirements.pdf). These tasks add to the [D1 specs](D1-After-Hours-Tasks.md). Scope decisions are in the [change-request log](D2-Change-Request-Log.md), and status is in the [traceability table](D2-Traceability.md).
+Source: [After-Hours Access Management Requirements](docs/requirements/After_Hours_Access_Management_Requirements.pdf). These tasks add to the [D1 specs](D1-After-Hours-Tasks.md). Scope decisions are in the [change-request log](docs/d2/D2-Change-Request-Log.md), and status is in the [traceability table](docs/d2/D2-Traceability.md).
 
 ## Source requirements
 
