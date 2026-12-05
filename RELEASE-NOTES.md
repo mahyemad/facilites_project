@@ -4,7 +4,7 @@ Date: 2026-12-02. This release is for the Testing course. It uses synthetic acco
 
 ## How to run
 
-Follow [Run the demo](README.md#run-the-demo) and [Run the checks](README.md#run-the-checks) in the README. On Windows, install `tzdata` first. A clean copy with pytest and tzdata installed passes all 175 checks.
+Follow [Run the demo](https://github.com/mahyemad/facilites_project/blob/d2/README.md#run-the-demo) and [Run the checks](https://github.com/mahyemad/facilites_project/blob/d2/README.md#run-the-checks) in the README. On Windows, install `tzdata` first. A clean copy with pytest and tzdata installed passes all 175 checks.
 
 ## What's new since D1
 

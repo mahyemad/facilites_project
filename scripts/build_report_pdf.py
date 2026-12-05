@@ -4,6 +4,7 @@
     py scripts/build_report_pdf.py
 
 The PDF uses A4 pages. The script prints the page count, and D2 allows at most 8 pages.
+Relative links become links to the files at the d2 tag on GitHub, so the PDF has no local paths.
 """
 
 import re
@@ -18,6 +19,7 @@ import markdown
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "docs" / "d2" / "D2-Report.md"
 TARGET = ROOT / "docs" / "d2" / "D2-Report.pdf"
+REPOSITORY = "https://github.com/mahyemad/facilites_project/blob/d2/"
 BROWSERS = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -33,11 +35,18 @@ table { border-collapse: collapse; width: 100%; margin: 5pt 0; font-size: 8.6pt;
 th, td { border: 1px solid #aaa; padding: 2.5pt 4pt; text-align: left; vertical-align: top; } th { background: #eee; }"""
 
 
+def repository_link(match):
+    """Point a link relative to the report at the same file on GitHub."""
+    path = (SOURCE.parent / match.group(1)).resolve().relative_to(ROOT).as_posix()
+    return f'href="{REPOSITORY}{path}{match.group(2) or ""}"'
+
+
 def main():
     browser = next((b for b in BROWSERS if Path(b).exists() or shutil.which(b)), None)
     if browser is None:
         sys.exit("Install Google Chrome or Microsoft Edge to build the PDF.")
     body = markdown.markdown(SOURCE.read_text(encoding="utf-8"), extensions=["tables", "sane_lists"])
+    body = re.sub(r'href="(?!https?:|mailto:|#)([^"#]+)(#[^"]*)?"', repository_link, body)
     page = f'<!doctype html><html><head><meta charset="utf-8"><style>{STYLE}</style></head><body>{body}</body></html>'
     with tempfile.TemporaryDirectory() as folder:
         html_file = Path(folder) / "report.html"

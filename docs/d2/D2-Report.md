@@ -1,6 +1,6 @@
 # Facilities System · CS495 Deliverable 2 Evidence Pack
 
-**Team:** Mahy Emadeldin, Ezzeldin Mohamed, Magdy Omar · **Release:** D2 Release Candidate 1 · **Date:** 2 December 2026
+**Team:** Mahy Emadeldin, Ezzeldin Mohamed, Magdy Omar · **Release:** D2 Release Candidate 1 · **Date:** 5 December 2026
 
 ## 1. Delivered scope
 
