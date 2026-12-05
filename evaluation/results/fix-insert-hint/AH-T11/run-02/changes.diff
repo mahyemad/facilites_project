@@ -1,0 +1,22 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -62,15 +62,16 @@
+                     from_status TEXT,
+                     to_status TEXT,
+                     old_room TEXT,
+-                    new_room TEXT
++                    new_room TEXT,
++                    changes TEXT
+                 )
+                 """
+             )
+             history_columns = {column[1] for column in conn.execute("PRAGMA table_info(request_history)")}
+             if "old_room" not in history_columns:
+                 conn.execute("ALTER TABLE request_history ADD COLUMN old_room TEXT")
+-            if "new_room" not in history_columns:
+-                conn.execute("ALTER TABLE request_history ADD COLUMN new_room TEXT")
++            if "changes" not in history_columns:
++                conn.execute("ALTER TABLE request_history ADD COLUMN changes TEXT")
+     except Exception:
+         conn.close()
+         raise

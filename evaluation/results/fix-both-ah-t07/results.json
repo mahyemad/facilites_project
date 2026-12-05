@@ -1,0 +1,104 @@
+{
+  "settings": {
+    "kind": "live",
+    "agent": "core",
+    "config": {
+      "price_in": 0.0,
+      "price_out": 0.0,
+      "max_steps": 12,
+      "max_cost": 0.25,
+      "test_timeout": 60,
+      "output_limit": 30000,
+      "insert_hint": true,
+      "model": "gemini-3.1-flash-lite",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      "edit_approval": "automatic",
+      "agent_files": "cd25b439282ab14a58f980c20d43655dbd1d7328a4b59a150bc5be8ebb81df95"
+    },
+    "sandbox": "docker",
+    "repeats": 5,
+    "tasks": [
+      "AH-T07"
+    ],
+    "suite": "31e67ad7693e81f1047734b02c4d86408a6268db7be994a7399dbed3b65b2877",
+    "prompt": "4197d01f722bd5e4c52b78e31e47c7f89c84469d0db26f2a4bc658764b8570fb"
+  },
+  "complete": true,
+  "runs": [
+    {
+      "task": "AH-T07",
+      "repeat": 1,
+      "status": "graded",
+      "passed": false,
+      "reason": "Not all 28 expected tests passed (exit code 1).",
+      "stop": "step cap",
+      "seconds": 19.016,
+      "unexpected_changes": [],
+      "calls": 12,
+      "tokens_in": 121637,
+      "tokens_out": 2720,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    },
+    {
+      "task": "AH-T07",
+      "repeat": 2,
+      "status": "graded",
+      "passed": true,
+      "reason": "All expected tests passed.",
+      "stop": "stuck (repeated after a nudge)",
+      "seconds": 62.453,
+      "unexpected_changes": [],
+      "calls": 10,
+      "tokens_in": 68810,
+      "tokens_out": 1760,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    },
+    {
+      "task": "AH-T07",
+      "repeat": 3,
+      "status": "graded",
+      "passed": true,
+      "reason": "All expected tests passed.",
+      "stop": "step cap",
+      "seconds": 21.047,
+      "unexpected_changes": [],
+      "calls": 12,
+      "tokens_in": 111912,
+      "tokens_out": 1681,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    },
+    {
+      "task": "AH-T07",
+      "repeat": 4,
+      "status": "graded",
+      "passed": true,
+      "reason": "All expected tests passed.",
+      "stop": "stuck (repeated after a nudge)",
+      "seconds": 66.953,
+      "unexpected_changes": [],
+      "calls": 8,
+      "tokens_in": 50494,
+      "tokens_out": 864,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    },
+    {
+      "task": "AH-T07",
+      "repeat": 5,
+      "status": "graded",
+      "passed": true,
+      "reason": "All expected tests passed.",
+      "stop": "step cap",
+      "seconds": 52.078,
+      "unexpected_changes": [],
+      "calls": 12,
+      "tokens_in": 85850,
+      "tokens_out": 1784,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    }
+  ]
+}

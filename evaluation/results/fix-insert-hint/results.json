@@ -23,7 +23,7 @@
     "suite": "f913f205f2d230eede8f40aebdc16159b3ecc21c17022244e35092161bf6cf04",
     "prompt": "4197d01f722bd5e4c52b78e31e47c7f89c84469d0db26f2a4bc658764b8570fb"
   },
-  "complete": false,
+  "complete": true,
   "runs": [
     {
       "task": "AH-T10",
@@ -43,17 +43,17 @@
     {
       "task": "AH-T11",
       "repeat": 1,
-      "status": "error",
-      "passed": null,
-      "reason": "HarnessError: Model API problem: TimeoutError: The read operation timed out",
-      "stop": null,
-      "seconds": 120.563,
+      "status": "graded",
+      "passed": false,
+      "reason": "Not all 56 expected tests passed (exit code 1).",
+      "stop": "step cap",
+      "seconds": 23.719,
       "unexpected_changes": [],
-      "calls": 0,
-      "tokens_in": 0,
-      "tokens_out": 0,
+      "calls": 12,
+      "tokens_in": 159683,
+      "tokens_out": 4065,
       "cost_usd": 0.0,
-      "earlier_errors": 0
+      "earlier_errors": 1
     },
     {
       "task": "AH-T10",
@@ -73,47 +73,47 @@
     {
       "task": "AH-T11",
       "repeat": 2,
-      "status": "error",
-      "passed": null,
-      "reason": "HarnessError: Model API problem: RuntimeError: model call failed: HTTP 429 b'[{\\n  \"error\": {\\n    \"code\": 429,\\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/d'",
-      "stop": null,
-      "seconds": 238.797,
+      "status": "graded",
+      "passed": false,
+      "reason": "Not all 56 expected tests passed (exit code 1).",
+      "stop": "step cap",
+      "seconds": 29.328,
       "unexpected_changes": [],
-      "calls": 8,
-      "tokens_in": 89978,
-      "tokens_out": 1880,
+      "calls": 12,
+      "tokens_in": 157306,
+      "tokens_out": 3850,
       "cost_usd": 0.0,
-      "earlier_errors": 0
+      "earlier_errors": 1
     },
     {
       "task": "AH-T10",
       "repeat": 3,
-      "status": "error",
-      "passed": null,
-      "reason": "HarnessError: Model API problem: RuntimeError: model call failed: HTTP 429 b'[{\\n  \"error\": {\\n    \"code\": 429,\\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/d'",
-      "stop": null,
-      "seconds": 31.609,
+      "status": "graded",
+      "passed": false,
+      "reason": "Not all 28 expected tests passed (exit code 1).",
+      "stop": "step cap",
+      "seconds": 28.094,
       "unexpected_changes": [],
-      "calls": 0,
-      "tokens_in": 0,
-      "tokens_out": 0,
+      "calls": 12,
+      "tokens_in": 105358,
+      "tokens_out": 4760,
       "cost_usd": 0.0,
-      "earlier_errors": 0
+      "earlier_errors": 1
     },
     {
       "task": "AH-T11",
       "repeat": 3,
-      "status": "error",
-      "passed": null,
-      "reason": "HarnessError: Model API problem: RuntimeError: model call failed: HTTP 429 b'[{\\n  \"error\": {\\n    \"code\": 429,\\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/d'",
-      "stop": null,
-      "seconds": 30.094,
+      "status": "graded",
+      "passed": false,
+      "reason": "Not all 56 expected tests passed (exit code 2).",
+      "stop": "step cap",
+      "seconds": 52.687,
       "unexpected_changes": [],
-      "calls": 0,
-      "tokens_in": 0,
-      "tokens_out": 0,
+      "calls": 12,
+      "tokens_in": 158425,
+      "tokens_out": 4574,
       "cost_usd": 0.0,
-      "earlier_errors": 0
+      "earlier_errors": 1
     }
   ]
 }

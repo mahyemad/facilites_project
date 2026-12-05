@@ -1,0 +1,50 @@
+Not all 56 expected tests passed (exit code 2).
+
+==================================== ERRORS ====================================
+____________________ ERROR collecting acceptance/ah_t06.py _____________________
+ImportError while importing test module '/work/acceptance/ah_t06.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t06.py:7: in <module>
+    from after_hours import get_request, get_student_request, list_student_requests, submit_request
+E   ImportError: cannot import name 'submit_request' from 'after_hours' (/work/after_hours.py). Did you mean: 'edit_request'?
+____________________ ERROR collecting acceptance/ah_t07.py _____________________
+ImportError while importing test module '/work/acceptance/ah_t07.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t07.py:5: in <module>
+    from after_hours import approve_request, submit_request
+E   ImportError: cannot import name 'submit_request' from 'after_hours' (/work/after_hours.py). Did you mean: 'edit_request'?
+____________________ ERROR collecting acceptance/ah_t08.py _____________________
+ImportError while importing test module '/work/acceptance/ah_t08.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t08.py:7: in <module>
+    from after_hours import approve_request, get_request, get_request_history, get_student_request, submit_request
+E   ImportError: cannot import name 'submit_request' from 'after_hours' (/work/after_hours.py). Did you mean: 'edit_request'?
+____________________ ERROR collecting acceptance/ah_t09.py _____________________
+ImportError while importing test module '/work/acceptance/ah_t09.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/local/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t09.py:7: in <module>
+    from after_hours import get_request_history, get_student_request, submit_request
+E   ImportError: cannot import name 'submit_request' from 'after_hours' (/work/after_hours.py). Did you mean: 'edit_request'?
+=========================== short test summary info ============================
+ERROR acceptance/ah_t06.py
+ERROR acceptance/ah_t07.py
+ERROR acceptance/ah_t08.py
+ERROR acceptance/ah_t09.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 4 errors during collection !!!!!!!!!!!!!!!!!!!!
+4 errors in 0.29s

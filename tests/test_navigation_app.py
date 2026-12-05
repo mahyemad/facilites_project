@@ -72,35 +72,24 @@ def test_detail_pages_name_their_module(demo):
 
 
 def module_menu(body):
-    """Return each module link with the page links listed under it."""
+    """Return the menu's links and the menu text with tags removed."""
     nav = re.search(r"<nav>(.*?)</nav>", body, re.S).group(1)
-    return [
-        (href, name, re.findall(r'<a href="([^"]+)">([^<]+)</a>', pages))
-        for href, name, pages in re.findall(
-            r'<li><a href="([^"]+)">([^<]+)</a><ul>(.*?)</ul></li>', nav, re.S)
-    ]
+    return re.findall(r'<a href="([^"]+)">([^<]+)</a>', nav), re.sub(r"<[^>]+>", "", nav).strip()
 
 
-def test_menu_lists_each_module_with_its_pages(demo):
+def test_menu_shows_the_two_modules_side_by_side(demo):
     app, student, reviewer = demo
     student_page = send(app, "/requests", cookie=student)["body"]
     assert "Signed in as Student A" in student_page and 'href="/login"' in student_page
-    assert module_menu(student_page) == [
-        ("/requests", "After-Hours Access", [
-            ("/requests", "My requests"), ("/requests/new", "New request"),
-            ("/notifications", "Notifications")]),
-        ("/visitors", "Visitor Requests", [
-            ("/visitors", "My requests"), ("/visitors/new", "New request"),
-            ("/visitors/notifications", "Notifications")]),
-    ]
+    links, text = module_menu(student_page)
+    assert links == [("/requests", "After-Hours Access"), ("/visitors", "Visitor Requests")]
+    assert text == "After-Hours Access | Visitor Requests"
+    assert "<li>" not in re.search(r"<nav>(.*?)</nav>", student_page, re.S).group(1)
     staff_page = send(app, "/facilities", cookie=reviewer)["body"]
     assert "Signed in as Facilities reviewer" in staff_page
-    assert module_menu(staff_page) == [
-        ("/facilities", "After-Hours Access", [
-            ("/facilities", "Pending requests")]),
-        ("/facilities/visitors", "Visitor Requests", [
-            ("/facilities/visitors", "Pending requests")]),
-    ]
+    links, text = module_menu(staff_page)
+    assert links == [("/facilities", "After-Hours Access"), ("/facilities/visitors", "Visitor Requests")]
+    assert text == "After-Hours Access | Visitor Requests"
 
 
 def test_sign_in_page_lists_both_modules(demo):

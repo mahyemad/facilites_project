@@ -1,7 +1,5 @@
 # Evaluation results: core
 
-**INCOMPLETE. Some runs had errors or have not finished.**
-
 - Suite: `f913f205f2d2`
 - Sandbox: docker
 - Runs per task: 3
@@ -9,8 +7,8 @@
 
 | Task | Passed | Pass rate | Standard deviation | Approx. 95% interval | Result | Tokens, mean (range) | Cost in USD, mean (range) | Seconds, mean (range) | Errors (now / retried) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AH-T10 | 0/2 | 0.00 | 0.00 | 0.00–0.66 | always fails | 116264 (115023–117505) | 0.00000 (0.00000–0.00000) | 72.6 (55.5–89.8) | 1 / 0 |
-| AH-T11 | 0/0 | Not reported | Not reported | Not reported | no results | Not reported | Not reported | Not reported | 3 / 0 |
+| AH-T10 | 0/3 | 0.00 | 0.00 | 0.00–0.56 | always fails | 114215 (110118–117505) | 0.00000 (0.00000–0.00000) | 57.8 (28.1–89.8) | 0 / 1 |
+| AH-T11 | 0/3 | 0.00 | 0.00 | 0.00–0.56 | always fails | 162634 (161156–163748) | 0.00000 (0.00000–0.00000) | 35.2 (23.7–52.7) | 0 / 3 |
 
-- Pass rate in each repeat: Not reported, Not reported, Not reported
-- Mean: Not reported; standard deviation: Not reported; highest minus lowest: Not reported
+- Pass rate in each repeat: 0.00, 0.00, 0.00
+- Mean: 0.00; standard deviation: 0.00; highest minus lowest: 0.00

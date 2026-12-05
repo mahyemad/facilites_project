@@ -1,0 +1,56 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -45,6 +45,15 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN end_date DATE")
+             conn.execute(
+                 """
++                CREATE TABLE IF NOT EXISTS notifications (
++                    student_id TEXT,
++                    reference TEXT,
++                    status TEXT
++                )
++                """
++            )
++            conn.execute(
++                """
+                 CREATE TABLE IF NOT EXISTS request_history (
+                     reference TEXT,
+                     actor_id TEXT,
+@@ -66,13 +75,16 @@
+         raise
+     return conn
+ 
++def _notify_student(conn, reference, student_id, status):
++    conn.execute(
++        "INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)",
++        (student_id, reference, status)
++    )
++
+ def _campus_timestamp(value):
+     if value.utcoffset() is None:
+         raise ValueError("Timestamp must be timezone-aware")
+     return value.astimezone(CAMPUS_TIME)
+-
+-
+-def _validate_request(stay_date, start_time, expected_departure_time, building, room, reason, submitted_at):
+     if not isinstance(building, str) or not building.strip():
+         raise ValueError("building")
+     if not isinstance(room, str) or not room.strip():
+@@ -246,6 +258,8 @@
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, timestamp, "Pending Approval", "Approved"),
+         )
++        student_id = conn.execute("SELECT student_id FROM requests WHERE reference = ?", (reference,)).fetchone()[0]
++        _notify_student(conn, reference, student_id, "Approved")
+         return True
+ 
+ 
+@@ -301,6 +315,8 @@
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, _campus_timestamp(decided_at).isoformat(), "Pending Approval", "Rejected")
+         )
++        student_id = conn.execute("SELECT student_id FROM requests WHERE reference = ?", (reference,)).fetchone()[0]
++        _notify_student(conn, reference, student_id, "Rejected")
+         
+     conn.commit()
+     conn.close()

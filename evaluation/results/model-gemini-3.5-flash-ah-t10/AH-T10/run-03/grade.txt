@@ -1,0 +1,26 @@
+Not all 28 expected tests passed (exit code 1).
+
+FFFF........................                                             [100%]
+=================================== FAILURES ===================================
+_____ test_recurring_stay_saves_a_private_series_and_separate_occurrences ______
+acceptance/ah_t10.py:24: in test_recurring_stay_saves_a_private_series_and_separate_occurrences
+    from after_hours import (
+E   ImportError: cannot import name 'get_recurring_request' from 'after_hours' (/work/after_hours.py). Did you mean: 'get_student_request'?
+________ test_recurring_stay_rejects_invalid_schedules[reversed-range] _________
+acceptance/ah_t10.py:72: in test_recurring_stay_rejects_invalid_schedules
+    from after_hours import submit_recurring_request
+E   ImportError: cannot import name 'submit_recurring_request' from 'after_hours' (/work/after_hours.py)
+__________ test_recurring_stay_rejects_invalid_schedules[no-weekdays] __________
+acceptance/ah_t10.py:72: in test_recurring_stay_rejects_invalid_schedules
+    from after_hours import submit_recurring_request
+E   ImportError: cannot import name 'submit_recurring_request' from 'after_hours' (/work/after_hours.py)
+_______ test_recurring_stay_rejects_invalid_schedules[no-matching-date] ________
+acceptance/ah_t10.py:72: in test_recurring_stay_rejects_invalid_schedules
+    from after_hours import submit_recurring_request
+E   ImportError: cannot import name 'submit_recurring_request' from 'after_hours' (/work/after_hours.py)
+=========================== short test summary info ============================
+FAILED acceptance/ah_t10.py::test_recurring_stay_saves_a_private_series_and_separate_occurrences
+FAILED acceptance/ah_t10.py::test_recurring_stay_rejects_invalid_schedules[reversed-range]
+FAILED acceptance/ah_t10.py::test_recurring_stay_rejects_invalid_schedules[no-weekdays]
+FAILED acceptance/ah_t10.py::test_recurring_stay_rejects_invalid_schedules[no-matching-date]
+4 failed, 24 passed in 0.29s

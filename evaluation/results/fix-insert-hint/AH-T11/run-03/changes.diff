@@ -1,0 +1,150 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -38,7 +38,9 @@
+                     id INTEGER PRIMARY KEY AUTOINCREMENT,
+                     student_id TEXT,
+                     reference TEXT,
+-                    status TEXT
++                    status TEXT,
++                    event TEXT,
++                    created_at TIMESTAMP
+                 )
+                 """
+             )
+@@ -71,6 +73,8 @@
+                 conn.execute("ALTER TABLE request_history ADD COLUMN old_room TEXT")
+             if "new_room" not in history_columns:
+                 conn.execute("ALTER TABLE request_history ADD COLUMN new_room TEXT")
++            if "changes" not in history_columns:
++                conn.execute("ALTER TABLE request_history ADD COLUMN changes TEXT")
+     except Exception:
+         conn.close()
+         raise
+@@ -110,7 +114,81 @@
+     return stay_date
+ 
+ 
+-def submit_request(store_path, *, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason):
++def can_change_request(request, now):
++    if request["status"] not in ("Pending Approval", "Approved"):
++        return False
++    start = datetime.combine(
++        request["stay_date"],
++        request["start_time"],
++        tzinfo=CAMPUS_TIME,
++    )
++    return now.astimezone(timezone.utc) < start.astimezone(timezone.utc)
++
++def edit_request(store_path, reference, *, student_id, edited_at, stay_date, start_time, expected_departure_time, building, room, reason):
++    edited_at = _campus_timestamp(edited_at)
++    
++    with closing(_get_db(store_path)) as conn, conn:
++        conn.execute("BEGIN IMMEDIATE")
++        conn.row_factory = sqlite3.Row
++        row = conn.execute("SELECT * FROM requests WHERE reference = ? AND parent_reference IS NULL AND end_date IS NULL", (reference,)).fetchone()
++        
++        if row is None or row["status"] not in ("Pending Approval", "Approved"):
++            return None
++        if row["student_id"] != student_id:
++            raise PermissionError("Unauthorized")
++        
++        # Validate current state
++        if not can_change_request(row, edited_at):
++            raise ValueError("started")
++
++        # Validate new values
++        _validate_request(stay_date, start_time, expected_departure_time, building, room, reason, edited_at)
++        
++        old = dict(row)
++        changes = {}
++        fields = ["stay_date", "start_time", "expected_departure_time", "building", "room", "reason"]
++        for field in fields:
++            val = old[field]
++            if isinstance(val, date): val = val.isoformat()
++            if isinstance(val, time): val = val.isoformat()
++            
++            new_val = locals()[field]
++            if isinstance(new_val, date): new_val = new_val.isoformat()
++            if isinstance(new_val, time): new_val = new_val.isoformat()
++            
++            if val != new_val:
++                changes[field] = {"old": val, "new": new_val}
++        
++        if not changes:
++            return row["status"]
++            
++        # Check if reapproval needed
++        reapproval_fields = ["stay_date", "start_time", "expected_departure_time", "building", "room"]
++        needs_reapproval = any(field in changes for field in reapproval_fields)
++        
++        new_status = "Pending Approval" if needs_reapproval else row["status"]
++        
++        # Save updates
++        conn.execute(
++            "UPDATE requests SET stay_date = ?, start_time = ?, expected_departure_time = ?, building = ?, room = ?, reason = ?, status = ?, decision_maker_id = ?, decided_at = ? WHERE reference = ?",
++            (stay_date.isoformat(), start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, new_status, None if needs_reapproval else row["decision_maker_id"], None if needs_reapproval else row["decided_at"], reference)
++        )
++        
++        # History
++        import json
++        conn.execute(
++            "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status, old_room, new_room, changes) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
++            (reference, student_id, edited_at.isoformat(), row["status"], new_status, row["room"] if "room" in changes else None, room if "room" in changes else None, json.dumps(changes))
++        )
++        
++        # Notification
++        event = "Reapproval required" if (row["status"] == "Approved" and needs_reapproval) else "Changed"
++        conn.execute(
++            "INSERT INTO student_notifications (student_id, reference, status, event, created_at) VALUES (?, ?, ?, ?, ?)",
++            (student_id, reference, new_status, event, edited_at.isoformat())
++        )
++        
++        return new_status
+     submitted_at = _campus_timestamp(submitted_at)
+     stay_date = _validate_request(
+         stay_date, start_time, expected_departure_time, building, room, reason, submitted_at
+@@ -365,6 +443,21 @@
+             (reference, student_id, _campus_timestamp(edited_at).isoformat(), "Pending Approval", "Pending Approval", old_room, room),
+         )
+ 
++def list_student_notifications(store_path, *, student_id):
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    cursor = conn.execute("SELECT reference, status, event, created_at FROM student_notifications WHERE student_id = ?", (student_id,))
++    rows = cursor.fetchall()
++    conn.close()
++    
++    results = []
++    for row in rows:
++        d = dict(row)
++        if d["created_at"]:
++            d["created_at"] = datetime.fromisoformat(d["created_at"])
++        results.append(d)
++    return results
++
+ def get_request_history(store_path, reference, *, actor_role):
+     if actor_role != "facilities":
+         raise PermissionError("Unauthorized")
+@@ -375,19 +468,14 @@
+     conn.close()
+     
+     results = []
++    import json
+     for row in rows:
+         result = dict(row)
+         result["decided_at"] = datetime.fromisoformat(result["decided_at"])
++        if result.get("changes"):
++            result["changes"] = json.loads(result["changes"])
+         results.append(result)
+     return results
+-
+-def list_student_notifications(store_path, *, student_id):
+-    conn = _get_db(store_path)
+-    conn.row_factory = sqlite3.Row
+-    cursor = conn.execute("SELECT reference, status FROM student_notifications WHERE student_id = ?", (student_id,))
+-    rows = cursor.fetchall()
+-    conn.close()
+-    return [dict(row) for row in rows]
+ 
+ def list_student_requests(store_path, *, student_id):
+     conn = _get_db(store_path)

@@ -1,14 +1,14 @@
 {
   "task": "AH-T10",
   "repeat": 3,
-  "status": "error",
-  "passed": null,
-  "reason": "HarnessError: Model API problem: RuntimeError: model call failed: HTTP 429 b'[{\\n  \"error\": {\\n    \"code\": 429,\\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/d'",
-  "stop": null,
-  "seconds": 31.609,
+  "status": "graded",
+  "passed": false,
+  "reason": "Not all 28 expected tests passed (exit code 1).",
+  "stop": "step cap",
+  "seconds": 28.094,
   "unexpected_changes": [],
-  "calls": 0,
-  "tokens_in": 0,
-  "tokens_out": 0,
+  "calls": 12,
+  "tokens_in": 105358,
+  "tokens_out": 4760,
   "cost_usd": 0.0
 }

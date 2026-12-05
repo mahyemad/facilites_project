@@ -1,0 +1,72 @@
+{
+  "settings": {
+    "kind": "live",
+    "agent": "core",
+    "config": {
+      "price_in": 0.0,
+      "price_out": 0.0,
+      "max_steps": 12,
+      "max_cost": 0.25,
+      "test_timeout": 60,
+      "model": "gemini-3.5-flash",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      "edit_approval": "automatic",
+      "agent_files": "49d129c1d062d79954f88bbd65b96bd24a0744e712742a6b4de47f6541d8d0c8"
+    },
+    "sandbox": "docker",
+    "repeats": 3,
+    "tasks": [
+      "AH-T10"
+    ],
+    "suite": "ed9670865fb68fa7afcf951efd50c11251a28f8daad1a058f1e7b91057d64bb4",
+    "prompt": "4197d01f722bd5e4c52b78e31e47c7f89c84469d0db26f2a4bc658764b8570fb"
+  },
+  "complete": true,
+  "runs": [
+    {
+      "task": "AH-T10",
+      "repeat": 1,
+      "status": "graded",
+      "passed": false,
+      "reason": "Not all 28 expected tests passed (exit code 1).",
+      "stop": "gave up (said done twice, tests still fail)",
+      "seconds": 36.89,
+      "unexpected_changes": [],
+      "calls": 5,
+      "tokens_in": 38703,
+      "tokens_out": 198,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    },
+    {
+      "task": "AH-T10",
+      "repeat": 2,
+      "status": "graded",
+      "passed": false,
+      "reason": "Not all 28 expected tests passed (exit code 1).",
+      "stop": "gave up (said done twice, tests still fail)",
+      "seconds": 22.188,
+      "unexpected_changes": [],
+      "calls": 3,
+      "tokens_in": 16786,
+      "tokens_out": 166,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    },
+    {
+      "task": "AH-T10",
+      "repeat": 3,
+      "status": "graded",
+      "passed": false,
+      "reason": "Not all 28 expected tests passed (exit code 1).",
+      "stop": "gave up (said done twice, tests still fail)",
+      "seconds": 75.844,
+      "unexpected_changes": [],
+      "calls": 11,
+      "tokens_in": 128443,
+      "tokens_out": 334,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    }
+  ]
+}

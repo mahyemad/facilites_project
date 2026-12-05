@@ -1,0 +1,225 @@
+Not all 28 expected tests passed (exit code 1).
+
+FFFFFFEEEEE.EEEEEEEEEEEEFFFF                                             [100%]
+==================================== ERRORS ====================================
+_________ ERROR at setup of test_facilities_approves_a_pending_request _________
+tests/test_after_hours.py:100: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+__ ERROR at setup of test_student_cannot_review_or_approve_a_pending_request ___
+tests/test_after_hours.py:100: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+___ ERROR at setup of test_owner_sees_the_saved_approval_in_list_and_detail ____
+tests/test_after_hours.py:100: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_ ERROR at setup of test_other_student_cannot_see_private_request_in_list_or_detail _
+tests/test_after_hours.py:100: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_ ERROR at setup of test_approval_records_reviewer_time_and_one_status_transition _
+tests/test_after_hours.py:100: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_ ERROR at setup of test_facilities_rejection_is_persisted_and_visible_to_owner _
+acceptance/ah_t06.py:16: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_____ ERROR at setup of test_student_cannot_reject_even_their_own_request ______
+acceptance/ah_t06.py:16: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_ ERROR at setup of test_owner_can_cancel_before_start_and_history_records_the_action[Pending Approval] _
+acceptance/ah_t08.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_ ERROR at setup of test_owner_can_cancel_before_start_and_history_records_the_action[Approved] _
+acceptance/ah_t08.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_ ERROR at setup of test_invalid_cancellation_keeps_status_and_history[another-student] _
+acceptance/ah_t08.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_ ERROR at setup of test_invalid_cancellation_keeps_status_and_history[at-start] _
+acceptance/ah_t08.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_ ERROR at setup of test_invalid_cancellation_keeps_status_and_history[after-start] _
+acceptance/ah_t08.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+__ ERROR at setup of test_owner_can_edit_room_and_history_records_the_change ___
+acceptance/ah_t09.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_ ERROR at setup of test_invalid_edit_preserves_original_room_and_history[another-student] _
+acceptance/ah_t09.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_ ERROR at setup of test_invalid_edit_preserves_original_room_and_history[at-start] _
+acceptance/ah_t09.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_ ERROR at setup of test_invalid_edit_preserves_original_room_and_history[after-start] _
+acceptance/ah_t09.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_ ERROR at setup of test_invalid_edit_preserves_original_room_and_history[blank-room] _
+acceptance/ah_t09.py:19: in pending_request
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+=================================== FAILURES ===================================
+_______ test_submission_receipts_and_decision_notifications_are_private ________
+acceptance/ah_t07.py:9: in test_submission_receipts_and_decision_notifications_are_private
+    from after_hours import list_student_notifications, reject_request
+E   ImportError: cannot import name 'list_student_notifications' from 'after_hours' (/work/after_hours.py)
+_______ test_single_day_request_is_saved_with_a_unique_pending_reference _______
+tests/test_after_hours.py:31: in test_single_day_request_is_saved_with_a_unique_pending_reference
+    receipt = submit_request(
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+___ test_invalid_request_reports_the_field_and_saves_no_record[missing-room] ___
+tests/test_after_hours.py:84: in test_invalid_request_reports_the_field_and_saves_no_record
+    existing = submit_request(store_path, **fields)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+__ test_invalid_request_reports_the_field_and_saves_no_record[missing-reason] __
+tests/test_after_hours.py:84: in test_invalid_request_reports_the_field_and_saves_no_record
+    existing = submit_request(store_path, **fields)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_ test_invalid_request_reports_the_field_and_saves_no_record[nonexistent-date] _
+tests/test_after_hours.py:84: in test_invalid_request_reports_the_field_and_saves_no_record
+    existing = submit_request(store_path, **fields)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_ test_invalid_request_reports_the_field_and_saves_no_record[departure-before-start] _
+tests/test_after_hours.py:84: in test_invalid_request_reports_the_field_and_saves_no_record
+    existing = submit_request(store_path, **fields)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:117: in submit_request
+    stay_date = _validate_request(
+                ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_____ test_recurring_stay_saves_a_private_series_and_separate_occurrences ______
+acceptance/ah_t10.py:31: in test_recurring_stay_saves_a_private_series_and_separate_occurrences
+    receipt = submit_recurring_request(database, **fields)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:157: in submit_recurring_request
+    start_date = _validate_request(
+                 ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+________ test_recurring_stay_rejects_invalid_schedules[reversed-range] _________
+acceptance/ah_t10.py:75: in test_recurring_stay_rejects_invalid_schedules
+    submit_recurring_request(tmp_path / "recurring.sqlite3", **{**recurring_fields(), **changes})
+after_hours.py:157: in submit_recurring_request
+    start_date = _validate_request(
+                 ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+__________ test_recurring_stay_rejects_invalid_schedules[no-weekdays] __________
+acceptance/ah_t10.py:75: in test_recurring_stay_rejects_invalid_schedules
+    submit_recurring_request(tmp_path / "recurring.sqlite3", **{**recurring_fields(), **changes})
+after_hours.py:157: in submit_recurring_request
+    start_date = _validate_request(
+                 ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+_______ test_recurring_stay_rejects_invalid_schedules[no-matching-date] ________
+acceptance/ah_t10.py:75: in test_recurring_stay_rejects_invalid_schedules
+    submit_recurring_request(tmp_path / "recurring.sqlite3", **{**recurring_fields(), **changes})
+after_hours.py:157: in submit_recurring_request
+    start_date = _validate_request(
+                 ^^^^^^^^^^^^^^^^^
+E   NameError: name '_validate_request' is not defined
+=========================== short test summary info ============================
+FAILED acceptance/ah_t07.py::test_submission_receipts_and_decision_notifications_are_private
+FAILED tests/test_after_hours.py::test_single_day_request_is_saved_with_a_unique_pending_reference
+FAILED tests/test_after_hours.py::test_invalid_request_reports_the_field_and_saves_no_record[missing-room]
+FAILED tests/test_after_hours.py::test_invalid_request_reports_the_field_and_saves_no_record[missing-reason]
+FAILED tests/test_after_hours.py::test_invalid_request_reports_the_field_and_saves_no_record[nonexistent-date]
+FAILED tests/test_after_hours.py::test_invalid_request_reports_the_field_and_saves_no_record[departure-before-start]
+FAILED acceptance/ah_t10.py::test_recurring_stay_saves_a_private_series_and_separate_occurrences
+FAILED acceptance/ah_t10.py::test_recurring_stay_rejects_invalid_schedules[reversed-range]
+FAILED acceptance/ah_t10.py::test_recurring_stay_rejects_invalid_schedules[no-weekdays]
+FAILED acceptance/ah_t10.py::test_recurring_stay_rejects_invalid_schedules[no-matching-date]
+ERROR tests/test_after_hours.py::test_facilities_approves_a_pending_request
+ERROR tests/test_after_hours.py::test_student_cannot_review_or_approve_a_pending_request
+ERROR tests/test_after_hours.py::test_owner_sees_the_saved_approval_in_list_and_detail
+ERROR tests/test_after_hours.py::test_other_student_cannot_see_private_request_in_list_or_detail
+ERROR tests/test_after_hours.py::test_approval_records_reviewer_time_and_one_status_transition
+ERROR acceptance/ah_t06.py::test_facilities_rejection_is_persisted_and_visible_to_owner
+ERROR acceptance/ah_t06.py::test_student_cannot_reject_even_their_own_request
+ERROR acceptance/ah_t08.py::test_owner_can_cancel_before_start_and_history_records_the_action[Pending Approval]
+ERROR acceptance/ah_t08.py::test_owner_can_cancel_before_start_and_history_records_the_action[Approved]
+ERROR acceptance/ah_t08.py::test_invalid_cancellation_keeps_status_and_history[another-student]
+ERROR acceptance/ah_t08.py::test_invalid_cancellation_keeps_status_and_history[at-start]
+ERROR acceptance/ah_t08.py::test_invalid_cancellation_keeps_status_and_history[after-start]
+ERROR acceptance/ah_t09.py::test_owner_can_edit_room_and_history_records_the_change
+ERROR acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[another-student]
+ERROR acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[at-start]
+ERROR acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[after-start]
+ERROR acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[blank-room]
+10 failed, 1 passed, 17 errors in 0.64s

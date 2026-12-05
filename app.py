@@ -125,15 +125,10 @@ def time_range(start, end):
 
 
 def menu(user_id, role):
-    """List the two modules, each with its own pages underneath."""
-    modules = "".join(
-        f'<li><a href="{links[0][0]}">{module}</a><ul>'
-        + "".join(f'<li><a href="{href}">{text}</a></li>' for href, text in links)
-        + "</ul></li>"
-        for module, links in MENUS[role]
-    )
+    """Link to the two modules side by side. Each page shows its module's own links."""
+    modules = " | ".join(f'<a href="{links[0][0]}">{module}</a>' for module, links in MENUS[role])
     return (f'<p>Signed in as {ACCOUNT_NAMES[user_id]} · <a href="/login">Switch account</a></p>'
-            f"<nav><ul>{modules}</ul></nav><hr>")
+            f"<nav>{modules}</nav><hr>")
 
 
 # ---------------------------------------------------------------------------

@@ -150,22 +150,27 @@ py evaluation/harness.py run --agent core --auto-edits --architecture planner --
 py evaluation/gate.py evaluation/results/baseline/results.json evaluation/results/regression-3-steps/results.json
 # Fix reruns (current agent code)
 py evaluation/harness.py run --agent core --auto-edits --insert-hint --tasks AH-T10 AH-T11 --repeats 3 --out evaluation/results/fix-insert-hint
-py evaluation/harness.py run --agent core --auto-edits --output-limit 30000 --tasks AH-T11 --repeats 3 --out evaluation/results/fix-output-limit
+py evaluation/harness.py run --agent core --auto-edits --insert-hint --output-limit 30000 --tasks AH-T11 --repeats 3 --out evaluation/results/fix-both-ah-t11
+py evaluation/harness.py run --agent core --auto-edits --insert-hint --output-limit 30000 --tasks AH-T07 --repeats 5 --out evaluation/results/fix-both-ah-t07
+py evaluation/harness.py run --agent core --auto-edits --stop-hint --tasks AH-T09 --repeats 3 --out evaluation/results/fix-stop-hint-ah-t09
+# Stronger model, run with the baseline agent code
+AGENT_MODEL=gemini-3.5-flash py evaluation/harness.py run --agent core --auto-edits --tasks AH-T10 --repeats 3 --out evaluation/results/model-gemini-3.5-flash-ah-t10
 ```
 
 The 3-step run deliberately weakens the agent, to show that the gate catches a real regression. To retry errors, run the same command with the same output folder.
 
-**Results on 2026-12-02:**
+**Results (2 and 5 December 2026):**
 
 | Folder | Result |
 | --- | --- |
 | `baseline` | 33 of 50 passed (0.66) |
 | `regression-3-steps` | 10 of 50 passed (0.20). The gate failed with exit code 1, as expected. |
 | `planner` | 14 of 20 passed (0.70), compared with 15 of 20 for baseline repeats 1–2. The team kept the single agent. |
-| `fix-insert-hint` | Incomplete. Two AH-T10 runs were graded and failed on Failure 3. The AH-T11 runs ended with API errors. |
-| `fix-output-limit` | Not run because the API quota ran out |
-
-Run the incomplete fix reruns with the same commands after the API quota resets.
+| `fix-insert-hint` | 0 of 6 passed on AH-T10 and AH-T11. Fewer runs ended with a starting function missing: AH-T11 went from 5/5 to 2/3, and AH-T10 from 2/5 to 0/3. |
+| `fix-both-ah-t11` | 0 of 3 passed. Failed edits fell from 42% to 19%, and runs missing a starting function fell from 5/5 to 1/3. |
+| `fix-both-ah-t07` | 4 of 5 passed, up from 2 of 5 in the baseline. Failed edits fell from 36% to 12%. This rerun confirms the fix. |
+| `fix-stop-hint-ah-t09` | 3 of 3 passed. Calls fell from 9.8 to 9.0 per run, a small improvement. |
+| `model-gemini-3.5-flash-ah-t10` | 0 of 3 passed. The model never called `edit_file`, so the result is inconclusive. |
 
 ### Try one live run
 

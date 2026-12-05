@@ -1,0 +1,64 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -45,6 +45,15 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN end_date DATE")
+             conn.execute(
+                 """
++                CREATE TABLE IF NOT EXISTS notifications (
++                    student_id TEXT,
++                    reference TEXT,
++                    status TEXT
++                )
++                """
++            )
++            conn.execute(
++                """
+                 CREATE TABLE IF NOT EXISTS request_history (
+                     reference TEXT,
+                     actor_id TEXT,
+@@ -241,10 +250,16 @@
+         )
+         if cursor.rowcount == 0:
+             return False
++        conn.row_factory = sqlite3.Row
++        row = conn.execute("SELECT student_id FROM requests WHERE reference = ?", (reference,)).fetchone()
+         conn.execute(
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, timestamp, "Pending Approval", "Approved"),
++        )
++        conn.execute(
++            "INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)",
++            (row["student_id"], reference, "Approved"),
+         )
+         return True
+ 
+@@ -296,15 +311,28 @@
+     
+     rejected = cursor.rowcount > 0
+     if rejected:
++        conn.row_factory = sqlite3.Row
++        row = conn.execute("SELECT student_id FROM requests WHERE reference = ?", (reference,)).fetchone()
+         conn.execute(
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, _campus_timestamp(decided_at).isoformat(), "Pending Approval", "Rejected")
+         )
++        conn.execute(
++            "INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)",
++            (row["student_id"], reference, "Rejected"),
++        )
+         
+     conn.commit()
+     conn.close()
+     return rejected
++
++def list_student_notifications(store_path, *, student_id):
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    rows = conn.execute("SELECT reference, status FROM notifications WHERE student_id = ?", (student_id,)).fetchall()
++    conn.close()
++    return [dict(row) for row in rows]
+ 
+ def edit_request_room(store_path, reference, *, student_id, room, edited_at):
+     if not isinstance(room, str) or not room.strip():

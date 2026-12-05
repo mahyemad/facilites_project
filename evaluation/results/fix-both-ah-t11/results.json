@@ -1,0 +1,74 @@
+{
+  "settings": {
+    "kind": "live",
+    "agent": "core",
+    "config": {
+      "price_in": 0.0,
+      "price_out": 0.0,
+      "max_steps": 12,
+      "max_cost": 0.25,
+      "test_timeout": 60,
+      "output_limit": 30000,
+      "insert_hint": true,
+      "model": "gemini-3.1-flash-lite",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      "edit_approval": "automatic",
+      "agent_files": "cd25b439282ab14a58f980c20d43655dbd1d7328a4b59a150bc5be8ebb81df95"
+    },
+    "sandbox": "docker",
+    "repeats": 3,
+    "tasks": [
+      "AH-T11"
+    ],
+    "suite": "2838500f2684f659d5efbccf30bd86fe41b2825e8ecd2050b4c5f6ff5bce1372",
+    "prompt": "4197d01f722bd5e4c52b78e31e47c7f89c84469d0db26f2a4bc658764b8570fb"
+  },
+  "complete": true,
+  "runs": [
+    {
+      "task": "AH-T11",
+      "repeat": 1,
+      "status": "graded",
+      "passed": false,
+      "reason": "Not all 56 expected tests passed (exit code 2).",
+      "stop": "step cap",
+      "seconds": 25.109,
+      "unexpected_changes": [],
+      "calls": 12,
+      "tokens_in": 221497,
+      "tokens_out": 4187,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    },
+    {
+      "task": "AH-T11",
+      "repeat": 2,
+      "status": "graded",
+      "passed": false,
+      "reason": "Not all 56 expected tests passed (exit code 1).",
+      "stop": "step cap",
+      "seconds": 56.843,
+      "unexpected_changes": [],
+      "calls": 12,
+      "tokens_in": 180605,
+      "tokens_out": 3313,
+      "cost_usd": 0.0,
+      "earlier_errors": 1
+    },
+    {
+      "task": "AH-T11",
+      "repeat": 3,
+      "status": "graded",
+      "passed": false,
+      "reason": "Not all 56 expected tests passed (exit code 2).",
+      "stop": "step cap",
+      "seconds": 32.344,
+      "unexpected_changes": [],
+      "calls": 12,
+      "tokens_in": 225783,
+      "tokens_out": 4692,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    }
+  ]
+}

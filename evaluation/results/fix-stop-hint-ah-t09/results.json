@@ -1,0 +1,73 @@
+{
+  "settings": {
+    "kind": "live",
+    "agent": "core",
+    "config": {
+      "price_in": 0.0,
+      "price_out": 0.0,
+      "max_steps": 12,
+      "max_cost": 0.25,
+      "test_timeout": 60,
+      "stop_hint": true,
+      "model": "gemini-3.1-flash-lite",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      "edit_approval": "automatic",
+      "agent_files": "cd25b439282ab14a58f980c20d43655dbd1d7328a4b59a150bc5be8ebb81df95"
+    },
+    "sandbox": "docker",
+    "repeats": 3,
+    "tasks": [
+      "AH-T09"
+    ],
+    "suite": "2d6bf70f23b8846b55e68d4a2e5b3cba209a0cbcbe7612452f15811ec9ea905b",
+    "prompt": "4197d01f722bd5e4c52b78e31e47c7f89c84469d0db26f2a4bc658764b8570fb"
+  },
+  "complete": true,
+  "runs": [
+    {
+      "task": "AH-T09",
+      "repeat": 1,
+      "status": "graded",
+      "passed": true,
+      "reason": "All expected tests passed.",
+      "stop": "done (tests pass)",
+      "seconds": 19.016,
+      "unexpected_changes": [],
+      "calls": 11,
+      "tokens_in": 94426,
+      "tokens_out": 2680,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    },
+    {
+      "task": "AH-T09",
+      "repeat": 2,
+      "status": "graded",
+      "passed": true,
+      "reason": "All expected tests passed.",
+      "stop": "stuck (repeated after a nudge)",
+      "seconds": 13.031,
+      "unexpected_changes": [],
+      "calls": 7,
+      "tokens_in": 47643,
+      "tokens_out": 1358,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    },
+    {
+      "task": "AH-T09",
+      "repeat": 3,
+      "status": "graded",
+      "passed": true,
+      "reason": "All expected tests passed.",
+      "stop": "stuck (repeated after a nudge)",
+      "seconds": 15.0,
+      "unexpected_changes": [],
+      "calls": 9,
+      "tokens_in": 71736,
+      "tokens_out": 1690,
+      "cost_usd": 0.0,
+      "earlier_errors": 0
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -60,7 +60,9 @@
+                     actor_id TEXT,
+                     decided_at TIMESTAMP,
+                     from_status TEXT,
+-                    to_status TEXT
++                    to_status TEXT,
++                    old_room TEXT,
++                    new_room TEXT
+                 )
+                 """
+             )
+@@ -337,6 +339,42 @@
+         results.append(result)
+     return results
+ 
++def edit_request_room(store_path, reference, *, student_id, room, edited_at):
++    if not isinstance(room, str) or not room.strip():
++        raise ValueError("Invalid room")
++    edited_at = _campus_timestamp(edited_at)
++    
++    with closing(_get_db(store_path)) as conn, conn:
++        conn.execute("BEGIN IMMEDIATE")
++        conn.row_factory = sqlite3.Row
++        req = conn.execute(
++            "SELECT * FROM requests WHERE reference = ? AND parent_reference IS NULL AND end_date IS NULL",
++            (reference,),
++        ).fetchone()
++        
++        if not req:
++            raise ValueError("Request not found")
++        if req["student_id"] != student_id:
++            raise PermissionError("Unauthorized")
++        if req["status"] != "Pending Approval":
++            raise ValueError("Only pending requests can be edited")
++        
++        start = datetime.combine(
++            date.fromisoformat(req["stay_date"]),
++            time.fromisoformat(req["start_time"]),
++            tzinfo=CAMPUS_TIME,
++        )
++        if edited_at >= start:
++            raise ValueError("Cannot edit at or after start time")
++        
++        old_room = req["room"]
++        conn.execute("UPDATE requests SET room = ? WHERE reference = ?", (room, reference))
++        conn.execute(
++            "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status, old_room, new_room) "
++            "VALUES (?, ?, ?, ?, ?, ?, ?)",
++            (reference, student_id, edited_at.isoformat(), "Pending Approval", "Pending Approval", old_room, room),
++        )
++
+ def list_student_notifications(store_path, *, student_id):
+     conn = _get_db(store_path)
+     conn.row_factory = sqlite3.Row

@@ -33,4 +33,4 @@ The assigned check and existing regression checks must pass before the change is
 ## Human review and work log
 
 - The human operator reviews edit requests during the run. A teammate reviews the resulting diff and reruns the checks in the project before merge.
-- Add each non-trivial run to [D1-Agent-Work-Log.md](docs/d1/D1-Agent-Work-Log.md) with the date, requirement and task IDs, tool and model, request, review outcome, input and output tokens, configured cost, and one lesson. Include failed attempts and label missing usage and estimated cost accurately.
+- Add each non-trivial run to [D1-Agent-Work-Log.md](docs/D1-Agent-Work-Log.md) with the date, requirement and task IDs, tool and model, request, review outcome, input and output tokens, configured cost, and one lesson. Include failed attempts and label missing usage and estimated cost accurately.

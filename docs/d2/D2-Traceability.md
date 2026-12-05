@@ -1,6 +1,6 @@
 # Deliverable 2 · Traceability
 
-Checked on 2026-12-01. This table covers the D2 scope, which the instructor confirmed on 2026-12-02 (CR-01). Update it whenever a feature or test changes. See the After-Hours specs for [D1](../../D1-After-Hours-Tasks.md) and [D2](../../D2-After-Hours-Tasks.md), [Visitor specs](../../D2-Visitor-Tasks.md), and [change-request log](D2-Change-Request-Log.md).
+Checked on 2026-12-02. This table covers the D2 scope, which the instructor confirmed on 2026-12-02 (CR-01). Update it whenever a feature or test changes. See the After-Hours specs for [D1](../../D1-After-Hours-Tasks.md) and [D2](../../D2-After-Hours-Tasks.md), [Visitor specs](../../D2-Visitor-Tasks.md), and [change-request log](D2-Change-Request-Log.md).
 
 **Status**
 

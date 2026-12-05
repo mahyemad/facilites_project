@@ -1,0 +1,61 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -45,6 +45,16 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN end_date DATE")
+             conn.execute(
+                 """
++                CREATE TABLE IF NOT EXISTS notifications (
++                    id INTEGER PRIMARY KEY AUTOINCREMENT,
++                    student_id TEXT,
++                    reference TEXT,
++                    status TEXT
++                )
++                """
++            )
++            conn.execute(
++                """
+                 CREATE TABLE IF NOT EXISTS request_history (
+                     reference TEXT,
+                     actor_id TEXT,
+@@ -241,10 +251,15 @@
+         )
+         if cursor.rowcount == 0:
+             return False
++        row = conn.execute("SELECT student_id FROM requests WHERE reference = ?", (reference,)).fetchone()
+         conn.execute(
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, timestamp, "Pending Approval", "Approved"),
++        )
++        conn.execute(
++            "INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)",
++            (row[0], reference, "Approved"),
+         )
+         return True
+ 
+@@ -301,6 +316,10 @@
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, _campus_timestamp(decided_at).isoformat(), "Pending Approval", "Rejected")
+         )
++        conn.execute(
++            "INSERT INTO notifications (student_id, reference, status) SELECT student_id, ?, 'Rejected' FROM requests WHERE reference = ?",
++            (reference, reference),
++        )
+         
+     conn.commit()
+     conn.close()
+@@ -358,6 +377,14 @@
+         result["decided_at"] = datetime.fromisoformat(result["decided_at"])
+         results.append(result)
+     return results
++
++def list_student_notifications(store_path, *, student_id):
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    cursor = conn.execute("SELECT reference, status FROM notifications WHERE student_id = ?", (student_id,))
++    rows = cursor.fetchall()
++    conn.close()
++    return [dict(row) for row in rows]
+ 
+ def list_student_requests(store_path, *, student_id):
+     conn = _get_db(store_path)

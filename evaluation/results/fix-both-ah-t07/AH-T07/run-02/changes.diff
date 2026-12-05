@@ -1,0 +1,102 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -11,6 +11,15 @@
+     try:
+         conn.execute("BEGIN IMMEDIATE")
+         with conn:
++            conn.execute(
++                """
++                CREATE TABLE IF NOT EXISTS notifications (
++                    student_id TEXT,
++                    reference TEXT,
++                    status TEXT
++                )
++                """
++            )
+             conn.execute(
+                 """
+                 CREATE TABLE IF NOT EXISTS requests (
+@@ -235,6 +244,14 @@
+     timestamp = _campus_timestamp(decided_at).isoformat()
+     with closing(_get_db(store_path)) as conn, conn:
+         cursor = conn.execute(
++            "SELECT student_id FROM requests WHERE reference = ?", (reference,)
++        )
++        row = cursor.fetchone()
++        if not row:
++            return False
++        student_id = row[0]
++
++        cursor = conn.execute(
+             "UPDATE requests SET status = 'Approved', decision_maker_id = ?, decided_at = ? "
+             "WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL",
+             (actor_id, timestamp, reference),
+@@ -245,6 +262,10 @@
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, timestamp, "Pending Approval", "Approved"),
++        )
++        conn.execute(
++            "INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)",
++            (student_id, reference, "Approved"),
+         )
+         return True
+ 
+@@ -287,24 +308,41 @@
+     if actor_role != "facilities":
+         raise PermissionError("Unauthorized")
+     
+-    conn = _get_db(store_path)
+-    cursor = conn.execute(
+-        "UPDATE requests SET status = 'Rejected', decision_maker_id = ?, decided_at = ?, rejection_reason = ? "
+-        "WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL",
+-        (actor_id, _campus_timestamp(decided_at).isoformat(), reason, reference),
+-    )
+-    
+-    rejected = cursor.rowcount > 0
+-    if rejected:
+-        conn.execute(
+-            "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+-            "VALUES (?, ?, ?, ?, ?)",
+-            (reference, actor_id, _campus_timestamp(decided_at).isoformat(), "Pending Approval", "Rejected")
++    with closing(_get_db(store_path)) as conn, conn:
++        cursor = conn.execute(
++            "SELECT student_id FROM requests WHERE reference = ?", (reference,)
++        )
++        row = cursor.fetchone()
++        if not row:
++            return False
++        student_id = row[0]
++
++        cursor = conn.execute(
++            "UPDATE requests SET status = 'Rejected', decision_maker_id = ?, decided_at = ?, rejection_reason = ? "
++            "WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL",
++            (actor_id, _campus_timestamp(decided_at).isoformat(), reason, reference),
+         )
+         
+-    conn.commit()
+-    conn.close()
+-    return rejected
++        rejected = cursor.rowcount > 0
++        if rejected:
++            conn.execute(
++                "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
++                "VALUES (?, ?, ?, ?, ?)",
++                (reference, actor_id, _campus_timestamp(decided_at).isoformat(), "Pending Approval", "Rejected")
++            )
++            conn.execute(
++                "INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)",
++                (student_id, reference, "Rejected"),
++            )
++        return rejected
++
++def list_student_notifications(store_path, *, student_id):
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    cursor = conn.execute("SELECT reference, status FROM notifications WHERE student_id = ?", (student_id,))
++    rows = cursor.fetchall()
++    conn.close()
++    return [dict(row) for row in rows]
+ 
+ def edit_request_room(store_path, reference, *, student_id, room, edited_at):
+     if not isinstance(room, str) or not room.strip():

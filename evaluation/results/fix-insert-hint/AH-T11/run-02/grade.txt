@@ -1,0 +1,218 @@
+Not all 56 expected tests passed (exit code 1).
+
+FFFFFFFFFFFFFFFFFFFF.F..FFFF............................                 [100%]
+=================================== FAILURES ===================================
+___________ test_owner_can_edit_every_field_and_old_values_are_kept ____________
+acceptance/ah_t11.py:65: in test_owner_can_edit_every_field_and_old_values_are_kept
+    assert edit(store, reference, **new) == "Pending Approval"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+____ test_schedule_or_location_change_requires_reapproval[stay_date-value0] ____
+acceptance/ah_t11.py:101: in test_schedule_or_location_change_requires_reapproval
+    assert edit(store, reference, **{field: value}) == "Pending Approval"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+___ test_schedule_or_location_change_requires_reapproval[start_time-value1] ____
+acceptance/ah_t11.py:101: in test_schedule_or_location_change_requires_reapproval
+    assert edit(store, reference, **{field: value}) == "Pending Approval"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+_ test_schedule_or_location_change_requires_reapproval[expected_departure_time-value2] _
+acceptance/ah_t11.py:101: in test_schedule_or_location_change_requires_reapproval
+    assert edit(store, reference, **{field: value}) == "Pending Approval"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+_ test_schedule_or_location_change_requires_reapproval[building-Synthetic Library] _
+acceptance/ah_t11.py:101: in test_schedule_or_location_change_requires_reapproval
+    assert edit(store, reference, **{field: value}) == "Pending Approval"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+_____ test_schedule_or_location_change_requires_reapproval[room-Room 204] ______
+acceptance/ah_t11.py:101: in test_schedule_or_location_change_requires_reapproval
+    assert edit(store, reference, **{field: value}) == "Pending Approval"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+____________________ test_reason_change_keeps_the_approval _____________________
+acceptance/ah_t11.py:124: in test_reason_change_keeps_the_approval
+    assert edit(store, reference, reason="Updated reason") == "Approved"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+_________________ test_saving_the_same_values_changes_nothing __________________
+acceptance/ah_t11.py:138: in test_saving_the_same_values_changes_nothing
+    assert edit(store, reference) == "Approved"
+           ^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+______________ test_failed_edit_changes_nothing[another-student] _______________
+acceptance/ah_t11.py:161: in test_failed_edit_changes_nothing
+    edit(store, reference, **{"building": "Synthetic Library", **changes})
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+__________________ test_failed_edit_changes_nothing[at-start] __________________
+acceptance/ah_t11.py:161: in test_failed_edit_changes_nothing
+    edit(store, reference, **{"building": "Synthetic Library", **changes})
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+_________________ test_failed_edit_changes_nothing[naive-time] _________________
+acceptance/ah_t11.py:161: in test_failed_edit_changes_nothing
+    edit(store, reference, **{"building": "Synthetic Library", **changes})
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+_________________ test_failed_edit_changes_nothing[past-date] __________________
+acceptance/ah_t11.py:161: in test_failed_edit_changes_nothing
+    edit(store, reference, **{"building": "Synthetic Library", **changes})
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+_________________ test_failed_edit_changes_nothing[blank-room] _________________
+acceptance/ah_t11.py:161: in test_failed_edit_changes_nothing
+    edit(store, reference, **{"building": "Synthetic Library", **changes})
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+___________ test_failed_edit_changes_nothing[departure-before-start] ___________
+acceptance/ah_t11.py:161: in test_failed_edit_changes_nothing
+    edit(store, reference, **{"building": "Synthetic Library", **changes})
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+________________ test_closed_request_cannot_be_edited[Rejected] ________________
+acceptance/ah_t11.py:179: in test_closed_request_cannot_be_edited
+    assert edit(store, reference, room="Room 204") is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+_______________ test_closed_request_cannot_be_edited[Cancelled] ________________
+acceptance/ah_t11.py:171: in test_closed_request_cannot_be_edited
+    assert service.cancel_request(
+E   AssertionError: assert None is True
+E    +  where None = <function cancel_request at 0x7b8290f396c0>(PosixPath('/tmp/pytest-of-nobody/pytest-0/test_closed_request_cannot_be_1/edits.sqlite3'), '4e1eb754-385f-4f55-8446-acc9d0a94e1a', student_id='student-a', cancelled_at=datetime.datetime(2026, 12, 5, 18, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=7200))))
+E    +    where <function cancel_request at 0x7b8290f396c0> = service.cancel_request
+____________________ test_change_window_closes_at_the_start ____________________
+acceptance/ah_t11.py:191: in test_change_window_closes_at_the_start
+    assert service.can_change_request(request, START - timedelta(minutes=1))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'can_change_request'
+_______________ test_notifications_are_private_ordered_and_timed _______________
+acceptance/ah_t11.py:202: in test_notifications_are_private_ordered_and_timed
+    edit(store, reference, room="Room 204")
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+_ test_request_history_and_notification_are_saved_together[edit-request_history] _
+acceptance/ah_t11.py:240: in test_request_history_and_notification_are_saved_together
+    edit(store, reference, room="Room 204")
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+_ test_request_history_and_notification_are_saved_together[edit-student_notifications] _
+acceptance/ah_t11.py:240: in test_request_history_and_notification_are_saved_together
+    edit(store, reference, room="Room 204")
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+           ^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request'. Did you mean: 'get_request'?
+_ test_request_history_and_notification_are_saved_together[edit_room-student_notifications] _
+acceptance/ah_t11.py:238: in test_request_history_and_notification_are_saved_together
+    with pytest.raises(sqlite3.DatabaseError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'sqlite3.DatabaseError'>
+_ test_request_history_and_notification_are_saved_together[reject-request_history] _
+acceptance/ah_t11.py:249: in test_request_history_and_notification_are_saved_together
+    assert snapshot(store, reference) == before
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:52: in snapshot
+    return service.get_request(store, reference), history(store, reference), notifications(store)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:134: in get_request
+    conn = _get_db(store_path)
+           ^^^^^^^^^^^^^^^^^^^
+after_hours.py:12: in _get_db
+    conn.execute("BEGIN IMMEDIATE")
+E   sqlite3.OperationalError: database is locked
+_ test_request_history_and_notification_are_saved_together[reject-student_notifications] _
+acceptance/ah_t11.py:249: in test_request_history_and_notification_are_saved_together
+    assert snapshot(store, reference) == before
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:52: in snapshot
+    return service.get_request(store, reference), history(store, reference), notifications(store)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:134: in get_request
+    conn = _get_db(store_path)
+           ^^^^^^^^^^^^^^^^^^^
+after_hours.py:12: in _get_db
+    conn.execute("BEGIN IMMEDIATE")
+E   sqlite3.OperationalError: database is locked
+_____________ test_submission_and_notification_are_saved_together ______________
+acceptance/ah_t11.py:256: in test_submission_and_notification_are_saved_together
+    with pytest.raises(sqlite3.DatabaseError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'sqlite3.DatabaseError'>
+_________ test_existing_history_and_notifications_survive_the_upgrade __________
+acceptance/ah_t11.py:291: in test_existing_history_and_notifications_survive_the_upgrade
+    assert item["event"] is None
+           ^^^^^^^^^^^^^
+E   KeyError: 'event'
+=========================== short test summary info ============================
+FAILED acceptance/ah_t11.py::test_owner_can_edit_every_field_and_old_values_are_kept
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[stay_date-value0]
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[start_time-value1]
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[expected_departure_time-value2]
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[building-Synthetic Library]
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[room-Room 204]
+FAILED acceptance/ah_t11.py::test_reason_change_keeps_the_approval - Attribut...
+FAILED acceptance/ah_t11.py::test_saving_the_same_values_changes_nothing - At...
+FAILED acceptance/ah_t11.py::test_failed_edit_changes_nothing[another-student]
+FAILED acceptance/ah_t11.py::test_failed_edit_changes_nothing[at-start] - Att...
+FAILED acceptance/ah_t11.py::test_failed_edit_changes_nothing[naive-time] - A...
+FAILED acceptance/ah_t11.py::test_failed_edit_changes_nothing[past-date] - At...
+FAILED acceptance/ah_t11.py::test_failed_edit_changes_nothing[blank-room] - A...
+FAILED acceptance/ah_t11.py::test_failed_edit_changes_nothing[departure-before-start]
+FAILED acceptance/ah_t11.py::test_closed_request_cannot_be_edited[Rejected]
+FAILED acceptance/ah_t11.py::test_closed_request_cannot_be_edited[Cancelled]
+FAILED acceptance/ah_t11.py::test_change_window_closes_at_the_start - Attribu...
+FAILED acceptance/ah_t11.py::test_notifications_are_private_ordered_and_timed
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[edit-request_history]
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[edit-student_notifications]
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[edit_room-student_notifications]
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[reject-request_history]
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[reject-student_notifications]
+FAILED acceptance/ah_t11.py::test_submission_and_notification_are_saved_together
+FAILED acceptance/ah_t11.py::test_existing_history_and_notifications_survive_the_upgrade
+25 failed, 31 passed in 10.75s
