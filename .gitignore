@@ -3,3 +3,10 @@
 /demo.sqlite3-shm
 /demo.sqlite3-wal
 /evaluation/practice/
+
+# Local Python environments and test output
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
