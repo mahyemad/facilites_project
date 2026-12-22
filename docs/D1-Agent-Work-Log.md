@@ -91,3 +91,9 @@ Review of the candidate source at `105973e`, 2026-12-22. The focused run passed 
 | Guardrail v1 | The guardrail CLI/configuration check and the legitimate-edit and application-code check passed on the release candidate. | These checks exercise the final implementation. The original reviewer should identify which v1 changes were accepted, revised, or rejected. |
 | Visitor validation fixes, v2 and final package | The service rejects invalid date and time types. All three cases in `tests/test_d3_regressions.py` passed. The final report and four supporting logs are present. | A teammate can confirm the result for the combined task, including the v2 changes. The Testing-course intake is still open. |
 | Internal round 2 and v3 | The red-team record describes two internal rounds and attributes the second round to the project team. The report agrees with that attribution. | The participating reviewer can confirm the v3 decision. The external peer addendum requires a separate peer result if the exercise took place. |
+
+### 22 December 2026 release-candidate retest
+
+| Requirement / task | Tool and model | Request | Result and review | Input tokens | Output tokens | Cost | Lesson |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- |
+| D3 workflow and guardrail verification | Codex (GPT-6) | Independently test the program and reconcile the three outstanding review items. | All 178 product and acceptance checks and two defensive guardrail checks passed. A separate two-module walkthrough preserved decisions and student isolation across application restarts. Recorded evidence in the defect log and red-team record. Historical teammate decisions and external participation remain unconfirmed. | Unavailable | Unavailable | Unavailable | Reopen the same database in a new application instance to test persistence beyond a single session. |

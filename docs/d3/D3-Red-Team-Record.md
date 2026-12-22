@@ -81,6 +81,10 @@ Verified by `test_v2_blocks_python_sandbox_escape_bypasses` (3 cases) and `test_
 
 ---
 
+### Independent defensive verification, 22 December 2026
+
+Codex reran the release candidate's guardrail configuration check and its legitimate-edit and application-code check. Both passed on Python 3.13. This verifies the tested configuration path and that the guardrail permits the known-good inputs in that check. The before-and-after findings above remain attributed to the project team. External participation is unconfirmed.
+
 ## 6. External Peer Team Addendum (Lab 14)
 
 > *Transparency note:* Round 1 (§4) and Round 2 (§5) were conducted internally by our team against our own Guardrail v1 and v2 implementations. If an external peer team runs additional attacks in Lab 14, append their names, attacks, and outcomes below (do not alter the verified Round 1 and Round 2 records above).

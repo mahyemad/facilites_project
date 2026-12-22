@@ -19,6 +19,10 @@ Every defect reported against RC1 (from the Testing course or internal pre-relea
 
 ---
 
+### Independent release-candidate verification, 22 December 2026
+
+Codex reran all 178 product and acceptance checks on Python 3.13. All passed, including the three regression cases for DEF-INT-01 and DEF-INT-02. A separate walkthrough exercised the WSGI application with a fresh SQLite database. A student submitted one request in each module and a reviewer approved both. After restarting the application, both approvals persisted and a second student received 404 on both detail pages. Editing the approved after-hours request returned it to review. After reapproval, cancellation and a second restart, the after-hours request remained cancelled and the visitor request remained approved. No new defect was observed in these checks. External Testing-course results are tracked separately below.
+
 ## 2. Testing Course Defects (Handoff Against D2 RC1)
 
 > **Status:** No formal defect reports have been handed over from the Testing course team yet as of 2026-12-21. Append every Testing-course defect row below upon handoff, record the team's triage decision, and add a dedicated regression test in `tests/test_d3_regressions.py` for each defect triaged as **Fixed**.
