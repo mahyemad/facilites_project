@@ -28,3 +28,38 @@ Token counts for Lab 6 runs come from the host `Usage` meter at the configured f
 | **D2 Planner Comparison** | 10 tasks × 2 repeats (`evaluation/results/planner`) | 20 | 0.70 (14/20) | 2,057,928 | 61,173 | 151,364 | $0.00 |
 | **D3 Trial** | `AH-T07` × 1 (`evaluation/results/d3-trial-01`) | 1 | 1.00 (1/1) | 51,689 | 1,070 | 52,759 | $0.00 |
 | **D3 Final** | 10 frozen tasks × 5 repeats (`evaluation/results/d3-final`) | **50 (6 retried)** | **0.76 (38/50)** | **4,547,616** | **110,362** | **122,578** | **$0.00** |
+
+## Release review addendum
+
+D3 agent work log | Release review addendum
+22 December 2026 | Reviewer: Codex (AI assistant)
+
+This review records the disposition of the delivered changes for the
+local release. It does not establish any student's earlier sign-off.
+
+1. Guardrail v1 - Edited. The project team's subsequent v2 and v3
+   revisions supersede v1. The final implementation is in the release.
+
+2. Visitor validation fixes, guardrail v2 and final package - Edited.
+   Both visitor fixes are retained. All three targeted regression cases
+   passed. Guardrail v2 was revised in v3. The defect and red-team
+   records now include separately attributed verification results.
+
+3. Internal round 2 and guardrail v3 - Retained for the local release.
+   Two direct checks passed for CLI configuration and allowing legitimate
+   edits and application code. The team reports 27 security checks.
+   This review did not independently repeat the full security suite.
+
+Independent release verification - Codex (GPT-6)
+Request: verify the final package and prepare it for submission.
+Result: all 178 application and acceptance checks passed. A separate
+two-module walkthrough confirmed persisted approvals, reapproval after
+editing, cancellation and student isolation across application restarts.
+The saved evaluation improved from 33/50 to 38/50. The regression gate
+accepted the final dataset and rejected the deliberate regression.
+Input tokens, output tokens and cost: unavailable.
+Lesson: verify persisted state after reopening the application database.
+
+External evidence: the records available for review contain no formal
+Testing-course return or external Lab 14 result. Both documented
+red-team rounds were internal. Original teammate decisions are unconfirmed.
