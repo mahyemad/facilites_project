@@ -77,19 +77,28 @@ def module_menu(body):
     return re.findall(r'<a href="([^"]+)">([^<]+)</a>', nav), re.sub(r"<[^>]+>", "", nav).strip()
 
 
-def test_menu_shows_the_two_modules_side_by_side(demo):
+def test_menu_shows_the_modules_side_by_side(demo):
+    # CR-27: the instructor required all seven modules (CR-26), so the expected menu lists every
+    # module each role can use. The check still compares the exact links and text.
     app, student, reviewer = demo
     student_page = send(app, "/requests", cookie=student)["body"]
     assert "Signed in as Student A" in student_page and 'href="/login"' in student_page
     links, text = module_menu(student_page)
-    assert links == [("/requests", "After-Hours Access"), ("/visitors", "Visitor Requests")]
-    assert text == "After-Hours Access | Visitor Requests"
+    assert links == [("/requests", "After-Hours Access"), ("/visitors", "Visitor Requests"),
+                     ("/complaints", "Complaints"), ("/transport", "Golf Cart Transport"),
+                     ("/lockers", "Locker Rental"), ("/lost-found", "Lost and Found"),
+                     ("/maintenance", "Maintenance")]
+    assert text == ("After-Hours Access | Visitor Requests | Complaints | Golf Cart Transport | Locker Rental"
+                    " | Lost and Found | Maintenance")
     assert "<li>" not in re.search(r"<nav>(.*?)</nav>", student_page, re.S).group(1)
     staff_page = send(app, "/facilities", cookie=reviewer)["body"]
     assert "Signed in as Facilities reviewer" in staff_page
     links, text = module_menu(staff_page)
-    assert links == [("/facilities", "After-Hours Access"), ("/facilities/visitors", "Visitor Requests")]
-    assert text == "After-Hours Access | Visitor Requests"
+    assert links == [("/facilities", "After-Hours Access"), ("/facilities/visitors", "Visitor Requests"),
+                     ("/facilities/transport", "Golf Cart Transport"), ("/facilities/lockers", "Locker Rental"),
+                     ("/facilities/lost-found", "Lost and Found"), ("/facilities/maintenance", "Maintenance")]
+    assert text == ("After-Hours Access | Visitor Requests | Golf Cart Transport | Locker Rental"
+                    " | Lost and Found | Maintenance")
 
 
 def test_sign_in_page_lists_both_modules(demo):
@@ -99,6 +108,24 @@ def test_sign_in_page_lists_both_modules(demo):
     assert title(body) == "Sign in · Facilities Department"
     assert "<nav>" not in body
     assert "After-Hours Access" in body and "Visitor Requests" in body
+
+
+@pytest.mark.parametrize(("account", "path"), [
+    (None, "/login"), ("student-a", "/requests"), ("reviewer-a", "/facilities"), ("student-a", "/no-such-page"),
+])
+def test_every_page_shares_one_simple_style(demo, account, path):
+    # CR-49: one built-in style sheet styles the existing elements. No external files,
+    # no inline style attributes, and the page markup checked above is unchanged.
+    app, student, reviewer = demo
+    cookie = {"student-a": student, "reviewer-a": reviewer}.get(account)
+    body = send(app, path, cookie=cookie)["body"]
+    head = body.split("</head>", 1)[0]
+    assert head.count("<style>") == 1 and body.count("<style>") == 1
+    css = re.search(r"<style>(.*?)</style>", head, re.S).group(1)
+    for selector in ("body", "header", "nav", "h1", "form", "button", "input"):
+        assert re.search(rf"(^|[\s,}}]){selector}[\s,{{]", css), selector
+    assert "<link" not in body and 'style="' not in body
+    assert "http" not in css and "@import" not in css and "url(" not in css
 
 
 def page_content(body):

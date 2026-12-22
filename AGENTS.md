@@ -2,15 +2,19 @@
 
 ## Before editing
 
-- Read the assigned task and its acceptance check in [D1-After-Hours-Tasks.md](D1-After-Hours-Tasks.md), [D2-After-Hours-Tasks.md](D2-After-Hours-Tasks.md), or [D2-Visitor-Tasks.md](D2-Visitor-Tasks.md), and check [docs/d2/D2-Change-Request-Log.md](docs/d2/D2-Change-Request-Log.md) and [docs/d3/D3-Defect-Log.md](docs/d3/D3-Defect-Log.md). Use requirement, task, or defect IDs in work logs and review notes.
+- Read the assigned task and its acceptance check in [D1-After-Hours-Tasks.md](D1-After-Hours-Tasks.md), [D2-After-Hours-Tasks.md](D2-After-Hours-Tasks.md), [D2-Visitor-Tasks.md](D2-Visitor-Tasks.md), or [D3-Module-Tasks.md](D3-Module-Tasks.md), and check [docs/d2/D2-Change-Request-Log.md](docs/d2/D2-Change-Request-Log.md) and [docs/d3/D3-Defect-Log.md](docs/d3/D3-Defect-Log.md). Use requirement, task, or defect IDs in work logs and review notes.
 - Run the task's acceptance or regression check **before** implementation and record the result. For a missing feature or defect fix, confirm that the check fails for the expected reason first.
 - Keep changes within the assigned task. Preserve existing request data, status rules, version checks, privacy rules (never leak internal `rejection_reason` to students), and role/ownership boundaries.
 
 ## Codebase map and conventions
 
-- `app.py` — Local WSGI demo for both **After-Hours Access** and **Visitor Requests** (Python standard library only, no CSS). Always derive the acting user ID and role from the server-side session cookie, escape all user-supplied HTML, enforce POST-only state changes, and include the hidden `version` field in After-Hours decision forms.
+- `app.py` — Local WSGI demo for all seven modules: **After-Hours Access**, **Visitor Requests**, and the five CR-26 modules (Python standard library only; one built-in style sheet, no external files, CR-49). Always derive the acting user ID and role from the server-side session cookie, escape all user-supplied HTML, enforce POST-only state changes, and include the hidden `version` field in After-Hours decision forms.
 - `after_hours.py` — SQLite service for After-Hours Access (single-day requests, full edits + reapproval, optimistic `version` check, cancellations, notifications, history, service-only recurring stays, and service-only `get_dashboard()`).
 - `visitor_requests.py` — SQLite service for Visitor Requests (submission/validation, owner-scoped reads, staff queue/decisions, audit history, and notifications).
+- `complaints.py`, `golf_cart.py`, `lockers.py`, `lost_found.py`, `maintenance.py` — SQLite services for the five modules added under CR-26 (specs in [D3-Module-Tasks.md](D3-Module-Tasks.md)). They share helpers in `facilities_common.py`. Invalid input raises `ValueError(field)`, a wrong role raises `PermissionError`, and a wrong state returns `False` or `None`. Each uses its own table names in the shared SQLite file. Staff-only reasons and notes (complaint notes, golf cart decline reasons, maintenance rejection reasons, lost-and-found finder IDs) never reach students.
+- Pages for all seven modules live in `app.py`, one section per module, with shared helpers (`layout`, `input_field`, `select`, `button_form`, `Request`) at the top. Each new module's names start with its module name (for example `COMPLAINTS_STUDENT`, `lockers_finance`). `app.py` derives the role from the session, refuses wrong-role path prefixes (`PATH_ROLES`) with 403, and passes each request to the role's `HANDLERS`.
+- Acceptance files are named after their task ID, as before: `acceptance/cm_t01.py`, `gc_t01.py`, `lk_t01.py`, `lf_t01.py`, and `mt_t01.py` for the five CR-26 services.
+- Roles: `student`, `facilities`, `facilities_head` (Complaints), `finance` (locker payments), `technician` (own maintenance tasks). Every role can also report maintenance problems at `/maintenance` (CR-42).
 - All timestamps use `Africa/Cairo` (`zoneinfo.ZoneInfo("Africa/Cairo")`); on Windows, install `tzdata`. Save status changes, audit entries, and notifications in a single SQLite transaction, and preserve existing databases when migrating schemas.
 - `evaluation/` — Docker-sandboxed evaluation harness (`harness.py`), regression gate (`gate.py`), host-side security guardrails (`guardrails.py`), host broker (`core_agent.py`), planner comparison (`planner.py`), failure analyzer (`analyze.py`), and the unchanged Lab 6 / Lab 9 agent files in `evaluation/agent/`.
 
@@ -21,8 +25,8 @@ Run all commands from the repository root (use `python` on Windows inside `.venv
 | Action | Command |
 | --- | --- |
 | Start the local demo | `python app.py` (open `http://127.0.0.1:8000/login`) |
-| Run app, service, and acceptance checks (182 checks) | `python -m pytest -q tests acceptance docs/d3/testing` |
-| Run all checks including evaluation & security (299 checks) | `python -m pytest -q tests acceptance docs/d3/testing evaluation` |
+| Run app, service, and acceptance checks (366 checks) | `python -m pytest -q tests acceptance docs/d3/testing` |
+| Run all checks including evaluation & security (483 checks; one symlink check skips on Windows without symlink permission) | `python -m pytest -q tests acceptance docs/d3/testing evaluation` |
 | Check frozen evaluation tasks | `python evaluation/harness.py status` |
 | Run the regression gate against the D2 baseline | `python evaluation/gate.py evaluation/results/baseline/results.json evaluation/results/d3-final/results.json` |
 | Run the security before/after suite | `python -m pytest -v evaluation/test_security.py` |

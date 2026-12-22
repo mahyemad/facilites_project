@@ -21,11 +21,11 @@ Every defect reported against RC1 (from the Testing course or internal pre-relea
 
 ### Independent release-candidate verification, 22 December 2026
 
-Codex reran all 178 product and acceptance checks on Python 3.13. All passed, including the three regression cases for DEF-INT-01 and DEF-INT-02. A separate walkthrough exercised the WSGI application with a fresh SQLite database. A student submitted one request in each module and a reviewer approved both. After restarting the application, both approvals persisted and a second student received 404 on both detail pages. Editing the approved after-hours request returned it to review. After reapproval, cancellation and a second restart, the after-hours request remained cancelled and the visitor request remained approved. No new defect was observed in these checks. Section 2 records the Testing-course comparison.
+A coding agent reran all 178 product and acceptance checks on Python 3.13. All passed, including the three regression cases for DEF-INT-01 and DEF-INT-02. A separate walkthrough exercised the WSGI application with a fresh SQLite database. A student submitted one request in each module and a reviewer approved both. After restarting the application, both approvals persisted and a second student received 404 on both detail pages. Editing the approved after-hours request returned it to review. After reapproval, cancellation and a second restart, the after-hours request remained cancelled and the visitor request remained approved. No new defect was observed in these checks. Section 2 records the Testing-course comparison.
 
 ## 2. Testing Course Defects (Handoff Against D2 RC1)
 
-**Testing-course handoff, 22 December 2026.** The project member responsible for Testing requested unit testing. Codex executed the following checks on their behalf using Python 3.13. The same test inputs were run against clean exports of the submitted D2 tag (`88d53d9`) and D3 application code (`3ede161`, rechecked against the current working tree). The visitor cases were copied into the temporary D2 checkout. Both defects were previously logged internally and are counted once.
+**Testing-course handoff, 22 December 2026.** The project member responsible for Testing requested unit testing. A coding agent executed the following checks on their behalf using Python 3.13. The same test inputs were run against clean exports of the submitted D2 tag (`88d53d9`) and D3 application code (`3ede161`, rechecked against the current working tree). The visitor cases were copied into the temporary D2 checkout. Both defects were previously logged internally and are counted once.
 
 | Checks | D2 RC1 | D3 | Finding and disposition |
 | --- | --- | --- | --- |

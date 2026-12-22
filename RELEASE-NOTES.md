@@ -14,7 +14,7 @@ python -m pytest -q tests acceptance docs/d3/testing evaluation
 python app.py
 ```
 
-Open `http://127.0.0.1:8000/login` to use the synthetic demo accounts (`student-a`, `student-b`, `reviewer-a`). See [README.md](README.md) for the full walkthrough and extension guide.
+Open `http://127.0.0.1:8000/login` to use the synthetic demo accounts (`student-a`, `student-b`, `reviewer-a`, `head-a`, `finance-a`, `technician-a`, `technician-b`). See [README.md](README.md) for the full walkthrough and extension guide.
 
 ### Reproduce the D3 evaluation & regression gate offline
 
@@ -30,6 +30,17 @@ python -m pytest -v evaluation/test_security.py
 ```
 
 ## What's new in Release 1.0 (since D2 RC1)
+
+### Five remaining modules (CR-26, branch `seven-modules`, pending teammate review)
+
+The instructor confirmed on 2026-12-22 that all seven modules are in scope. The Must requirements of the five remaining modules now work in the browser, with SQLite services, acceptance tests written first, and browser tests. Specs are in [D3-Module-Tasks.md](D3-Module-Tasks.md); traceability is in section 3 of [docs/d3/D3-Traceability.md](docs/d3/D3-Traceability.md).
+- **Complaints** (`complaints.py`): Facilities Head queue, investigation with private notes, information requests and replies, resolution, notifications, history.
+- **Golf Cart Transportation** (`golf_cart.py`): single, multi-leg, and recurring trips; approve with adjusted times or decline; student cancel and change; manual outcomes.
+- **Locker Rental** (`lockers.py`): 24-hour reservations with expiry, Finance payment verification, key handover, return, and loss, and a maintenance block.
+- **Lost and Found** (`lost_found.py`): private lost and found reports, custody confirmation, manual matching, collection, and closing with a reason.
+- **Maintenance** (`maintenance.py`): reports at typed locations (CR-51), issue triage and duplicate linking, technician and contractor assignment, technician task pages, and verification.
+- New synthetic accounts: `head-a` (Facilities Head), `finance-a` (Finance officer), `technician-a`, `technician-b`. The module menu now lists every module for each role (CR-27, CR-28).
+- Product checks rose from 182 to 366 (483 including evaluation). Checking the modules against their PDFs added staff maintenance reporting, a resolved-complaints page for the Head, and locker update and deactivation (CR-42 to CR-44); the remaining differences are logged as deferrals (CR-45 to CR-48). Every page now shares one simple built-in style sheet (CR-49), and golf cart pickup and destination use the team's campus points (CR-50). The frozen evaluation suite, harness, and agent files are unchanged (CR-41), so the 38/50 evaluation result does not cover these modules.
 
 ### Evaluation & Efficiency
 
@@ -55,5 +66,6 @@ The saved D3 experiment used the agent from tag `d2` with three configuration ch
 - **Synthetic sign-in & transport:** Local synthetic accounts, plain HTTP, and in-memory server sessions (lost on restart); no university SSO or HTTPS (CR-17).
 - **Policies awaiting Facilities confirmation:** Reapproval policy (CR-03), dashboard grouping rules (CR-20), student rejection-reason disclosure (CR-13, CR-19), and visitor national ID requirements (CR-09).
 - **Deferred features:** After-Hours queue/building filters (`AH-R11`, `AH-R12` partial), overlap checks (`AH-R14`), Visitor search/filters (`VR-R07`), duplicate checks (`VR-R08`), Visitor edit/cancel (CR-14), Security integration (CR-16), actual departures (CR-08), and browser UI for recurring stays (CR-04) and the removed dashboard page (CR-24).
+- **Five-module deferrals:** Should items for Complaints, Golf Cart, Lockers, Lost and Found, and Maintenance (search and filters, analytics, reminders, waiting lists, renewals), plus attachments and photos, QR location scanning, real payments, and email (CR-29 to CR-40). Locker expiry is applied when lockers are next read, not by a background job (CR-35). The Complaints deputy question is open (CR-28).
 - **Agent task cap on `AH-T11`:** `AH-T11` (56 tests, full edit/reapproval/notifications) remains `0/5` under the 12-step limit with `gemini-3.1-flash-lite`; all five D3 runs reached the 12-step cap.
 - **Testing record:** The project team conducted both security rounds. The Testing-course unit-test handoff and two verified fixes are documented in section 2 of the defect log.

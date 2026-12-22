@@ -1,8 +1,8 @@
 # Deliverable 3 · Peer Contribution Log
 
-CS495 · Facilities Department System (After-Hours Access & Visitor Requests) · Release 1.0 (`final`)
+CS495 · Facilities Department System (all seven modules, CR-26) · Release 1.0 (`final`)
 
-The project team conducted both internal security rounds. Mahy reviewed the three agent changes and reran all three visitor regression cases.
+The project team conducted both internal security rounds. Mahy reviewed the three agent changes and reran all three visitor regression cases. The five modules added under CR-26 are awaiting teammate review, including approval of the two changed checks (CR-27, CR-42).
 
 ## Mahy Emadeldin
 
@@ -12,9 +12,11 @@ Owned the Docker evaluation harness, regression gate, and host-side security gua
 
 ## Ezzeldin Mohamed
 
-**After-Hours workflows, defect triage, and requirements traceability**
+**After-Hours workflows, the five CR-26 modules, defect triage, and requirements traceability**
 
 Owned the After-Hours Access service and browser workflows (full editing, reapproval, cancellation, notifications, Facilities history, and CR-18 request versioning), defect triage (`docs/d3/D3-Defect-Log.md`), change-request log maintenance (`docs/d2/D2-Change-Request-Log.md`), and Release 1.0 traceability (`docs/d3/D3-Traceability.md`).
+
+Directed the agent-assisted build of the five modules the instructor added under CR-26: Complaints, Golf Cart Transportation, Locker Rental, Lost and Found, and Maintenance. Wrote the specs from the module PDFs (`D3-Module-Tasks.md`, 46 requirements), had failing acceptance and browser tests written before the code, and reviewed the resulting services and pages. Re-checked the finished modules against their PDFs, which led to CR-42 to CR-48 (staff maintenance reporting, the resolved complaints page, locker update and deactivation, and a fixed notification bug). Updated the D3 report, work log, change-request log, `README.md`, `AGENTS.md`, and `RELEASE-NOTES.md` for all seven modules.
 
 ## Magdy Omar
 
@@ -24,4 +26,4 @@ Executed the live D3 evaluation trial (`d3-trial-01`) and 50-run pre-v3 experime
 
 ## Shared Review & Defense Accountability
 
-Every teammate reviews diffs across their area and understands the entire repository — including `app.py`, `after_hours.py`, `visitor_requests.py`, `evaluation/`, and `evaluation/guardrails.py` — so any member can answer questions about both human-written and agent-written code during the Week 15 live defense.
+Every teammate reviews diffs across their area and understands the entire repository — including `app.py`, `after_hours.py`, `visitor_requests.py`, the five CR-26 service files, `facilities_common.py`, `evaluation/`, and `evaluation/guardrails.py` — so any member can answer questions about both human-written and agent-written code during the Week 15 live defense.

@@ -31,7 +31,7 @@ Checked on 2026-12-02. This table covers the D2 scope, which the instructor conf
 
 ## Visitor Requests
 
-The Visitor service and pages were written with Claude Code, not with the team's agent (CR-22).
+The Visitor service and pages were written with an external coding agent, not with the team's agent (CR-22).
 
 | Requirement | Priority | Task | Test | Status | Remaining work or limits |
 | --- | --- | --- | --- | --- | --- |

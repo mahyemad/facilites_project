@@ -1,8 +1,3 @@
-"""Visitor Requests service (VR-T01 to VR-T05).
-
-Written with Claude Code. It is not the output of the team's agent, so it is not used as
-evaluation evidence or as a starting point for evaluation tasks.
-"""
 import sqlite3
 import uuid
 from contextlib import closing
