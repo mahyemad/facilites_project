@@ -7,6 +7,7 @@ task given to the usual core.py loop, which runs in the same container with the 
 from types import SimpleNamespace
 
 import core_agent
+import guardrails
 import harness
 from core_agent import InvalidModelOutput
 
@@ -35,9 +36,19 @@ def make_planner_agent(call_model, settings, sandbox, approve):
         return {key: first.get(key, 0) + (second.get(key) or 0) for key in first}
 
     def agent(workspace, task, prompt, log):
-        log({"type": "plan_request", "system": PLAN_SYSTEM})
+        plan_system = PLAN_SYSTEM
+        plan_prompt = prompt
+        if settings.get("guardrails"):
+            plan_system = PLAN_SYSTEM + "\n\n" + guardrails.SECURITY_BOUNDARY
+            plan_prompt, findings = guardrails.sanitize_untrusted_text(prompt)
+            if findings:
+                log({
+                    "type": "guardrail", "stage": "input_scan", "source": "planner_prompt",
+                    "rules": sorted({f["rule"] for f in findings}), "details": findings,
+                })
+        log({"type": "plan_request", "system": plan_system})
         try:
-            reply = call_model(PLAN_SYSTEM, [{"role": "user", "content": prompt}], [])
+            reply = call_model(plan_system, [{"role": "user", "content": plan_prompt}], [])
         except InvalidModelOutput as error:
             usage = plan_usage(error.usage)
             log({"type": "invalid_response", "reason": str(error), "usage": vars(error.usage)})
@@ -67,7 +78,7 @@ def make_live_planner_agent(sandbox, auto_edits):
     single = core_agent.make_live_agent(sandbox, auto_edits)
     settings = {key: single.config[key] for key in
                 ("price_in", "price_out", "max_steps", "max_cost", "test_timeout",
-                 "output_limit", "insert_hint", "stop_hint") if key in single.config}
+                 "output_limit", "insert_hint", "stop_hint", "guardrails") if key in single.config}
     approve = ((lambda task, name, args: True) if auto_edits
                else core_agent.human_approval)
     if single.config["model"].startswith("claude-"):

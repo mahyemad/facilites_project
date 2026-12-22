@@ -1,0 +1,22 @@
+Not all 28 expected tests passed (exit code 1).
+
+...................FF.......                                             [100%]
+=================================== FAILURES ===================================
+_ test_owner_can_cancel_before_start_and_history_records_the_action[Pending Approval] _
+acceptance/ah_t08.py:45: in test_owner_can_cancel_before_start_and_history_records_the_action
+    cancel_request(database, reference, student_id="student-a", cancelled_at=BEFORE_START)
+after_hours.py:292: in cancel_request
+    (reference, actor_id, _campus_timestamp(cancelled_at).isoformat(), row["status"], "Cancelled"),
+                ^^^^^^^^
+E   NameError: name 'actor_id' is not defined
+_ test_owner_can_cancel_before_start_and_history_records_the_action[Approved] __
+acceptance/ah_t08.py:45: in test_owner_can_cancel_before_start_and_history_records_the_action
+    cancel_request(database, reference, student_id="student-a", cancelled_at=BEFORE_START)
+after_hours.py:292: in cancel_request
+    (reference, actor_id, _campus_timestamp(cancelled_at).isoformat(), row["status"], "Cancelled"),
+                ^^^^^^^^
+E   NameError: name 'actor_id' is not defined
+=========================== short test summary info ============================
+FAILED acceptance/ah_t08.py::test_owner_can_cancel_before_start_and_history_records_the_action[Pending Approval]
+FAILED acceptance/ah_t08.py::test_owner_can_cancel_before_start_and_history_records_the_action[Approved]
+2 failed, 26 passed in 0.28s

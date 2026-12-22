@@ -1,0 +1,101 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -526,3 +526,98 @@
+     result["expected_departure_time"] = time.fromisoformat(result["expected_departure_time"])
+     
+     return result
++
++def get_dashboard(store_path, *, actor_role, as_of, stay_date):
++    if actor_role != "facilities":
++        raise PermissionError("Unauthorized")
++    if as_of.utcoffset() is None:
++        raise ValueError("as_of must be timezone-aware")
++
++    def row_to_dict(row):
++        r = dict(row)
++        r["stay_date"] = date.fromisoformat(r["stay_date"])
++        r["start_time"] = time.fromisoformat(r["start_time"])
++        r["expected_departure_time"] = time.fromisoformat(r["expected_departure_time"])
++        # Ensure all keys exist
++        r.setdefault("parent_reference", None)
++        r.setdefault("end_date", None)
++        r.setdefault("status", None)
++        return r
++
++        # All requests
++        all_requests = []
++        for r in conn.execute("SELECT * FROM requests"):
++            d = dict(r)
++            d["stay_date"] = date.fromisoformat(d["stay_date"])
++            d["start_time"] = time.fromisoformat(d["start_time"])
++            d["expected_departure_time"] = time.fromisoformat(d["expected_departure_time"])
++            all_requests.append(d)
++        
++        # Status counts
++        statuses = ["Pending Approval", "Approved", "Rejected", "Cancelled"]
++        status_counts = {s: 0 for s in statuses}
++        singles = [r for r in all_requests if r["parent_reference"] is None and r["end_date"] is None]
++        for r in singles:
++            status_counts[r["status"]] = status_counts.get(r["status"], 0) + 1
++        
++        # Helper to group
++        def group_by(field):
++            counts = {}
++            for r in singles:
++                val = r.get(field, "").strip()
++                counts[val] = counts.get(val, 0) + 1
++            items = [{"value": k, "count": v} for k, v in counts.items()]
++            items.sort(key=lambda x: (-x["count"], x["value"]))
++            return items
++
++        by_day = []
++        days = sorted(set(r["stay_date"] for r in singles))
++        for d in days:
++            c = sum(1 for r in singles if r["stay_date"] == d)
++            by_day.append({"value": d, "count": c})
++
++        # Approved stays
++        approved_stays = [r for r in singles if r["status"] == "Approved" and r["stay_date"] == stay_date]
++        approved_stays.sort(key=lambda r: r["start_time"])
++        for r in approved_stays:
++            for k in ["rejection_reason", "parent_reference", "end_date", "version", "submitted_at", "decision_maker_id", "decided_at", "reason", "status"]:
++                r.pop(k, None)
++        
++        # Upcoming occurrences
++        now = as_of.astimezone(timezone.utc)
++        upcoming_occurrences = []
++        for r in all_requests:
++            if r["parent_reference"] is not None:
++                start = datetime.combine(r["stay_date"], r["start_time"], tzinfo=CAMPUS_TIME).astimezone(timezone.utc)
++                if start > now:
++                    item = {**r}
++                    for k in ["rejection_reason", "end_date", "version", "submitted_at", "decision_maker_id", "decided_at", "reason"]:
++                        item.pop(k, None)
++                    upcoming_occurrences.append(item)
++        upcoming_occurrences.sort(key=lambda r: (r["stay_date"], r["start_time"]))
++
++        # Upcoming cancellations
++        cancelled = []
++        for r in singles:
++            if r["status"] == "Cancelled":
++                hist = conn.execute("SELECT * FROM request_history WHERE reference = ? AND to_status = 'Cancelled' ORDER BY decided_at DESC LIMIT 1", (r["reference"],)).fetchone()
++                if hist:
++                    start = datetime.combine(r["stay_date"], r["start_time"], tzinfo=CAMPUS_TIME).astimezone(timezone.utc)
++                    if start > now:
++                        item = {**r}
++                        item["from_status"] = hist["from_status"]
++                        item["cancelled_at"] = datetime.fromisoformat(hist["decided_at"])
++                        for k in ["rejection_reason", "parent_reference", "end_date", "version", "submitted_at", "decision_maker_id", "decided_at", "reason", "status"]:
++                            item.pop(k, None)
++                        cancelled.append(item)
++        cancelled.sort(key=lambda r: r["cancelled_at"], reverse=True)
++
++        return {
++            "status_counts": status_counts,
++            "by_day": by_day,
++            "by_building": group_by("building"),
++            "by_reason": group_by("reason"),
++            "approved_stays": approved_stays,
++            "upcoming_occurrences": upcoming_occurrences,
++            "upcoming_cancellations": cancelled,
++        }

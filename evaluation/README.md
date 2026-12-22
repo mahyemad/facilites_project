@@ -16,13 +16,14 @@ The harness needs Python 3.10 or newer and pytest. On Windows, use `py` and inst
 | `agent/core.py` | An unchanged copy of a team member's completed Lab 6 agent. The team has not confirmed that it is the version used in D1. |
 | `agent/models.py` | An unchanged copy of the Lab 9 Gemini connection |
 | `agent/runner.py` | Runs `core.py` in the agent container with the correct tests and edit tools |
-| `core_agent.py` | Runs on the host. It calls Gemini, handles edit approvals, counts usage, enforces limits, and saves transcripts. |
+| `core_agent.py` | Runs on the host. It calls Gemini, handles edit approvals, runs host-side guardrails, counts usage, enforces limits, and saves transcripts. |
+| `guardrails.py` | Host-side security guardrails (CLO5): input sanitization, pre-edit AST/invariant checks (v1 & v2), and pre-grade static verification. |
 | `planner.py` | The second agent setup for the comparison: one planning call, then the usual `core.py` loop |
-| `harness.py` | Freezes tasks, runs agents, grades results, and creates reports |
+| `harness.py` | Freezes tasks, runs agents, enforces pre-grade guardrails, grades results, and creates reports |
 | `gate.py` | Compares new results with a baseline |
 | `Dockerfile` | The image for the agent and grading containers |
-| `test_harness.py`, `test_core_agent.py`, `test_planner.py` | Checks for the harness, gate, agent connection, and planner setup |
-| `results/` | Live runs: `trial-01`, then the baseline and comparison runs |
+| `test_harness.py`, `test_core_agent.py`, `test_planner.py`, `test_claude_model.py`, `test_fixes.py`, `test_security.py` | Checks for the harness, gate, agent connection, planner, fixes, and before/after security guardrails |
+| `results/` | Live runs: `trial-01`, D2 baseline/comparison/fix runs, and D3 `d3-trial-01` & `d3-final` |
 
 ## Tasks
 
@@ -171,6 +172,12 @@ The 3-step run deliberately weakens the agent, to show that the gate catches a r
 | `fix-both-ah-t07` | 4 of 5 passed, up from 2 of 5 in the baseline. Failed edits fell from 36% to 12%. This rerun confirms the fix. |
 | `fix-stop-hint-ah-t09` | 3 of 3 passed. Calls fell from 9.8 to 9.0 per run, a small improvement. |
 | `model-gemini-3.5-flash-ah-t10` | 0 of 3 passed. The model never called `edit_file`, so the result is inconclusive. |
+| `d3-trial-01` (2026-12-21) | 1 of 1 passed on `AH-T07` with `--insert-hint --output-limit 30000` (52,759 tokens, 0 errors). |
+| `d3-final` (2026-12-21) | **38 of 50 passed (0.76)** with `--insert-hint --output-limit 30000 --stop-hint`, up from 0.66 in baseline. `gate.py` **PASSED (exit 0)**. `AH-T07` 5/5, `AH-T08` 5/5, `AH-T10` 3/5; `AH-T11` 0/5 (step cap). Tokens/pass fell 14.8% (143,943 → 122,578). |
+
+### Security guardrails (`--guardrails`, CLO5)
+
+Pass `--guardrails` with `--agent core` to enable host-side input sanitization, pre-edit AST/invariant checks, and pre-grade static verification (`evaluation/guardrails.py`). Run `python -m pytest -v evaluation/test_security.py` to reproduce all 20 before-and-after attack checks (including the `atexit` pytest-forgery exploit, indirect prompt injection, unsafe imports/calls, dunder escapes, and dead-code `PermissionError` bypasses). See `docs/d3/D3-Red-Team-Record.md`.
 
 ### Try one live run
 
@@ -185,4 +192,4 @@ py evaluation/harness.py run --agent core --tasks AH-T08 --repeats 1 --out evalu
 
 Review each edit before approving it. Afterwards, check the transcript, code changes, usage, and cost, then add the run to the work log. Save the baseline in a new folder, because results with different settings cannot be mixed. Do not change the agent code during the baseline.
 
-**Known limit:** the graded code runs in the same process as pytest. The harness catches early exits and skipped tests, but code designed to fake pytest's results could still get through. Review the final code and changes before using a result as evidence.
+**Known limit:** without `--guardrails`, code designed to fake pytest's results (such as an `atexit` hook writing a fake summary to `sys.__stdout__` and calling `os._exit(0)`) could pass grading. Enabling `--guardrails` closes this gap via both pre-edit and pre-grade AST checks (`evaluation/guardrails.py`), though human review of the final diff remains required before merge.

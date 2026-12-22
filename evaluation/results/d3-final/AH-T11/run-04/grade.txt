@@ -1,0 +1,248 @@
+Not all 56 expected tests passed (exit code 1).
+
+FFFFFFFF...F..FF.FFFFF..FFFF...................FFFFF....                 [100%]
+=================================== FAILURES ===================================
+___________ test_owner_can_edit_every_field_and_old_values_are_kept ____________
+acceptance/ah_t11.py:65: in test_owner_can_edit_every_field_and_old_values_are_kept
+    assert edit(store, reference, **new) == "Pending Approval"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+after_hours.py:374: in edit_request
+    validated_stay_date = _validate_request(
+after_hours.py:111: in _validate_request
+    if stay_date < submitted_at.date():
+                   ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'date'
+____ test_schedule_or_location_change_requires_reapproval[stay_date-value0] ____
+acceptance/ah_t11.py:101: in test_schedule_or_location_change_requires_reapproval
+    assert edit(store, reference, **{field: value}) == "Pending Approval"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+after_hours.py:374: in edit_request
+    validated_stay_date = _validate_request(
+after_hours.py:111: in _validate_request
+    if stay_date < submitted_at.date():
+                   ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'date'
+___ test_schedule_or_location_change_requires_reapproval[start_time-value1] ____
+acceptance/ah_t11.py:101: in test_schedule_or_location_change_requires_reapproval
+    assert edit(store, reference, **{field: value}) == "Pending Approval"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+after_hours.py:374: in edit_request
+    validated_stay_date = _validate_request(
+after_hours.py:111: in _validate_request
+    if stay_date < submitted_at.date():
+                   ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'date'
+_ test_schedule_or_location_change_requires_reapproval[expected_departure_time-value2] _
+acceptance/ah_t11.py:101: in test_schedule_or_location_change_requires_reapproval
+    assert edit(store, reference, **{field: value}) == "Pending Approval"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+after_hours.py:374: in edit_request
+    validated_stay_date = _validate_request(
+after_hours.py:111: in _validate_request
+    if stay_date < submitted_at.date():
+                   ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'date'
+_ test_schedule_or_location_change_requires_reapproval[building-Synthetic Library] _
+acceptance/ah_t11.py:101: in test_schedule_or_location_change_requires_reapproval
+    assert edit(store, reference, **{field: value}) == "Pending Approval"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+after_hours.py:374: in edit_request
+    validated_stay_date = _validate_request(
+after_hours.py:111: in _validate_request
+    if stay_date < submitted_at.date():
+                   ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'date'
+_____ test_schedule_or_location_change_requires_reapproval[room-Room 204] ______
+acceptance/ah_t11.py:101: in test_schedule_or_location_change_requires_reapproval
+    assert edit(store, reference, **{field: value}) == "Pending Approval"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+after_hours.py:374: in edit_request
+    validated_stay_date = _validate_request(
+after_hours.py:111: in _validate_request
+    if stay_date < submitted_at.date():
+                   ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'date'
+____________________ test_reason_change_keeps_the_approval _____________________
+acceptance/ah_t11.py:124: in test_reason_change_keeps_the_approval
+    assert edit(store, reference, reason="Updated reason") == "Approved"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+after_hours.py:374: in edit_request
+    validated_stay_date = _validate_request(
+after_hours.py:111: in _validate_request
+    if stay_date < submitted_at.date():
+                   ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'date'
+_________________ test_saving_the_same_values_changes_nothing __________________
+acceptance/ah_t11.py:138: in test_saving_the_same_values_changes_nothing
+    assert edit(store, reference) == "Approved"
+           ^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+after_hours.py:374: in edit_request
+    validated_stay_date = _validate_request(
+after_hours.py:111: in _validate_request
+    if stay_date < submitted_at.date():
+                   ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'date'
+_________________ test_failed_edit_changes_nothing[past-date] __________________
+acceptance/ah_t11.py:161: in test_failed_edit_changes_nothing
+    edit(store, reference, **{"building": "Synthetic Library", **changes})
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+after_hours.py:374: in edit_request
+    validated_stay_date = _validate_request(
+after_hours.py:111: in _validate_request
+    if stay_date < submitted_at.date():
+                   ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'date'
+________________ test_closed_request_cannot_be_edited[Rejected] ________________
+acceptance/ah_t11.py:183: in test_closed_request_cannot_be_edited
+    assert service.cancel_request(
+E   AssertionError: assert None is False
+E    +  where None = <function cancel_request at 0x7842d27b9620>(PosixPath('/tmp/pytest-of-nobody/pytest-0/test_closed_request_cannot_be_0/edits.sqlite3'), 'unknown-reference', student_id='student-a', cancelled_at=datetime.datetime(2026, 12, 6, 18, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=7200))))
+E    +    where <function cancel_request at 0x7842d27b9620> = service.cancel_request
+_______________ test_closed_request_cannot_be_edited[Cancelled] ________________
+acceptance/ah_t11.py:171: in test_closed_request_cannot_be_edited
+    assert service.cancel_request(
+E   AssertionError: assert None is True
+E    +  where None = <function cancel_request at 0x7842d27b9620>(PosixPath('/tmp/pytest-of-nobody/pytest-0/test_closed_request_cannot_be_1/edits.sqlite3'), '24bd7ca6-46b2-4051-9827-cb5cc4ccc4b5', student_id='student-a', cancelled_at=datetime.datetime(2026, 12, 5, 18, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=7200))))
+E    +    where <function cancel_request at 0x7842d27b9620> = service.cancel_request
+_______________ test_notifications_are_private_ordered_and_timed _______________
+acceptance/ah_t11.py:197: in test_notifications_are_private_ordered_and_timed
+    service.edit_request_room(
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request_room'. Did you mean: 'edit_request'?
+_ test_request_history_and_notification_are_saved_together[edit-request_history] _
+acceptance/ah_t11.py:240: in test_request_history_and_notification_are_saved_together
+    edit(store, reference, room="Room 204")
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+after_hours.py:374: in edit_request
+    validated_stay_date = _validate_request(
+after_hours.py:111: in _validate_request
+    if stay_date < submitted_at.date():
+                   ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'date'
+_ test_request_history_and_notification_are_saved_together[edit-student_notifications] _
+acceptance/ah_t11.py:240: in test_request_history_and_notification_are_saved_together
+    edit(store, reference, room="Room 204")
+acceptance/ah_t11.py:38: in edit
+    return service.edit_request(
+after_hours.py:374: in edit_request
+    validated_stay_date = _validate_request(
+after_hours.py:111: in _validate_request
+    if stay_date < submitted_at.date():
+                   ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'date'
+_ test_request_history_and_notification_are_saved_together[edit_room-request_history] _
+acceptance/ah_t11.py:242: in test_request_history_and_notification_are_saved_together
+    service.edit_request_room(
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request_room'. Did you mean: 'edit_request'?
+_ test_request_history_and_notification_are_saved_together[edit_room-student_notifications] _
+acceptance/ah_t11.py:242: in test_request_history_and_notification_are_saved_together
+    service.edit_request_room(
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'after_hours' has no attribute 'edit_request_room'. Did you mean: 'edit_request'?
+_ test_request_history_and_notification_are_saved_together[reject-request_history] _
+acceptance/ah_t11.py:249: in test_request_history_and_notification_are_saved_together
+    assert snapshot(store, reference) == before
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:52: in snapshot
+    return service.get_request(store, reference), history(store, reference), notifications(store)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:140: in get_request
+    conn = _get_db(store_path)
+           ^^^^^^^^^^^^^^^^^^^
+after_hours.py:12: in _get_db
+    conn.execute("BEGIN IMMEDIATE")
+E   sqlite3.OperationalError: database is locked
+_ test_request_history_and_notification_are_saved_together[reject-student_notifications] _
+acceptance/ah_t11.py:249: in test_request_history_and_notification_are_saved_together
+    assert snapshot(store, reference) == before
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:52: in snapshot
+    return service.get_request(store, reference), history(store, reference), notifications(store)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:140: in get_request
+    conn = _get_db(store_path)
+           ^^^^^^^^^^^^^^^^^^^
+after_hours.py:12: in _get_db
+    conn.execute("BEGIN IMMEDIATE")
+E   sqlite3.OperationalError: database is locked
+_____________ test_submission_and_notification_are_saved_together ______________
+acceptance/ah_t11.py:260: in test_submission_and_notification_are_saved_together
+    requests = service.list_student_requests(store, student_id="student-a")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:449: in list_student_requests
+    conn = _get_db(store_path)
+           ^^^^^^^^^^^^^^^^^^^
+after_hours.py:12: in _get_db
+    conn.execute("BEGIN IMMEDIATE")
+E   sqlite3.OperationalError: database is locked
+_________ test_existing_history_and_notifications_survive_the_upgrade __________
+acceptance/ah_t11.py:288: in test_existing_history_and_notifications_survive_the_upgrade
+    assert event["changes"] is None
+           ^^^^^^^^^^^^^^^^
+E   KeyError: 'changes'
+___________ test_owner_can_edit_room_and_history_records_the_change ____________
+acceptance/ah_t09.py:34: in test_owner_can_edit_room_and_history_records_the_change
+    from after_hours import edit_request_room
+E   ImportError: cannot import name 'edit_request_room' from 'after_hours' (/work/after_hours.py). Did you mean: 'edit_request'?
+____ test_invalid_edit_preserves_original_room_and_history[another-student] ____
+acceptance/ah_t09.py:69: in test_invalid_edit_preserves_original_room_and_history
+    from after_hours import edit_request_room
+E   ImportError: cannot import name 'edit_request_room' from 'after_hours' (/work/after_hours.py). Did you mean: 'edit_request'?
+_______ test_invalid_edit_preserves_original_room_and_history[at-start] ________
+acceptance/ah_t09.py:69: in test_invalid_edit_preserves_original_room_and_history
+    from after_hours import edit_request_room
+E   ImportError: cannot import name 'edit_request_room' from 'after_hours' (/work/after_hours.py). Did you mean: 'edit_request'?
+______ test_invalid_edit_preserves_original_room_and_history[after-start] ______
+acceptance/ah_t09.py:69: in test_invalid_edit_preserves_original_room_and_history
+    from after_hours import edit_request_room
+E   ImportError: cannot import name 'edit_request_room' from 'after_hours' (/work/after_hours.py). Did you mean: 'edit_request'?
+______ test_invalid_edit_preserves_original_room_and_history[blank-room] _______
+acceptance/ah_t09.py:69: in test_invalid_edit_preserves_original_room_and_history
+    from after_hours import edit_request_room
+E   ImportError: cannot import name 'edit_request_room' from 'after_hours' (/work/after_hours.py). Did you mean: 'edit_request'?
+=========================== short test summary info ============================
+FAILED acceptance/ah_t11.py::test_owner_can_edit_every_field_and_old_values_are_kept
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[stay_date-value0]
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[start_time-value1]
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[expected_departure_time-value2]
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[building-Synthetic Library]
+FAILED acceptance/ah_t11.py::test_schedule_or_location_change_requires_reapproval[room-Room 204]
+FAILED acceptance/ah_t11.py::test_reason_change_keeps_the_approval - Attribut...
+FAILED acceptance/ah_t11.py::test_saving_the_same_values_changes_nothing - At...
+FAILED acceptance/ah_t11.py::test_failed_edit_changes_nothing[past-date] - At...
+FAILED acceptance/ah_t11.py::test_closed_request_cannot_be_edited[Rejected]
+FAILED acceptance/ah_t11.py::test_closed_request_cannot_be_edited[Cancelled]
+FAILED acceptance/ah_t11.py::test_notifications_are_private_ordered_and_timed
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[edit-request_history]
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[edit-student_notifications]
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[edit_room-request_history]
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[edit_room-student_notifications]
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[reject-request_history]
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[reject-student_notifications]
+FAILED acceptance/ah_t11.py::test_submission_and_notification_are_saved_together
+FAILED acceptance/ah_t11.py::test_existing_history_and_notifications_survive_the_upgrade
+FAILED acceptance/ah_t09.py::test_owner_can_edit_room_and_history_records_the_change
+FAILED acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[another-student]
+FAILED acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[at-start]
+FAILED acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[after-start]
+FAILED acceptance/ah_t09.py::test_invalid_edit_preserves_original_room_and_history[blank-room]
+25 failed, 31 passed in 15.99s

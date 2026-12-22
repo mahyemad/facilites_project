@@ -1,0 +1,94 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -526,3 +526,91 @@
+     result["expected_departure_time"] = time.fromisoformat(result["expected_departure_time"])
+     
+     return result
++
++def get_dashboard(store_path, *, actor_role, as_of, stay_date):
++    if actor_role != "facilities":
++        raise PermissionError("Unauthorized")
++    if as_of.utcoffset() is None:
++        raise ValueError("Timestamp must be timezone-aware")
++    as_of = as_of.astimezone(CAMPUS_TIME)
++
++    def row_to_dict(row):
++        r = dict(row)
++        r["stay_date"] = date.fromisoformat(r["stay_date"])
++        r["start_time"] = time.fromisoformat(r["start_time"])
++        r["expected_departure_time"] = time.fromisoformat(r["expected_departure_time"])
++        return r
++
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    with conn:
++        all_reqs = conn.execute("SELECT * FROM requests").fetchall()
++        
++        # Single-day requests: parent_reference IS NULL AND end_date IS NULL
++        singles = [row_to_dict(r) for r in all_reqs if r["parent_reference"] is None and r["end_date"] is None]
++        
++        status_counts = {
++            "Pending Approval": 0, "Approved": 0, "Rejected": 0, "Cancelled": 0,
++        }
++        for r in singles:
++            status_counts[r["status"]] += 1
++            
++        def get_groups(field):
++            counts = {}
++            for r in singles:
++                val = r[field].strip()
++                counts[val] = counts.get(val, 0) + 1
++            res = [{"value": k, "count": v} for k, v in counts.items()]
++            return sorted(res, key=lambda x: (-x["count"], x["value"]))
++
++        by_day = []
++        days = sorted({r["stay_date"] for r in singles})
++        for d in days:
++            c = sum(1 for r in singles if r["stay_date"] == d)
++            by_day.append({"value": d, "count": c})
++
++        # Approved stays for stay_date
++        approved_stays = sorted(
++            [r for r in singles if r["status"] == "Approved" and r["stay_date"] == stay_date],
++            key=lambda x: x["start_time"]
++        )
++        for r in approved_stays:
++            del r["rejection_reason"]
++            
++        # Upcoming occurrences (recurring dates not reached start time)
++        occurrences = [row_to_dict(r) for r in all_reqs if r["parent_reference"] is not None]
++        upcoming_occurrences = []
++        for r in occurrences:
++            start = datetime.combine(r["stay_date"], r["start_time"], tzinfo=CAMPUS_TIME)
++            if as_of < start:
++                r["status"] = "Pending Approval"
++                upcoming_occurrences.append(r)
++        upcoming_occurrences.sort(key=lambda x: (x["stay_date"], x["start_time"]))
++        
++        # Upcoming cancellations
++        cancelled = [r for r in singles if r["status"] == "Cancelled"]
++        upcoming_cancellations = []
++        for r in cancelled:
++            start = datetime.combine(r["stay_date"], r["start_time"], tzinfo=CAMPUS_TIME)
++            if as_of < start:
++                # Find the cancellation event in history
++                hist_row = conn.execute(
++                    "SELECT decided_at, from_status FROM request_history WHERE reference = ? AND to_status = 'Cancelled' ORDER BY rowid DESC LIMIT 1", 
++                    (r["reference"],)
++                ).fetchone()
++                
++                r["from_status"] = hist_row["from_status"]
++                r["cancelled_at"] = datetime.fromisoformat(hist_row["decided_at"])
++                upcoming_cancellations.append(r)
++        upcoming_cancellations.sort(key=lambda x: x["cancelled_at"], reverse=True)
++
++    conn.close()
++    return {
++        "status_counts": status_counts,
++        "by_day": by_day,
++        "by_building": get_groups("building"),
++        "by_reason": get_groups("reason"),
++        "approved_stays": approved_stays,
++        "upcoming_occurrences": upcoming_occurrences,
++        "upcoming_cancellations": upcoming_cancellations,
++    }

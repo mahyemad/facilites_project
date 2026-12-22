@@ -1,36 +1,48 @@
-# Agent instructions for the Facilities project
+# Agent instructions for the Facilities project (Release 1.0)
 
 ## Before editing
 
-- Read the assigned task and its acceptance check in [D1-After-Hours-Tasks.md](D1-After-Hours-Tasks.md). Use the requirement and task IDs in work logs and review notes.
-- Run the task's check before implementation and record the result. For a missing feature, confirm that the check fails for the expected reason.
-- Keep changes within the assigned task. Preserve existing request data, status rules, and access boundaries.
+- Read the assigned task and its acceptance check in [D1-After-Hours-Tasks.md](D1-After-Hours-Tasks.md), [D2-After-Hours-Tasks.md](D2-After-Hours-Tasks.md), or [D2-Visitor-Tasks.md](D2-Visitor-Tasks.md), and check [docs/d2/D2-Change-Request-Log.md](docs/d2/D2-Change-Request-Log.md) and [docs/d3/D3-Defect-Log.md](docs/d3/D3-Defect-Log.md). Use requirement, task, or defect IDs in work logs and review notes.
+- Run the task's acceptance or regression check **before** implementation and record the result. For a missing feature or defect fix, confirm that the check fails for the expected reason first.
+- Keep changes within the assigned task. Preserve existing request data, status rules, version checks, privacy rules (never leak internal `rejection_reason` to students), and role/ownership boundaries.
 
-## Code and verification
+## Codebase map and conventions
 
-- `app.py` contains the local WSGI demo. Derive the acting user and role from the server-side session.
-- `after_hours.py` contains the SQLite service. Scope student reads and writes to the owner. Save status changes, audit entries, and associated notifications together when the task requires them. Preserve existing databases when changing the schema.
-- The Python application uses the standard library. Tests use pytest and synthetic data. Run commands from the repository root.
+- `app.py` — Local WSGI demo for both **After-Hours Access** and **Visitor Requests** (Python standard library only, no CSS). Always derive the acting user ID and role from the server-side session cookie, escape all user-supplied HTML, enforce POST-only state changes, and include the hidden `version` field in After-Hours decision forms.
+- `after_hours.py` — SQLite service for After-Hours Access (single-day requests, full edits + reapproval, optimistic `version` check, cancellations, notifications, history, service-only recurring stays, and service-only `get_dashboard()`).
+- `visitor_requests.py` — SQLite service for Visitor Requests (submission/validation, owner-scoped reads, staff queue/decisions, audit history, and notifications).
+- All timestamps use `Africa/Cairo` (`zoneinfo.ZoneInfo("Africa/Cairo")`); on Windows, install `tzdata`. Save status changes, audit entries, and notifications in a single SQLite transaction, and preserve existing databases when migrating schemas.
+- `evaluation/` — Docker-sandboxed evaluation harness (`harness.py`), regression gate (`gate.py`), host-side security guardrails (`guardrails.py`), host broker (`core_agent.py`), planner comparison (`planner.py`), failure analyzer (`analyze.py`), and the unchanged Lab 6 / Lab 9 agent files in `evaluation/agent/`.
+
+## Verification commands
+
+Run all commands from the repository root (use `python` on Windows inside `.venv`, or `python3` on macOS/Linux):
 
 | Action | Command |
 | --- | --- |
-| Start the local demo | `python3 app.py` |
-| Check the browser workflow and its service | `python3 -m pytest -q tests` |
-| Check all implemented After-Hours services and the demo | `python3 -m pytest -q tests acceptance/ah_t*.py` |
+| Start the local demo | `python app.py` (open `http://127.0.0.1:8000/login`) |
+| Run app, service, and acceptance checks (178 checks) | `python -m pytest -q tests acceptance` |
+| Run all checks including evaluation & security (295 checks) | `python -m pytest -q tests acceptance evaluation` |
+| Check frozen evaluation tasks | `python evaluation/harness.py status` |
+| Run the regression gate against the D2 baseline | `python evaluation/gate.py evaluation/results/baseline/results.json evaluation/results/d3-final/results.json` |
+| Run the security before/after suite | `python -m pytest -v evaluation/test_security.py` |
 
-The assigned check and existing regression checks must pass before the change is ready for review. If a check is wrong, report the evidence to the human reviewer. Preserve the test and its assertions during implementation.
+Every assigned check and existing regression check must pass before a change is ready for review. Never alter or weaken an acceptance test to make code pass; if a check is wrong, report the evidence to the human reviewer.
 
-## Lab 6 controls
+## Agent controls and security guardrails
 
-- Run the Lab 6 loop in Docker with the Lab 6 code, Gemini adapter, and launcher mounted read-only. Give the agent a separate writable working copy containing the task files and tests.
-- `lab6_after_hours.py` sends the task spec and selected test to the model. Give Lab 6 any relevant instructions from this file explicitly. The launcher builds its context from selected files.
-- **Allow** listing files, reading task files, and running pytest through the provided tool.
-- **Ask** for human approval before a write. The launcher permits approved writes to the assigned `after_hours.py` or `app.py`. Backlog service tasks use approved exact-snippet edits to `after_hours.py`.
-- **D2 evaluation runs:** Evaluation runs may automatically approve edits to the assigned target file inside the agent container. Ezzeldin Mohamed approved this on 2026-12-02 for the D2 baseline and comparison. The harness blocks changes to other files, and a teammate reviews the transcripts and changes. See [evaluation/README.md](evaluation/README.md).
-- **Deny** all other tools and writes, including acceptance test edits and arbitrary shell commands. Use only synthetic or anonymized data. Keep API keys, credentials, tokens used for authentication, and personal information out of prompts, output, files, and Git.
-- The Lab 6 defaults are 12 steps and a $0.25 estimated-cost threshold per run. The meter uses `PRICE_IN` and `PRICE_OUT` in dollars per million tokens. It checks usage after API calls, so the provider can charge for a call that crosses the threshold. The D1 Gemini runs used configured free-tier rates.
+- Run the Lab 6 agent (`evaluation/agent/core.py`) only inside Docker (`facilities-eval:1`) with `--network none`, `--read-only`, `--cap-drop ALL`, memory/PID/CPU caps, and no API keys or project solutions mounted.
+- Keep `evaluation/agent/core.py` and `evaluation/agent/models.py` unchanged so evaluation runs exercise the team's Lab 6 / Lab 9 code.
+- **Allow:** listing files, reading task files, and running the task's configured pytest files.
+- **Ask:** human approval before any write to the assigned target file (`after_hours.py`, `visitor_requests.py`, or `app.py`).
+- **Evaluation auto-edit rule (CR-23):** Evaluation runs may automatically approve edits to the assigned target file inside the agent container. Ezzeldin Mohamed approved this on 2026-12-02 for the D2 baseline and comparison. The harness blocks changes to other files, and a teammate reviews the transcripts and changes. See [evaluation/README.md](evaluation/README.md).
+- **Security guardrails (`--guardrails`, CLO5):** Use `evaluation/guardrails.py` on the trusted host side to sanitize untrusted specs/comments/tool output (stripping invisible Unicode and quarantining prompt-injection directives), block unsafe imports/calls/dunder escapes and security-invariant downgrades (`PermissionError`, `rejection_reason` filtering, deleted baseline functions) before approval, and re-verify the target file before grading. See [docs/d3/D3-Red-Team-Record.md](docs/d3/D3-Red-Team-Record.md).
+- **Deny:** all other tools and writes, including acceptance test edits, arbitrary shell commands, and modifying frozen starting files without team review and re-freezing.
+- **Data safety:** Use only synthetic or anonymized data. Never commit or paste API keys, credentials, auth tokens, or personal information into prompts, output, files, or Git.
+- **Caps:** 12 model calls and `$0.25` estimated cost per run (`PRICE_IN` / `PRICE_OUT` in USD per million tokens).
 
-## Human review and work log
+## Defect workflow, human review, and work log
 
-- The human operator reviews edit requests during the run. A teammate reviews the resulting diff and reruns the checks in the project before merge.
-- Add each non-trivial run to [D1-Agent-Work-Log.md](docs/D1-Agent-Work-Log.md) with the date, requirement and task IDs, tool and model, request, review outcome, input and output tokens, configured cost, and one lesson. Include failed attempts and label missing usage and estimated cost accurately.
+- Log every defect (from the Testing course or internal audit) in [docs/d3/D3-Defect-Log.md](docs/d3/D3-Defect-Log.md) with a triage decision (`Fixed`, `Deferred`, or `Rejected` with reason). Every fix must include a regression test written first.
+- A teammate reviews every agent-generated diff and reruns all checks before merge.
+- Record every non-trivial agent run in [docs/D1-Agent-Work-Log.md](docs/D1-Agent-Work-Log.md) with date, requirement/task/defect ID, tool and model, request, review outcome, input/output tokens, configured cost, and one lesson. Include failed attempts and label missing usage honestly as `Unavailable`.

@@ -1,65 +1,123 @@
-# Facilities Project · After-Hours Access and Visitor Requests
+# Facilities Project · Release 1.0 (After-Hours Access & Visitor Requests)
 
-The demo covers two modules from the Facilities requirements: single-day after-hours requests and visitor requests. For after-hours requests, A student submits a request, a Facilities reviewer approves it, and the student sees the saved decision in My Requests. Students can also edit or cancel upcoming requests and read their notifications. For visitor requests, a student submits the request, Facilities approves or rejects it, and the student sees the decision. The local demo uses synthetic accounts and SQLite.
+This repository contains the CS495 Release 1.0 Facilities Department system and its Docker-sandboxed coding-agent evaluation and security harness.
 
-## Run the demo
+The local web application implements two modules from the Facilities requirements using only the Python standard library, synthetic demo accounts, and local SQLite (`demo.sqlite3`):
 
-From the repository root, run the following with Python 3.9 or newer. The app uses only the standard library on macOS and Linux. On Windows, first install `tzdata` with `py -m pip install tzdata`, because the app needs the Africa/Cairo time zone and Windows Python does not include it.
+1. **After-Hours Access** ([after_hours.py](after_hours.py)) — Students submit single-day after-hours stay requests, edit or cancel upcoming requests before start time, and read private notifications. Editing date, hours, or location on an approved request returns it to `Pending Approval`. Facilities staff review pending requests with full edit history, approve or reject (with internal-only reasons), and are protected against stale decisions via request versioning (CR-18). Recurring stays and dashboard data (`get_dashboard()`) are supported at the service layer.
+2. **Visitor Requests** ([visitor_requests.py](visitor_requests.py)) — Students submit visitor requests and track their status and private notifications (with an explicit notice that approval does not notify Security). Facilities staff review pending visits earliest-first and approve or reject them with audit history and optional staff-only rejection reasons.
 
-```sh
-python3 app.py      # macOS and Linux
-py app.py           # Windows
+---
+
+## 1. Quick Start (Clean Checkout)
+
+Requires **Python 3.10+** (tested on Python 3.12 and 3.13). Run all commands from the repository root.
+
+### Setup virtual environment & dependencies
+
+**Windows PowerShell:**
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install pytest tzdata anthropic markdown
 ```
+*(If PowerShell blocks script activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first. `tzdata` is required on Windows for the `Africa/Cairo` timezone.)*
 
-Open [After-Hours Access](http://127.0.0.1:8000/login). The server listens on your computer and saves requests to `demo.sqlite3` in the current directory. A fresh checkout starts with an empty database. Use **Ctrl+C** to stop the server.
-
-Each page starts with the **Facilities Department** header. After you sign in, the menu shows the two modules side by side, **After-Hours Access** and **Visitor Requests**. Each module's own pages are linked at the top of its pages. Each page heading starts with its module name.
-
-1. Sign in as **Student A** and select **New request** under **After-Hours Access**. Enter a future date, start and departure times, a building, a room, and a reason. Submit the form and confirm the status is **Pending Approval**.
-2. Select **Switch account**, sign in as **Facilities reviewer**, and expand the request in the pending queue, review the details, and approve it.
-3. Switch back to **Student A** and open the request from **My requests** under **After-Hours Access**. Confirm the status is **Approved**.
-4. Select **Edit request**, change the room, and save. The status returns to **Pending Approval**. As the **Facilities reviewer**, expand the request to see its history and approve it again.
-5. As **Student A**, select **Notifications** under **After-Hours Access** to see the updates. Open the request and select **Cancel request**. Confirm the status is **Cancelled**.
-6. As **Student A**, select **New request** under **Visitor Requests**. Enter a visitor name, a future date, arrival and departure times, and a reason. Submit the form and confirm the status is **Pending Review**.
-7. As the **Facilities reviewer**, select **Pending requests** under **Visitor Requests**, expand the request, and approve it. As **Student A**, confirm the request shows **Approved**, along with a note that this does not mean Security has been told. Open **Notifications** under **Visitor Requests** to see the updates.
-8. Switch to **Student B** to check that the request is absent from their list. Opening Student A's request URL as Student B returns **404**.
-
-## Run the checks
-
-From the repository root, install pytest in a virtual environment and run the checks.
-
+**macOS / Linux:**
 ```sh
-# macOS and Linux
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install pytest
-python3 -m pytest -q tests acceptance
+python3 -m pip install pytest anthropic markdown
 ```
 
-```powershell
-# Windows PowerShell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-py -m pip install pytest tzdata
-py -m pytest -q tests acceptance
-```
-
-The full command runs 175 checks. To run the checks for the browser demo and its supporting service, use:
+### Run the web demo
 
 ```sh
-python3 -m pytest -q tests
+python app.py        # Windows (inside .venv)
+python3 app.py       # macOS / Linux
 ```
 
-Both suites use temporary SQLite databases and synthetic records. The browser workflow check exercises the app's HTTP interface without starting a server.
+Open `http://127.0.0.1:8000/login`. A fresh checkout starts with an empty `demo.sqlite3`. Press **Ctrl+C** to stop.
 
-## Scope and project files
+### Demo walkthrough
 
-- The browser demo covers submission, validation, review, approval, rejection, editing, cancellation, notifications, and owner-only request access. To reject a pending request, expand it in the Facilities queue, enter a rejection reason, and select **Reject**. The student sees **Rejected** in My Requests. The reason is recorded internally.
-- Changing the date, hours, or location of an approved request sends it back for approval. This follows a recommendation in the requirements and still needs confirmation from Facilities. Facilities can see earlier decisions and changes in the pending queue. If a request is edited while the queue is open, the app blocks the decision until Facilities reviews the latest details.
-- The Facilities dashboard page was removed at the team's request (CR-24). Its service function, `get_dashboard()`, remains because evaluation task AH-T13 uses it.
-- The service also supports recurring stays. Their browser controls are pending. The approval policy for recurring requests and the same-day submission policy are open. The demo rejects past calendar dates and uses Africa/Cairo for campus schedules and newly recorded timestamps.
-- Visitor requests follow the Visitor requirements PDF. There are no national ID fields until Facilities decides which details are needed (CR-09). Rejection reasons are visible only to staff, and students cannot edit or cancel visitor requests yet (CR-13, CR-14).
-- `app.py` contains the local demo. `after_hours.py` and `visitor_requests.py` handle the SQLite services.
-- The [D1 task specs](D1-After-Hours-Tasks.md) trace each task to a requirement and list its acceptance check. The [D1 agent work log](docs/D1-Agent-Work-Log.md) records agent work, review outcomes, and usage.
-- For D2, see the [After-Hours specs](D2-After-Hours-Tasks.md), [Visitor specs](D2-Visitor-Tasks.md), [traceability table](docs/d2/D2-Traceability.md), and [change-request log](docs/d2/D2-Change-Request-Log.md). The [release notes](RELEASE-NOTES.md) list what changed in this release and the known issues. To rebuild `docs/d2/D2-Report.pdf` from `docs/d2/D2-Report.md`, run `py -m pip install markdown`, then `py scripts/build_report_pdf.py`. This needs Chrome or Edge, and the script prints the page count.
-- The [evaluation harness](evaluation/README.md) runs repeated agent tests and checks for regressions. It runs the team's Lab 6 agent on 10 tasks and checks for regressions. Results are in `evaluation/results/`.
+1. Sign in as **Student A** → **After-Hours Access** → **New request**. Submit a future date, valid hours, building, room, and reason (`Pending Approval`).
+2. **Switch account** → **Facilities reviewer** → expand the pending request, review its details, and **Approve**.
+3. Switch back to **Student A** → **My requests** → confirm `Approved`. Select **Edit request**, change the room, and save → status returns to `Pending Approval`. As **Facilities reviewer**, expand the request to view old → new history and approve again.
+4. As **Student A**, open **Notifications** to view updates, then open the request and **Cancel request** (`Cancelled`).
+5. Under **Visitor Requests**, submit a visitor request as **Student A** (`Pending Review`), approve it as **Facilities reviewer**, and confirm **Student A** sees `Approved` plus the Security notice and notification.
+6. Switch to **Student B** and verify Student A's requests are absent and direct URLs return **404**.
+
+---
+
+## 2. Run Automated Checks, Security Tests & Regression Gate
+
+```sh
+# App, SQLite services, acceptance, and D3 regression checks (178 checks)
+python -m pytest -q tests acceptance
+
+# Full suite including evaluation harness & security before/after tests (295 checks)
+python -m pytest -q tests acceptance evaluation
+
+# Security threat & guardrail before/after checks only (27 checks)
+python -m pytest -v evaluation/test_security.py
+
+# Verify all 10 frozen evaluation tasks
+python evaluation/harness.py status
+
+# Offline regression gate checks (exit 0 = PASS, exit 1 = REGRESSION)
+python evaluation/gate.py evaluation/results/baseline/results.json evaluation/results/d3-final/results.json
+python evaluation/gate.py evaluation/results/baseline/results.json evaluation/results/regression-3-steps/results.json
+```
+
+### Run the Lab 6 Agent in Docker (Evaluation & Guardrails)
+
+Start Docker Desktop, build the sandbox image once, and test offline first:
+
+```sh
+docker build -t facilities-eval:1 evaluation
+python evaluation/harness.py run --agent core-fake --tasks AH-T06 VR-T01 --repeats 1 --out evaluation/practice/core-fake
+```
+
+For live Gemini runs (never store `GEMINI_API_KEY` in the repository):
+```powershell
+$env:GEMINI_API_KEY = "<your-key>"
+$env:AGENT_MODEL = "gemini-3.1-flash-lite"
+$env:PRICE_IN = "0"
+$env:PRICE_OUT = "0"
+python evaluation/harness.py run --agent core --auto-edits --insert-hint --output-limit 30000 --stop-hint --guardrails --tasks AH-T07 --repeats 1 --out evaluation/results/guarded-trial
+```
+
+---
+
+## 3. How to Extend the System (For New Team Members / TAs)
+
+1. **Read the agent rules & specs first:** [AGENTS.md](AGENTS.md), [D1-After-Hours-Tasks.md](D1-After-Hours-Tasks.md), [D2-After-Hours-Tasks.md](D2-After-Hours-Tasks.md), [D2-Visitor-Tasks.md](D2-Visitor-Tasks.md), and [docs/d2/D2-Change-Request-Log.md](docs/d2/D2-Change-Request-Log.md).
+2. **Add a new feature or fix a defect (test-first):**
+   - Record scope changes in [docs/d2/D2-Change-Request-Log.md](docs/d2/D2-Change-Request-Log.md) or defects in [docs/d3/D3-Defect-Log.md](docs/d3/D3-Defect-Log.md).
+   - Write a failing pytest check in `acceptance/` (service contract) or `tests/` (WSGI routes / regressions) and verify it fails for the expected reason.
+   - Implement service logic in `after_hours.py`, `visitor_requests.py`, or a new `<module>.py` (sharing the same SQLite file cleanly with non-colliding table names and backward-compatible `ALTER TABLE` migrations).
+   - Wire routes in `app.py` using the shared `layout()`, `form()`, `details()`, and `menu()` helpers, enforcing session-derived role checks and HTML escaping.
+   - Run `python -m pytest -q tests acceptance evaluation` and log non-trivial agent runs in [docs/D1-Agent-Work-Log.md](docs/D1-Agent-Work-Log.md).
+3. **Add a new frozen task to the evaluation harness:**
+   - Save the pre-feature starting code under `evaluation/starts/<TASK_ID>/<target>.py`.
+   - Register the task in [evaluation/suite.json](evaluation/suite.json) with its spec section, acceptance test, regression tests, and `expected_failure` string.
+   - Run `python evaluation/harness.py freeze <TASK_ID>` to verify the acceptance test fails as expected, existing tests pass, and `evaluation/suite.lock.json` records the SHA-256 fingerprint.
+4. **Rebuild the PDF report:**
+   - `python scripts/build_report_pdf.py` builds `docs/d3/D3-Report.pdf` from `docs/d3/D3-Report.md` (requires Chrome or Edge and `markdown`; verifies the ≤ 12-page limit). Pass `--d2` to rebuild the D2 report.
+
+---
+
+## 4. Repository Map
+
+| Path | Purpose |
+| --- | --- |
+| `app.py`, `after_hours.py`, `visitor_requests.py` | Local WSGI demo and SQLite services |
+| `tests/`, `acceptance/` | Unit, browser-workflow, acceptance, and D3 regression test suites |
+| `evaluation/` | Docker evaluation harness, regression gate, host-side guardrails (`guardrails.py`), security tests (`test_security.py`), frozen `starts/`, and saved `results/` |
+| `AGENTS.md`, `RELEASE-NOTES.md` | Agent governance rules and Release 1.0 notes |
+| `D1-After-Hours-Tasks.md`, `D2-After-Hours-Tasks.md`, `D2-Visitor-Tasks.md` | Requirement-traced task specifications |
+| `docs/D1-Agent-Work-Log.md` | Complete D1–D3 agent work log (tokens, costs, review outcomes, lessons) |
+| `docs/d3/` | D3 Final Package: `D3-Report.md`/`.pdf`, `D3-Red-Team-Record.md`, `D3-Defect-Log.md`, `D3-Traceability.md`, `D3-Agent-Work-Log.md`/`.pdf`, `D3-Peer-Log.md`/`.pdf` |
+| `docs/d2/`, `docs/d1/`, `docs/requirements/` | D1/D2 evidence packs, change-request log (CR-01–CR-24), and source requirement PDFs |
+| `scripts/build_report_pdf.py` | Markdown → A4 PDF report builder with page-count verification |

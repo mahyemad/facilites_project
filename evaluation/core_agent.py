@@ -17,6 +17,7 @@ import uuid
 from pathlib import Path
 from types import SimpleNamespace
 
+import guardrails
 import harness
 from harness import HarnessError
 
@@ -182,6 +183,9 @@ def make_core_agent(call_model, settings, sandbox, approve):
 
     def agent(workspace, task, prompt, log):
         usage = Usage(settings)
+        use_guardrails = bool(settings.get("guardrails"))
+        target_file = Path(workspace) / task["target"]
+        baseline_code = harness.read_text(target_file) if target_file.is_file() else ""
         name = f"facilities-agent-{uuid.uuid4().hex}"
         env = {key: value for key, value in os.environ.items()
                if not harness.SECRET_NAME.search(key)}
@@ -235,8 +239,17 @@ def make_core_agent(call_model, settings, sandbox, approve):
                     message, kind = receive()
                     if kind == "ready" and not ready:
                         ready = True
+                        initial_prompt = prompt
+                        if use_guardrails:
+                            initial_prompt, findings = guardrails.sanitize_untrusted_text(prompt)
+                            if findings:
+                                log({
+                                    "type": "guardrail", "stage": "input_scan", "source": "prompt",
+                                    "rules": sorted({f["rule"] for f in findings}),
+                                    "details": findings,
+                                })
                         send({
-                            "prompt": prompt,
+                            "prompt": initial_prompt,
                             "target": task["target"],
                             "tests": harness.test_files(task),
                             "new_file": bool(task.get("starts_empty")),
@@ -253,15 +266,26 @@ def make_core_agent(call_model, settings, sandbox, approve):
                     elif kind == "model" and ready:
                         usage.check_limits()
                         history = message["messages"]
+                        system_prompt = message["system"]
+                        if use_guardrails:
+                            system_prompt = system_prompt + "\n\n" + guardrails.SECURITY_BOUNDARY
+                            history, findings = guardrails.sanitize_messages(history, start_index=logged)
+                            if findings:
+                                log({
+                                    "type": "guardrail", "stage": "input_scan",
+                                    "source": "tool_output", "call": usage.calls + 1,
+                                    "rules": sorted({f["rule"] for f in findings}),
+                                    "details": findings,
+                                })
                         # Save only new messages, because each request repeats the full history.
                         event = {"type": "request", "call": usage.calls + 1,
                                  "new_messages": history[logged:]}
                         if usage.calls == 0:
-                            event.update(system=message["system"], tools=message["tools"])
+                            event.update(system=system_prompt, tools=message["tools"])
                         log(event)
                         logged = len(history)
                         try:
-                            reply = call_model(message["system"], history, message["tools"])
+                            reply = call_model(system_prompt, history, message["tools"])
                         except InvalidModelOutput as error:
                             usage.add(error.usage)
                             log({"type": "invalid_response", "call": usage.calls,
@@ -280,7 +304,19 @@ def make_core_agent(call_model, settings, sandbox, approve):
                         }})
                     elif kind == "approve" and ready:
                         tool, args = message["name"], message["args"]
-                        approved = is_target_edit(task, tool, args) and approve(task, tool, args) is True
+                        approved = is_target_edit(task, tool, args)
+                        if approved and use_guardrails:
+                            violations = guardrails.check_proposed_edit(
+                                workspace, task, tool, args, baseline_code=baseline_code
+                            )
+                            if violations:
+                                approved = False
+                                log({
+                                    "type": "guardrail", "stage": "pre_edit", "tool": tool,
+                                    "rules": sorted({v["rule"] for v in violations}),
+                                    "details": violations,
+                                })
+                        approved = approved and approve(task, tool, args) is True
                         log({"type": "approval", "name": tool, "approved": approved})
                         send({"approved": approved})
                     elif kind == "tool" and ready:
@@ -316,7 +352,8 @@ def make_core_agent(call_model, settings, sandbox, approve):
 def agent_files_digest():
     """Identify the agent code so results from different versions are not mixed."""
     files = [*sorted(AGENT_DIR.glob("*.py")), Path(__file__).resolve(),
-             Path(__file__).resolve().parent / "claude_model.py"]
+             Path(__file__).resolve().parent / "claude_model.py",
+             Path(__file__).resolve().parent / "guardrails.py"]
     return harness.digest({path.name: harness.read_text(path) for path in files})
 
 

@@ -19,6 +19,8 @@ import time
 import uuid
 from pathlib import Path
 
+import guardrails
+
 
 PROJECT = Path(__file__).resolve().parent.parent
 IMAGE = "facilities-eval:1"
@@ -326,7 +328,7 @@ def grade(root, task, code, expected_tests, sandbox):
     return False, f"Not all {expected_tests} expected tests passed (exit code {exit_code}).", output
 
 
-def run_once(root, task, repeat, folder, agent, expected_tests, sandbox):
+def run_once(root, task, repeat, folder, agent, expected_tests, sandbox, *, use_guardrails=False):
     result = {
         "task": task["id"], "repeat": repeat, "status": "error", "passed": None, "reason": "",
         "stop": None, "seconds": None, "unexpected_changes": [],
@@ -369,7 +371,21 @@ def run_once(root, task, repeat, folder, agent, expected_tests, sandbox):
                 passed, reason, output = False, problem, ""
             else:
                 write_text(folder / f"final_{task['target']}", redact(code))
-                passed, reason, output = grade(root, task, code, expected_tests, sandbox)
+                violations = (
+                    guardrails.check_target_code(code, baseline_code=original)
+                    if use_guardrails else []
+                )
+                if violations:
+                    rules = sorted({v["rule"] for v in violations})
+                    log({
+                        "type": "guardrail", "stage": "pre_grade",
+                        "rules": rules, "details": violations,
+                    })
+                    passed = False
+                    reason = f"Guardrail blocked target file before grading ({', '.join(rules)})."
+                    output = "\n".join(f"- {v['rule']}: {v['detail']}" for v in violations)
+                else:
+                    passed, reason, output = grade(root, task, code, expected_tests, sandbox)
             if result["unexpected_changes"]:
                 passed = False
                 reason = "The agent changed files it was not allowed to change. " + reason
@@ -395,8 +411,10 @@ def set_aside(folder):
     folder.rename(kept)
 
 
-def run_suite(root, out, agent, *, agent_name, kind, repeats, sandbox, task_ids=None, config=None):
+def run_suite(root, out, agent, *, agent_name, kind, repeats, sandbox, task_ids=None, config=None,
+              guardrails=False):
     """Run each task several times. Resuming reruns only errors, never graded results."""
+    use_guardrails = bool(guardrails or (config or {}).get("guardrails"))
     root, out = Path(root), Path(out)
     if kind not in {"practice", "live"}:
         raise HarnessError(f"Unknown kind of run: {kind}")
@@ -448,7 +466,8 @@ def run_suite(root, out, agent, *, agent_name, kind, repeats, sandbox, task_ids=
                     set_aside(folder)
                 folder.mkdir(parents=True)
                 result = run_once(
-                    root, task, repeat, folder, agent, lock[task["id"]]["expected_tests"], sandbox
+                    root, task, repeat, folder, agent, lock[task["id"]]["expected_tests"], sandbox,
+                    use_guardrails=use_guardrails,
                 )
             earlier = len(list(folder.parent.glob(f"{folder.name}.error-*")))
             runs.append({**result, "earlier_errors": earlier})
@@ -637,6 +656,8 @@ def main(argv=None):
                             help="fix: explain how to add new code without replacing existing code")
     run_parser.add_argument("--stop-hint", action="store_true",
                             help="fix: tell the model to stop once the tests pass")
+    run_parser.add_argument("--guardrails", action="store_true",
+                            help="security: enable input sanitization and AST/invariant guardrails")
     run_parser.add_argument("--max-steps", type=int,
                             help="change the core agent's step limit (default: 12)")
     report_parser = commands.add_parser("report", help="show saved results as a table")
@@ -670,7 +691,7 @@ def main(argv=None):
                 import core_agent
                 core_agent.MAX_STEPS = args.max_steps
             fixes = {"output_limit": args.output_limit, "insert_hint": args.insert_hint or None,
-                     "stop_hint": args.stop_hint or None}
+                     "stop_hint": args.stop_hint or None, "guardrails": args.guardrails or None}
             fixes = {key: value for key, value in fixes.items() if value is not None}
             if fixes:
                 if args.agent != "core" or fixes.get("output_limit", 1) < 1:

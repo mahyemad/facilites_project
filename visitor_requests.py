@@ -69,11 +69,15 @@ def submit_visitor_request(store, *, student_id, submitted_at, visitor_name, vis
             visit_date = date.fromisoformat(visit_date)
         except ValueError:
             raise ValueError("visit_date") from None
-    if not isinstance(visit_date, date) or visit_date < submitted_at.date():
+    if not isinstance(visit_date, date) or isinstance(visit_date, datetime) or visit_date < submitted_at.date():
         raise ValueError("visit_date")
-    if not isinstance(expected_arrival_time, time):
+    if not isinstance(expected_arrival_time, time) or expected_arrival_time.tzinfo is not None:
         raise ValueError("expected_arrival_time")
-    if not isinstance(expected_departure_time, time) or expected_departure_time <= expected_arrival_time:
+    if (
+        not isinstance(expected_departure_time, time)
+        or expected_departure_time.tzinfo is not None
+        or expected_departure_time <= expected_arrival_time
+    ):
         raise ValueError("expected_departure_time")
     ref = str(uuid.uuid4())
     with closing(_db(store)) as conn, conn:
