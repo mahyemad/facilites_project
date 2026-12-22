@@ -1,0 +1,65 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -45,6 +45,16 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN end_date DATE")
+             conn.execute(
+                 """
++                CREATE TABLE IF NOT EXISTS notifications (
++                    notification_id INTEGER PRIMARY KEY AUTOINCREMENT,
++                    student_id TEXT,
++                    reference TEXT,
++                    status TEXT
++                )
++                """
++            )
++            conn.execute(
++                """
+                 CREATE TABLE IF NOT EXISTS request_history (
+                     reference TEXT,
+                     actor_id TEXT,
+@@ -114,6 +124,10 @@
+         (reference, student_id, submitted_at.isoformat(), stay_date.isoformat(),
+          start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status)
+     )
++    conn.execute(
++        "INSERT INTO notifications (student_id, reference, status) VALUES (?, ?, ?)",
++        (student_id, reference, status)
++    )
+     conn.commit()
+     conn.close()
+     
+@@ -245,6 +259,10 @@
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, timestamp, "Pending Approval", "Approved"),
++        )
++        conn.execute(
++            "INSERT INTO notifications (student_id, reference, status) SELECT student_id, ?, 'Approved' FROM requests WHERE reference = ?",
++            (reference, reference)
+         )
+         return True
+ 
+@@ -301,6 +319,10 @@
+             "VALUES (?, ?, ?, ?, ?)",
+             (reference, actor_id, _campus_timestamp(decided_at).isoformat(), "Pending Approval", "Rejected")
+         )
++        conn.execute(
++            "INSERT INTO notifications (student_id, reference, status) SELECT student_id, ?, 'Rejected' FROM requests WHERE reference = ?",
++            (reference, reference)
++        )
+         
+     conn.commit()
+     conn.close()
+@@ -395,3 +417,12 @@
+     result["expected_departure_time"] = time.fromisoformat(result["expected_departure_time"])
+     
+     return result
++
++def list_student_notifications(store_path, *, student_id):
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    cursor = conn.execute("SELECT reference, status FROM notifications WHERE student_id = ?", (student_id,))
++    rows = cursor.fetchall()
++    conn.close()
++    
++    return [dict(row) for row in rows]

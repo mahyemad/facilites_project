@@ -1,0 +1,102 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -508,6 +508,99 @@
+         results.append(result)
+     return results
+ 
++def get_dashboard(store_path, *, actor_role, as_of, stay_date):
++    if actor_role != "facilities":
++        raise PermissionError("Unauthorized")
++    if as_of.utcoffset() is None:
++        raise ValueError("Timestamp must be timezone-aware")
++    
++    def format_row(row):
++        r = dict(row)
++        r["stay_date"] = date.fromisoformat(r["stay_date"])
++        r["start_time"] = time.fromisoformat(r["start_time"])
++        r["expected_departure_time"] = time.fromisoformat(r["expected_departure_time"])
++        return r
++
++    with closing(_get_db(store_path)) as conn:
++        conn.row_factory = sqlite3.Row
++        
++        # Requests
++        all_reqs = [format_row(r) for r in conn.execute("SELECT * FROM requests").fetchall()]
++        single_day = [r for r in all_reqs if r["parent_reference"] is None and r["end_date"] is None]
++        recurring = [r for r in all_reqs if r["parent_reference"] is not None]
++        
++        # Status counts
++        statuses = ["Pending Approval", "Approved", "Rejected", "Cancelled"]
++        status_counts = {s: 0 for s in statuses}
++        for r in single_day:
++            status_counts[r["status"]] = status_counts.get(r["status"], 0) + 1
++            
++        def get_groups(key):
++            counts = {}
++            for r in single_day:
++                val = r[key].strip()
++                counts[val] = counts.get(val, 0) + 1
++            res = [{"value": k, "count": v} for k, v in counts.items()]
++            return sorted(res, key=lambda x: (-x["count"], x["value"]))
++
++        # Status groups
++        by_day_data = {}
++        for r in single_day:
++            by_day_data[r["stay_date"]] = by_day_data.get(r["stay_date"], 0) + 1
++        by_day = [{"value": k, "count": v} for k, v in sorted(by_day_data.items())]
++        
++        by_building = get_groups("building")
++        by_reason = get_groups("reason")
++        
++        # Approved stays
++        approved_stays = sorted(
++            [r for r in single_day if r["status"] == "Approved" and r["stay_date"] == stay_date],
++            key=lambda x: x["start_time"]
++        )
++        for r in approved_stays:
++            r.pop("rejection_reason", None)
++            
++        # Upcoming occurrences
++        as_of_utc = as_of.astimezone(timezone.utc)
++        upcoming_occurrences = []
++        for r in recurring:
++            r_start = datetime.combine(r["stay_date"], r["start_time"], tzinfo=CAMPUS_TIME).astimezone(timezone.utc)
++            if r_start > as_of_utc:
++                upcoming_occurrences.append(r)
++        
++        for r in upcoming_occurrences:
++            parent = next(p for p in all_reqs if p["reference"] == r["parent_reference"])
++            r.update({
++                "parent_reference": r["parent_reference"],
++                "status": parent["status"],
++            })
++            r.pop("rejection_reason", None)
++            
++        upcoming_occurrences.sort(key=lambda x: (x["stay_date"], x["start_time"]))
++        
++        # Upcoming cancellations
++        cancelled = []
++        for r in single_day:
++            if r["status"] == "Cancelled":
++                r_start = datetime.combine(r["stay_date"], r["start_time"], tzinfo=CAMPUS_TIME).astimezone(timezone.utc)
++                if r_start > as_of_utc:
++                    hist = conn.execute("SELECT * FROM request_history WHERE reference = ? AND to_status = 'Cancelled' ORDER BY decided_at DESC", (r["reference"],)).fetchone()
++                    if hist:
++                        r["cancelled_at"] = datetime.fromisoformat(hist["decided_at"])
++                        r["from_status"] = hist["from_status"]
++                        cancelled.append(r)
++        cancelled.sort(key=lambda x: x["cancelled_at"], reverse=True)
++        
++    return {
++        "status_counts": status_counts,
++        "by_day": by_day,
++        "by_building": by_building,
++        "by_reason": by_reason,
++        "approved_stays": approved_stays,
++        "upcoming_occurrences": upcoming_occurrences,
++        "upcoming_cancellations": cancelled,
++    }
++
+ def get_student_request(store_path, reference, *, student_id):
+     conn = _get_db(store_path)
+     conn.row_factory = sqlite3.Row

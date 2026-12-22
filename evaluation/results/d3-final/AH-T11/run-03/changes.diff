@@ -1,0 +1,223 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -5,6 +5,12 @@
+ from zoneinfo import ZoneInfo
+ 
+ CAMPUS_TIME = ZoneInfo("Africa/Cairo")
++
++def can_change_request(request, now):
++    if request["status"] not in ("Pending Approval", "Approved"):
++        return False
++    start = datetime.combine(request["stay_date"], request["start_time"], tzinfo=CAMPUS_TIME)
++    return now.astimezone(timezone.utc) < start.astimezone(timezone.utc)
+ 
+ def _get_db(store_path):
+     conn = sqlite3.connect(store_path)
+@@ -38,7 +44,9 @@
+                     id INTEGER PRIMARY KEY AUTOINCREMENT,
+                     student_id TEXT,
+                     reference TEXT,
+-                    status TEXT
++                    status TEXT,
++                    event TEXT,
++                    created_at TIMESTAMP
+                 )
+                 """
+             )
+@@ -62,7 +70,8 @@
+                     from_status TEXT,
+                     to_status TEXT,
+                     old_room TEXT,
+-                    new_room TEXT
++                    new_room TEXT,
++                    changes TEXT
+                 )
+                 """
+             )
+@@ -71,10 +80,19 @@
+                 conn.execute("ALTER TABLE request_history ADD COLUMN old_room TEXT")
+             if "new_room" not in history_columns:
+                 conn.execute("ALTER TABLE request_history ADD COLUMN new_room TEXT")
++            if "changes" not in history_columns:
++                conn.execute("ALTER TABLE request_history ADD COLUMN changes TEXT")
++            notification_columns = {column[1] for column in conn.execute("PRAGMA table_info(student_notifications)")}
++            if "event" not in notification_columns:
++                conn.execute("ALTER TABLE student_notifications ADD COLUMN event TEXT")
++            if "created_at" not in notification_columns:
++                conn.execute("ALTER TABLE student_notifications ADD COLUMN created_at TIMESTAMP")
+     except Exception:
+         conn.close()
+         raise
+     return conn
++
++import json
+ 
+ def _campus_timestamp(value):
+     if value.utcoffset() is None:
+@@ -124,6 +142,10 @@
+         (reference, student_id, submitted_at.isoformat(), stay_date.isoformat(),
+          start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status)
+     )
++    conn.execute(
++        "INSERT INTO student_notifications (student_id, reference, status, event, created_at) VALUES (?, ?, ?, ?, ?)",
++        (student_id, reference, status, "Submitted", submitted_at.isoformat())
++    )
+     conn.commit()
+     conn.close()
+     
+@@ -257,9 +279,9 @@
+             (reference, actor_id, timestamp, "Pending Approval", "Approved"),
+         )
+         conn.execute(
+-            "INSERT INTO student_notifications (student_id, reference, status) "
+-            "SELECT student_id, reference, 'Approved' FROM requests WHERE reference = ?",
+-            (reference,),
++            "INSERT INTO student_notifications (student_id, reference, status, event, created_at) "
++            "SELECT student_id, reference, 'Approved', 'Approved', ? FROM requests WHERE reference = ?",
++            (timestamp, reference),
+         )
+         return True
+ 
+@@ -320,13 +342,89 @@
+         cursor = conn.execute("SELECT student_id FROM requests WHERE reference = ?", (reference,))
+         student_id = cursor.fetchone()[0]
+         conn.execute(
+-            "INSERT INTO student_notifications (student_id, reference, status) VALUES (?, ?, ?)",
+-            (student_id, reference, "Rejected")
++            "INSERT INTO student_notifications (student_id, reference, status, event, created_at) VALUES (?, ?, ?, ?, ?)",
++            (student_id, reference, "Rejected", "Rejected", _campus_timestamp(decided_at).isoformat())
+         )
+         
+     conn.commit()
+     conn.close()
+     return rejected
++
++def edit_request(store_path, reference, *, student_id, edited_at, stay_date, start_time, expected_departure_time, building, room, reason):
++    if edited_at.utcoffset() is None:
++        raise ValueError("Edit time must be timezone-aware")
++    edited_at_iso = _campus_timestamp(edited_at).isoformat()
++    
++    with closing(_get_db(store_path)) as conn, conn:
++        conn.execute("BEGIN IMMEDIATE")
++        conn.row_factory = sqlite3.Row
++        row = conn.execute(
++            "SELECT * FROM requests WHERE reference = ? AND parent_reference IS NULL AND end_date IS NULL",
++            (reference,),
++        ).fetchone()
++        
++        if row is None or row["status"] not in ("Pending Approval", "Approved"):
++            return None
++        if row["student_id"] != student_id:
++            raise PermissionError("Unauthorized")
++
++        start = datetime.combine(date.fromisoformat(row["stay_date"]), time.fromisoformat(row["start_time"]), tzinfo=CAMPUS_TIME)
++        if edited_at.astimezone(timezone.utc) >= start.astimezone(timezone.utc):
++            raise ValueError("started")
++
++        new_stay_date = _validate_request(stay_date, start_time, expected_departure_time, building, room, reason, edited_at)
++        
++        new_values = {
++            "stay_date": new_stay_date.isoformat(),
++            "start_time": start_time.isoformat(),
++            "expected_departure_time": expected_departure_time.isoformat(),
++            "building": building,
++            "room": room,
++            "reason": reason,
++        }
++        
++        changes = {}
++        for field, new_val in new_values.items():
++            old_val = row[field]
++            if new_val != old_val:
++                changes[field] = {"old": old_val, "new": new_val}
++        
++        if not changes:
++            return row["status"]
++            
++        old_status = row["status"]
++        reapproval_fields = {"stay_date", "start_time", "expected_departure_time", "building", "room"}
++        needs_reapproval = any(field in changes for field in reapproval_fields)
++        
++        new_status = "Pending Approval" if needs_reapproval else old_status
++        
++        update_query = "UPDATE requests SET stay_date = ?, start_time = ?, expected_departure_time = ?, building = ?, room = ?, reason = ?, status = ?"
++        params = [new_values["stay_date"], new_values["start_time"], new_values["expected_departure_time"], new_values["building"], new_values["room"], new_values["reason"], new_status]
++        
++        if needs_reapproval:
++            update_query += ", decision_maker_id = NULL, decided_at = NULL"
++            
++        update_query += " WHERE reference = ?"
++        params.append(reference)
++        conn.execute(update_query, params)
++        
++        history_params = [reference, student_id, edited_at_iso, old_status, new_status, json.dumps(changes)]
++        if "room" in changes:
++            history_params.extend([row["room"], room])
++        else:
++            history_params.extend([None, None])
++            
++        conn.execute(
++            "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status, changes, old_room, new_room) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
++            history_params
++        )
++        
++        event = "Reapproval required" if (needs_reapproval and old_status == "Approved") else "Changed"
++        conn.execute(
++            "INSERT INTO student_notifications (student_id, reference, status, event, created_at) VALUES (?, ?, ?, ?, ?)",
++            (student_id, reference, new_status, event, edited_at_iso)
++        )
++        return new_status
+ 
+ def edit_request_room(store_path, reference, *, student_id, room, edited_at):
+     if not isinstance(room, str) or not room.strip():
+@@ -360,9 +458,13 @@
+         old_room = row["room"]
+         conn.execute("UPDATE requests SET room = ? WHERE reference = ?", (room, reference))
+         conn.execute(
+-            "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status, old_room, new_room) "
+-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+-            (reference, student_id, _campus_timestamp(edited_at).isoformat(), "Pending Approval", "Pending Approval", old_room, room),
++            "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status, old_room, new_room, changes) "
++            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
++            (reference, student_id, _campus_timestamp(edited_at).isoformat(), "Pending Approval", "Pending Approval", old_room, room, json.dumps({"room": {"old": old_room, "new": room}})),
++        )
++        conn.execute(
++            "INSERT INTO student_notifications (student_id, reference, status, event, created_at) VALUES (?, ?, ?, ?, ?)",
++            (student_id, reference, "Pending Approval", "Changed", _campus_timestamp(edited_at).isoformat())
+         )
+ 
+ def get_request_history(store_path, reference, *, actor_role):
+@@ -371,23 +473,30 @@
+         
+     conn = _get_db(store_path)
+     conn.row_factory = sqlite3.Row
+-    rows = conn.execute("SELECT * FROM request_history WHERE reference = ?", (reference,)).fetchall()
++    rows = conn.execute("SELECT * FROM request_history WHERE reference = ? ORDER BY rowid", (reference,)).fetchall()
+     conn.close()
+     
+     results = []
+     for row in rows:
+         result = dict(row)
+         result["decided_at"] = datetime.fromisoformat(result["decided_at"])
++        result["changes"] = json.loads(result["changes"]) if result.get("changes") else None
+         results.append(result)
+     return results
+ 
+ def list_student_notifications(store_path, *, student_id):
+     conn = _get_db(store_path)
+     conn.row_factory = sqlite3.Row
+-    cursor = conn.execute("SELECT reference, status FROM student_notifications WHERE student_id = ?", (student_id,))
++    cursor = conn.execute("SELECT reference, status, event, created_at FROM student_notifications WHERE student_id = ? ORDER BY id", (student_id,))
+     rows = cursor.fetchall()
+     conn.close()
+-    return [dict(row) for row in rows]
++    results = []
++    for row in rows:
++        result = dict(row)
++        if result["created_at"]:
++            result["created_at"] = datetime.fromisoformat(result["created_at"])
++        results.append(result)
++    return results
+ 
+ def list_student_requests(store_path, *, student_id):
+     conn = _get_db(store_path)

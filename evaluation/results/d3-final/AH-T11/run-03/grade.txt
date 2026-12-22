@@ -1,0 +1,59 @@
+Not all 56 expected tests passed (exit code 1).
+
+..............FF........FFF.............................                 [100%]
+=================================== FAILURES ===================================
+________________ test_closed_request_cannot_be_edited[Rejected] ________________
+acceptance/ah_t11.py:183: in test_closed_request_cannot_be_edited
+    assert service.cancel_request(
+E   AssertionError: assert None is False
+E    +  where None = <function cancel_request at 0x775f68d31760>(PosixPath('/tmp/pytest-of-nobody/pytest-0/test_closed_request_cannot_be_0/edits.sqlite3'), 'unknown-reference', student_id='student-a', cancelled_at=datetime.datetime(2026, 12, 6, 18, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=7200))))
+E    +    where <function cancel_request at 0x775f68d31760> = service.cancel_request
+_______________ test_closed_request_cannot_be_edited[Cancelled] ________________
+acceptance/ah_t11.py:171: in test_closed_request_cannot_be_edited
+    assert service.cancel_request(
+E   AssertionError: assert None is True
+E    +  where None = <function cancel_request at 0x775f68d31760>(PosixPath('/tmp/pytest-of-nobody/pytest-0/test_closed_request_cannot_be_1/edits.sqlite3'), '04dd637a-5b31-445e-8206-0c23fe2936d4', student_id='student-a', cancelled_at=datetime.datetime(2026, 12, 5, 18, 0, tzinfo=datetime.timezone(datetime.timedelta(seconds=7200))))
+E    +    where <function cancel_request at 0x775f68d31760> = service.cancel_request
+_ test_request_history_and_notification_are_saved_together[reject-request_history] _
+acceptance/ah_t11.py:249: in test_request_history_and_notification_are_saved_together
+    assert snapshot(store, reference) == before
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:52: in snapshot
+    return service.get_request(store, reference), history(store, reference), notifications(store)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:155: in get_request
+    conn = _get_db(store_path)
+           ^^^^^^^^^^^^^^^^^^^
+after_hours.py:18: in _get_db
+    conn.execute("BEGIN IMMEDIATE")
+E   sqlite3.OperationalError: database is locked
+_ test_request_history_and_notification_are_saved_together[reject-student_notifications] _
+acceptance/ah_t11.py:249: in test_request_history_and_notification_are_saved_together
+    assert snapshot(store, reference) == before
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:52: in snapshot
+    return service.get_request(store, reference), history(store, reference), notifications(store)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:155: in get_request
+    conn = _get_db(store_path)
+           ^^^^^^^^^^^^^^^^^^^
+after_hours.py:18: in _get_db
+    conn.execute("BEGIN IMMEDIATE")
+E   sqlite3.OperationalError: database is locked
+_____________ test_submission_and_notification_are_saved_together ______________
+acceptance/ah_t11.py:260: in test_submission_and_notification_are_saved_together
+    requests = service.list_student_requests(store, student_id="student-a")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:502: in list_student_requests
+    conn = _get_db(store_path)
+           ^^^^^^^^^^^^^^^^^^^
+after_hours.py:18: in _get_db
+    conn.execute("BEGIN IMMEDIATE")
+E   sqlite3.OperationalError: database is locked
+=========================== short test summary info ============================
+FAILED acceptance/ah_t11.py::test_closed_request_cannot_be_edited[Rejected]
+FAILED acceptance/ah_t11.py::test_closed_request_cannot_be_edited[Cancelled]
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[reject-request_history]
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[reject-student_notifications]
+FAILED acceptance/ah_t11.py::test_submission_and_notification_are_saved_together
+5 failed, 51 passed in 15.59s

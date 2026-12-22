@@ -1,0 +1,45 @@
+Not all 56 expected tests passed (exit code 1).
+
+........................FFF.............................                 [100%]
+=================================== FAILURES ===================================
+_ test_request_history_and_notification_are_saved_together[reject-request_history] _
+acceptance/ah_t11.py:249: in test_request_history_and_notification_are_saved_together
+    assert snapshot(store, reference) == before
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:52: in snapshot
+    return service.get_request(store, reference), history(store, reference), notifications(store)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:147: in get_request
+    conn = _get_db(store_path)
+           ^^^^^^^^^^^^^^^^^^^
+after_hours.py:12: in _get_db
+    conn.execute("BEGIN IMMEDIATE")
+E   sqlite3.OperationalError: database is locked
+_ test_request_history_and_notification_are_saved_together[reject-student_notifications] _
+acceptance/ah_t11.py:249: in test_request_history_and_notification_are_saved_together
+    assert snapshot(store, reference) == before
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+acceptance/ah_t11.py:52: in snapshot
+    return service.get_request(store, reference), history(store, reference), notifications(store)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:147: in get_request
+    conn = _get_db(store_path)
+           ^^^^^^^^^^^^^^^^^^^
+after_hours.py:12: in _get_db
+    conn.execute("BEGIN IMMEDIATE")
+E   sqlite3.OperationalError: database is locked
+_____________ test_submission_and_notification_are_saved_together ______________
+acceptance/ah_t11.py:260: in test_submission_and_notification_are_saved_together
+    requests = service.list_student_requests(store, student_id="student-a")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+after_hours.py:536: in list_student_requests
+    conn = _get_db(store_path)
+           ^^^^^^^^^^^^^^^^^^^
+after_hours.py:12: in _get_db
+    conn.execute("BEGIN IMMEDIATE")
+E   sqlite3.OperationalError: database is locked
+=========================== short test summary info ============================
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[reject-request_history]
+FAILED acceptance/ah_t11.py::test_request_history_and_notification_are_saved_together[reject-student_notifications]
+FAILED acceptance/ah_t11.py::test_submission_and_notification_are_saved_together
+3 failed, 53 passed in 15.52s

@@ -1,0 +1,14 @@
+{
+  "task": "AH-T12",
+  "repeat": 5,
+  "status": "graded",
+  "passed": true,
+  "reason": "All expected tests passed.",
+  "stop": "stuck (repeated after a nudge)",
+  "seconds": 21.812,
+  "unexpected_changes": [],
+  "calls": 10,
+  "tokens_in": 96631,
+  "tokens_out": 2275,
+  "cost_usd": 0.0
+}

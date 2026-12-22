@@ -1,0 +1,162 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -26,7 +26,26 @@
+                     status TEXT,
+                     decision_maker_id TEXT,
+                     decided_at TIMESTAMP,
+-                    rejection_reason TEXT
++                    rejection_reason TEXT,
++                    parent_reference TEXT
++                )
++                """
++            )
++            conn.execute(
++                """
++                CREATE TABLE IF NOT EXISTS request_series (
++                    reference TEXT PRIMARY KEY,
++                    student_id TEXT,
++                    submitted_at TIMESTAMP,
++                    start_date DATE,
++                    end_date DATE,
++                    weekdays TEXT,
++                    start_time TIME,
++                    expected_departure_time TIME,
++                    building TEXT,
++                    room TEXT,
++                    reason TEXT,
++                    status TEXT
+                 )
+                 """
+             )
+@@ -47,6 +66,8 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN decided_at TIMESTAMP")
+             if "rejection_reason" not in columns:
+                 conn.execute("ALTER TABLE requests ADD COLUMN rejection_reason TEXT")
++            if "parent_reference" not in columns:
++                conn.execute("ALTER TABLE requests ADD COLUMN parent_reference TEXT")
+             conn.execute(
+                 """
+                 CREATE TABLE IF NOT EXISTS request_history (
+@@ -123,6 +144,86 @@
+     
+     return {"reference": reference, "status": status}
+ 
++def submit_recurring_request(store_path, *, student_id, submitted_at, start_date, end_date, weekdays, start_time, expected_departure_time, building, room, reason):
++    if not weekdays:
++        raise ValueError("empty weekday selection")
++    if start_date > end_date:
++        raise ValueError("invalid range")
++
++    submitted_at = _campus_timestamp(submitted_at)
++    
++    dates = []
++    curr = start_date
++    while curr <= end_date:
++        if curr.weekday() in weekdays:
++            dates.append(curr)
++        curr = date.fromordinal(curr.toordinal() + 1)
++    
++    if not dates:
++        raise ValueError("no matching date")
++
++    parent_ref = str(uuid.uuid4())
++    status = "Pending Approval"
++    
++    conn = _get_db(store_path)
++    with conn:
++        conn.execute(
++            "INSERT INTO request_series VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            (parent_ref, student_id, submitted_at.isoformat(), start_date.isoformat(), end_date.isoformat(), ",".join(map(str, weekdays)), start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status)
++        )
++        for d in dates:
++            conn.execute(
++                "INSERT INTO requests (reference, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason, status, parent_reference) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++                (str(uuid.uuid4()), student_id, submitted_at.isoformat(), d.isoformat(), start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status, parent_ref)
++            )
++    conn.close()
++    return {"reference": parent_ref, "status": status}
++
++def get_recurring_request(store_path, reference, *, student_id):
++    conn = _get_db(store_path)
++    conn.row_factory = sqlite3.Row
++    series = conn.execute("SELECT * FROM request_series WHERE reference = ? AND student_id = ?", (reference, student_id)).fetchone()
++    if not series:
++        conn.close()
++        return None
++        
++    occurrences = conn.execute("SELECT * FROM requests WHERE parent_reference = ? ORDER BY stay_date", (reference,)).fetchall()
++    conn.close()
++    
++    result = dict(series)
++    result["start_date"] = date.fromisoformat(result["start_date"])
++    result["end_date"] = date.fromisoformat(result["end_date"])
++    result["weekdays"] = tuple(int(w) for w in result["weekdays"].split(","))
++    result["start_time"] = time.fromisoformat(result["start_time"])
++    result["expected_departure_time"] = time.fromisoformat(result["expected_departure_time"])
++    
++    result["occurrences"] = []
++    for occ in occurrences:
++        o = dict(occ)
++        o["stay_date"] = date.fromisoformat(o["stay_date"])
++        o["start_time"] = time.fromisoformat(o["start_time"])
++        o["expected_departure_time"] = time.fromisoformat(o["expected_departure_time"])
++        result["occurrences"].append(o)
++        
++    return result
++    submitted_at = _campus_timestamp(submitted_at)
++    stay_date = _validate_request(
++        stay_date, start_time, expected_departure_time, building, room, reason, submitted_at
++    )
++    reference = str(uuid.uuid4())
++    status = "Pending Approval"
++
++    conn = _get_db(store_path)
++    conn.execute(
++        "INSERT INTO requests (reference, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++        (reference, student_id, submitted_at.isoformat(), stay_date.isoformat(),
++         start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status)
++    )
++    conn.commit()
++    conn.close()
++    
++    return {"reference": reference, "status": status}
++
+ def get_request(store_path, reference):
+     conn = _get_db(store_path)
+     conn.row_factory = sqlite3.Row
+@@ -150,7 +251,7 @@
+     
+     conn = _get_db(store_path)
+     conn.row_factory = sqlite3.Row
+-    cursor = conn.execute("SELECT * FROM requests WHERE status = 'Pending Approval'")
++    cursor = conn.execute("SELECT * FROM requests WHERE status = 'Pending Approval' AND parent_reference IS NULL")
+     rows = cursor.fetchall()
+     conn.close()
+     
+@@ -172,20 +273,20 @@
+     with closing(_get_db(store_path)) as conn, conn:
+         cursor = conn.execute(
+             "UPDATE requests SET status = 'Approved', decision_maker_id = ?, decided_at = ? "
+-            "WHERE reference = ? AND status = 'Pending Approval'",
+-            (actor_id, timestamp, reference),
++            "WHERE (reference = ? OR parent_reference = ?) AND status = 'Pending Approval'",
++            (actor_id, timestamp, reference, reference),
+         )
+         if cursor.rowcount == 0:
+             return False
+         conn.execute(
+             "INSERT INTO request_history (reference, actor_id, decided_at, from_status, to_status) "
+-            "VALUES (?, ?, ?, ?, ?)",
+-            (reference, actor_id, timestamp, "Pending Approval", "Approved"),
++            "SELECT reference, ?, ?, ?, ? FROM requests WHERE (reference = ? OR parent_reference = ?)",
++            (actor_id, timestamp, "Pending Approval", "Approved", reference, reference),
+         )
+         conn.execute(
+             "INSERT INTO student_notifications (student_id, reference, status) "
+-            "SELECT student_id, reference, 'Approved' FROM requests WHERE reference = ?",
+-            (reference,),
++            "SELECT student_id, reference, 'Approved' FROM requests WHERE (reference = ? OR parent_reference = ?)",
++            (reference, reference),
+         )
+         return True
+ 

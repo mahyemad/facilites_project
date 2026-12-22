@@ -1,0 +1,49 @@
+Not all 75 expected tests passed (exit code 1).
+
+FFFFFF.F................................................................ [ 96%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+_______________ test_counts_and_groups_cover_single_day_requests _______________
+acceptance/ah_t13.py:93: in test_counts_and_groups_cover_single_day_requests
+    assert result["status_counts"] == {
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+____________________ test_equal_groups_are_sorted_by_value _____________________
+acceptance/ah_t13.py:110: in test_equal_groups_are_sorted_by_value
+    assert pairs(result[group]) == [("Alpha", 1), ("Beta", 1)]
+                 ^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+_________________ test_approved_stays_match_the_selected_date __________________
+acceptance/ah_t13.py:115: in test_approved_stays_match_the_selected_date
+    stays = dashboard(store)["approved_stays"]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+____________ test_stay_needing_reapproval_is_not_listed_as_approved ____________
+acceptance/ah_t13.py:137: in test_stay_needing_reapproval_is_not_listed_as_approved
+    assert [stay["reference"] for stay in result["approved_stays"]] == [refs["early"]]
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+____________ test_upcoming_recurring_dates_stop_at_their_start_time ____________
+acceptance/ah_t13.py:144: in test_upcoming_recurring_dates_stop_at_their_start_time
+    items = dashboard(store)["upcoming_occurrences"]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+______________ test_upcoming_cancellations_show_the_latest_first _______________
+acceptance/ah_t13.py:165: in test_upcoming_cancellations_show_the_latest_first
+    items = dashboard(store)["upcoming_cancellations"]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+__________________ test_empty_dashboard_includes_zero_counts ___________________
+acceptance/ah_t13.py:201: in test_empty_dashboard_includes_zero_counts
+    assert result["status_counts"] == {
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+=========================== short test summary info ============================
+FAILED acceptance/ah_t13.py::test_counts_and_groups_cover_single_day_requests
+FAILED acceptance/ah_t13.py::test_equal_groups_are_sorted_by_value - TypeErro...
+FAILED acceptance/ah_t13.py::test_approved_stays_match_the_selected_date - Ty...
+FAILED acceptance/ah_t13.py::test_stay_needing_reapproval_is_not_listed_as_approved
+FAILED acceptance/ah_t13.py::test_upcoming_recurring_dates_stop_at_their_start_time
+FAILED acceptance/ah_t13.py::test_upcoming_cancellations_show_the_latest_first
+FAILED acceptance/ah_t13.py::test_empty_dashboard_includes_zero_counts - Type...
+7 failed, 68 passed in 0.57s

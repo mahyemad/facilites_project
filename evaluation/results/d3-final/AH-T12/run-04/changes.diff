@@ -1,0 +1,131 @@
+--- start/after_hours.py
++++ final/after_hours.py
+@@ -31,7 +31,8 @@
+                     decided_at TIMESTAMP,
+                     rejection_reason TEXT,
+                     parent_reference TEXT,
+-                    end_date DATE
++                    end_date DATE,
++                    version INTEGER DEFAULT 1
+                 )
+                 """
+             )
+@@ -65,6 +66,8 @@
+                 conn.execute("ALTER TABLE requests ADD COLUMN parent_reference TEXT")
+             if "end_date" not in columns:
+                 conn.execute("ALTER TABLE requests ADD COLUMN end_date DATE")
++            if "version" not in columns:
++                conn.execute("ALTER TABLE requests ADD COLUMN version INTEGER DEFAULT 1")
+             conn.execute(
+                 """
+                 CREATE TABLE IF NOT EXISTS request_history (
+@@ -159,9 +162,9 @@
+ 
+     with closing(_get_db(store_path)) as conn, conn:
+         conn.execute(
+-            "INSERT INTO requests (reference, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++            "INSERT INTO requests (reference, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason, status, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+             (reference, student_id, submitted_at.isoformat(), stay_date.isoformat(),
+-             start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status)
++             start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status, 1)
+         )
+         _add_notification(conn, reference, "Submitted", submitted_at.isoformat())
+ 
+@@ -179,6 +182,8 @@
+     
+     result = dict(row)
+     # Convert back to types
++    if "version" not in result:
++        result["version"] = 1
+     result["submitted_at"] = datetime.fromisoformat(result["submitted_at"])
+     result["stay_date"] = date.fromisoformat(result["stay_date"])
+     result["start_time"] = time.fromisoformat(result["start_time"])
+@@ -225,8 +230,8 @@
+         # Occurrences
+         for d in dates:
+             conn.execute(
+-                "INSERT INTO requests (reference, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason, status, parent_reference) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+-                (str(uuid.uuid4()), student_id, submitted_at.isoformat(), d.isoformat(), start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status, parent_reference)
++                "INSERT INTO requests (reference, student_id, submitted_at, stay_date, start_time, expected_departure_time, building, room, reason, status, parent_reference, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
++                (str(uuid.uuid4()), student_id, submitted_at.isoformat(), d.isoformat(), start_time.isoformat(), expected_departure_time.isoformat(), building, room, reason, status, parent_reference, 1)
+             )
+     return {"reference": parent_reference, "status": status}
+ 
+@@ -269,6 +274,8 @@
+     results = []
+     for row in rows:
+         result = dict(row)
++        if "version" not in result:
++            result["version"] = 1
+         result["submitted_at"] = datetime.fromisoformat(result["submitted_at"])
+         result["stay_date"] = date.fromisoformat(result["stay_date"])
+         result["start_time"] = time.fromisoformat(result["start_time"])
+@@ -276,17 +283,19 @@
+         results.append(result)
+     return results
+ 
+-def approve_request(store_path, reference, *, actor_role, actor_id, decided_at):
++def approve_request(store_path, reference, *, actor_role, actor_id, decided_at, expected_version=None):
+     if actor_role != "facilities":
+         raise PermissionError("Unauthorized")
+ 
+     timestamp = _campus_timestamp(decided_at).isoformat()
+     with closing(_get_db(store_path)) as conn, conn:
+-        cursor = conn.execute(
+-            "UPDATE requests SET status = 'Approved', decision_maker_id = ?, decided_at = ? "
+-            "WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL",
+-            (actor_id, timestamp, reference),
+-        )
++        query = "UPDATE requests SET status = 'Approved', decision_maker_id = ?, decided_at = ? WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL"
++        params = [actor_id, timestamp, reference]
++        if expected_version is not None:
++            query += " AND version = ?"
++            params.append(expected_version)
++        
++        cursor = conn.execute(query, params)
+         if cursor.rowcount == 0:
+             return False
+         conn.execute(
+@@ -327,17 +336,19 @@
+         return True
+ 
+ 
+-def reject_request(store_path, reference, *, actor_role, actor_id, decided_at, reason):
++def reject_request(store_path, reference, *, actor_role, actor_id, decided_at, reason, expected_version=None):
+     if actor_role != "facilities":
+         raise PermissionError("Unauthorized")
+     
+     timestamp = _campus_timestamp(decided_at).isoformat()
+     with closing(_get_db(store_path)) as conn, conn:
+-        cursor = conn.execute(
+-            "UPDATE requests SET status = 'Rejected', decision_maker_id = ?, decided_at = ?, rejection_reason = ? "
+-            "WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL",
+-            (actor_id, timestamp, reason, reference),
+-        )
++        query = "UPDATE requests SET status = 'Rejected', decision_maker_id = ?, decided_at = ?, rejection_reason = ? WHERE reference = ? AND status = 'Pending Approval' AND parent_reference IS NULL AND end_date IS NULL"
++        params = [actor_id, timestamp, reason, reference]
++        if expected_version is not None:
++            query += " AND version = ?"
++            params.append(expected_version)
++            
++        cursor = conn.execute(query, params)
+         if cursor.rowcount == 0:
+             return False
+         conn.execute(
+@@ -392,13 +403,14 @@
+ 
+         needs_reapproval = row["status"] == "Approved" and not REAPPROVAL_FIELDS.isdisjoint(changes)
+         status = "Pending Approval" if needs_reapproval else row["status"]
++        new_version = row["version"] + 1
+         conn.execute(
+             "UPDATE requests SET stay_date = ?, start_time = ?, expected_departure_time = ?, "
+-            "building = ?, room = ?, reason = ?, status = ?, decision_maker_id = ?, decided_at = ? "
++            "building = ?, room = ?, reason = ?, status = ?, decision_maker_id = ?, decided_at = ?, version = ? "
+             "WHERE reference = ?",
+             (*new.values(), status,
+              None if needs_reapproval else row["decision_maker_id"],
+-             None if needs_reapproval else row["decided_at"], reference),
++             None if needs_reapproval else row["decided_at"], new_version, reference),
+         )
+         timestamp = edited_at.isoformat()
+         room_change = changes.get("room", {"old": None, "new": None})
