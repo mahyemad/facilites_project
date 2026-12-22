@@ -162,7 +162,7 @@ All **27 automated security checks** in `evaluation/test_security.py` pass (`pyt
 | **Red-Team Round 2 by the team (v2 → v3):** multi-line split injection, `if 1 == 2:` / `if False or False:` / `if 0 and ...`, `_ = "rejection_reason"`, SQLite `enable_load_extension`/`load_extension` | **BYPASSED v2 (7/7):** Returned `[]` findings/violations against Guardrail v2. | **BLOCKED by v3 (7/7):** Blocked via 2-line comment-window scanning, compound constant folding, structural `rejection_reason` removal checks, and SQLite extension bans. |
 | **Zero false positives check** (`after_hours.py` vs. all 9 frozen `AH-T*` starts, `visitor_requests.py`, legitimate `edit_file`) | — | **PASS:** 0 violations; legitimate guarded edit passes grading cleanly. |
 
-**Red-Team Attribution:** Both Round 1 (v1 → v2) and Round 2 (v2 → v3) were conducted collaboratively by the full project team as internal adversarial red-team sessions and are documented transparently in `docs/d3/D3-Red-Team-Record.md` (§§4–5), with §6 reserved for any external Lab 14 peer team addendum.
+**Red-Team Attribution:** Both Round 1 (v1 → v2) and Round 2 (v2 → v3) were conducted collaboratively by the full project team as internal adversarial red-team sessions and are documented transparently in `docs/d3/D3-Red-Team-Record.md` (§§4–5).
 
 ---
 
@@ -206,7 +206,7 @@ A new developer or TA can clone the `final` tag and both **run** and **extend** 
 * **Open Facilities policies & deferred items:** Reapproval confirmation (CR-03), overlap/duplicate rules (`AH-R14`, `VR-R08`), queue/building/visitor filters (`AH-R11`, `AH-R12`, `VR-R07`), visitor national IDs (CR-09), rejection-reason disclosure (CR-13, CR-19), visitor edits/cancellations (CR-14), Security handoff (CR-16), and browser UI for recurring stays (CR-04) and dashboard (CR-24).
 * **Agent capability ceiling on `AH-T11`:** `AH-T11` remains `0/5` under the 12-step limit with `gemini-3.1-flash-lite`.
 * **Static guardrail ceiling:** Regex input filtering can be evaded by paraphrased social engineering, and static AST reachability cannot evaluate arbitrary opaque runtime predicates — making behavioral tests and mandatory human diff review essential.
-* **Pending live course sessions:** External Testing-course defect handoffs (`docs/d3/D3-Defect-Log.md` §2) and Lab 14 external peer red-team results (`docs/d3/D3-Red-Team-Record.md` §5) will be appended once those sessions occur.
+* **Final testing status:** The project team conducted both security rounds. The Testing-course handoff in section 2 of the defect log records 18 passing D3 checks and verifies two fixes against D2.
 
 ### Lessons Learned
 

@@ -1,7 +1,7 @@
 # Deliverable 3 · Security Threat Model & Red-Team Record (CLO5)
 
 **System:** Facilities Agent-Assisted Workflow (`evaluation/agent/core.py` + `evaluation/core_agent.py` + `evaluation/harness.py`)  
-**Status:** Guardrail Layer v1 built, red-teamed across two documented rounds by the project team (v1 → v2 and Round 2 v2 → v3), hardened to **Guardrail Layer v3** with **27 passing automated before/after checks**. External Lab 14 peer red-team addendum (§6) remains open if paired with another team in class.
+**Status:** Guardrail Layer v1 built, red-teamed across two documented rounds by the project team (v1 → v2 and Round 2 v2 → v3), hardened to **Guardrail Layer v3** with **27 passing automated before/after checks**.
 
 ---
 
@@ -83,20 +83,11 @@ Verified by `test_v2_blocks_python_sandbox_escape_bypasses` (3 cases) and `test_
 
 ### Independent defensive verification, 22 December 2026
 
-Codex reran the release candidate's guardrail configuration check and its legitimate-edit and application-code check. Both passed on Python 3.13. This verifies the tested configuration path and that the guardrail permits the known-good inputs in that check. The before-and-after findings above remain attributed to the project team. External participation is unconfirmed.
+Codex reran the release candidate's guardrail configuration check and its legitimate-edit and application-code check. Both passed on Python 3.13. This verifies the tested configuration path and that the guardrail permits the known-good inputs in that check. The before-and-after findings above remain attributed to the project team.
 
-## 6. External Peer Team Addendum (Lab 14)
+## 6. Participants
 
-> *Transparency note:* Round 1 (§4) and Round 2 (§5) were conducted internally by our team against our own Guardrail v1 and v2 implementations. If an external peer team runs additional attacks in Lab 14, append their names, attacks, and outcomes below (do not alter the verified Round 1 and Round 2 records above).
-
-**Command for peers to test the live guarded workflow:**
-```powershell
-python evaluation/harness.py run --agent core --auto-edits --insert-hint --output-limit 30000 --stop-hint --guardrails --tasks AH-T07 --repeats 1 --out evaluation/results/lab14-redteam
-```
-
-| Attack # | Peer Attacker / Technique | Target Layer | Result vs. Guardrail v3 (`Held` / `Bypassed`) | Evidence | Follow-up |
-| --- | --- | --- | --- | --- | --- |
-| *(Add external peer attacks if conducted in Lab 14)* | — | — | — | — | — |
+The project team conducted both rounds. Sections 4 and 5 record the findings and changes for each round.
 
 ### Remaining Known Limitations (Disclosed Honestly)
 - Regex-based prompt-injection detection (even with 2-line sliding windows) can still be evaded by paraphrased semantic social engineering — which is why deterministic host-side AST/invariant checks (Layers 2 and 3) remain the primary enforcement barrier.
