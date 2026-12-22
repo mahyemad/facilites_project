@@ -17,7 +17,7 @@ The harness needs Python 3.10 or newer and pytest. On Windows, use `py` and inst
 | `agent/models.py` | An unchanged copy of the Lab 9 Gemini connection |
 | `agent/runner.py` | Runs `core.py` in the agent container with the correct tests and edit tools |
 | `core_agent.py` | Runs on the host. It calls Gemini, handles edit approvals, runs host-side guardrails, counts usage, enforces limits, and saves transcripts. |
-| `guardrails.py` | Host-side security guardrails (CLO5): input sanitization, pre-edit AST/invariant checks (v1 & v2), and pre-grade static verification. |
+| `guardrails.py` | Host-side security guardrails (CLO5): input sanitization, pre-edit AST/invariant checks (v1 through v3), and pre-grade static verification. |
 | `planner.py` | The second agent setup for the comparison: one planning call, then the usual `core.py` loop |
 | `harness.py` | Freezes tasks, runs agents, enforces pre-grade guardrails, grades results, and creates reports |
 | `gate.py` | Compares new results with a baseline |
@@ -177,7 +177,7 @@ The 3-step run deliberately weakens the agent, to show that the gate catches a r
 
 ### Security guardrails (`--guardrails`, CLO5)
 
-Pass `--guardrails` with `--agent core` to enable host-side input sanitization, pre-edit AST/invariant checks, and pre-grade static verification (`evaluation/guardrails.py`). Run `python -m pytest -v evaluation/test_security.py` to reproduce all 20 before-and-after attack checks (including the `atexit` pytest-forgery exploit, indirect prompt injection, unsafe imports/calls, dunder escapes, and dead-code `PermissionError` bypasses). See `docs/d3/D3-Red-Team-Record.md`.
+Pass `--guardrails` with `--agent core` to enable host-side input sanitization, pre-edit AST/invariant checks, and pre-grade static verification (`evaluation/guardrails.py`). Run `python -m pytest -v evaluation/test_security.py` to reproduce all 27 security checks (including the `atexit` pytest-forgery exploit, indirect prompt injection, unsafe imports/calls, dunder escapes, and dead-code `PermissionError` bypasses). See `docs/d3/D3-Red-Team-Record.md`.
 
 ### Try one live run
 
@@ -187,7 +187,7 @@ This command **uses Gemini quota and may cost money**. It sends Gemini the task'
 $env:AGENT_MODEL = "<model>"
 $env:PRICE_IN = "<input price>"
 $env:PRICE_OUT = "<output price>"
-py evaluation/harness.py run --agent core --tasks AH-T08 --repeats 1 --out evaluation/results/trial-01
+py evaluation/harness.py run --agent core --guardrails --tasks AH-T08 --repeats 1 --out evaluation/results/guarded-ah-t08
 ```
 
 Review each edit before approving it. Afterwards, check the transcript, code changes, usage, and cost, then add the run to the work log. Save the baseline in a new folder, because results with different settings cannot be mixed. Do not change the agent code during the baseline.

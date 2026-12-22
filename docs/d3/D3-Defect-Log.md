@@ -1,7 +1,7 @@
 # Deliverable 3 · Defect Log (Release 1.0)
 
 **System:** Facilities Department System (After-Hours Access & Visitor Requests)  
-**Baseline Release Tested:** D2 Release Candidate 1 (`85dd2bf`) → **Target Release:** D3 Release 1.0 (`final`)
+**Baseline Release Tested:** D2 Release Candidate 1 (`88d53d9`) → **Target Release:** D3 Release 1.0 (`final`)
 
 Every defect reported against RC1 (from the Testing course or internal pre-release audit) is triaged as **Fixed**, **Deferred**, or **Rejected** with a clear rationale. Every fixed defect includes a regression test written before the fix and verified to fail for the expected reason first.
 
@@ -21,11 +21,11 @@ Every defect reported against RC1 (from the Testing course or internal pre-relea
 
 ### Independent release-candidate verification, 22 December 2026
 
-Codex reran all 178 product and acceptance checks on Python 3.13. All passed, including the three regression cases for DEF-INT-01 and DEF-INT-02. A separate walkthrough exercised the WSGI application with a fresh SQLite database. A student submitted one request in each module and a reviewer approved both. After restarting the application, both approvals persisted and a second student received 404 on both detail pages. Editing the approved after-hours request returned it to review. After reapproval, cancellation and a second restart, the after-hours request remained cancelled and the visitor request remained approved. No new defect was observed in these checks. External Testing-course results are tracked separately below.
+Codex reran all 178 product and acceptance checks on Python 3.13. All passed, including the three regression cases for DEF-INT-01 and DEF-INT-02. A separate walkthrough exercised the WSGI application with a fresh SQLite database. A student submitted one request in each module and a reviewer approved both. After restarting the application, both approvals persisted and a second student received 404 on both detail pages. Editing the approved after-hours request returned it to review. After reapproval, cancellation and a second restart, the after-hours request remained cancelled and the visitor request remained approved. No new defect was observed in these checks. Section 2 records the Testing-course comparison.
 
 ## 2. Testing Course Defects (Handoff Against D2 RC1)
 
-**Testing-course handoff, 22 December 2026.** The project member responsible for Testing requested unit testing. Codex executed the following checks on their behalf using Python 3.13. The same test inputs were run against clean exports of the submitted D2 tag (`88d53d9`) and D3 application code (`3ede161`). The visitor cases were copied into the temporary D2 checkout. Both defects were previously logged internally and are counted once.
+**Testing-course handoff, 22 December 2026.** The project member responsible for Testing requested unit testing. Codex executed the following checks on their behalf using Python 3.13. The same test inputs were run against clean exports of the submitted D2 tag (`88d53d9`) and D3 application code (`3ede161`, rechecked against the current working tree). The visitor cases were copied into the temporary D2 checkout. Both defects were previously logged internally and are counted once.
 
 | Checks | D2 RC1 | D3 | Finding and disposition |
 | --- | --- | --- | --- |
@@ -43,4 +43,4 @@ Reproduce from the repository root with `python -m pytest -q docs/d3/testing/tes
 
 Items intentionally left outside Release 1.0 scope are tracked transparently in [D2-Change-Request-Log.md](../d2/D2-Change-Request-Log.md) rather than silently dropped:
 - **Deferred pending Facilities policy:** Reapproval confirmation (CR-03), overlap/duplicate rules (`AH-R14` CR-05, `VR-R08` CR-12), national ID fields (CR-09), student rejection-reason visibility (CR-13, CR-19), dashboard grouping rules (CR-20), and recurring approval policy (CR-04).
-- **Deferred as non-core / out of prototype scope:** Queue/building/visitor filters (`AH-R11`, `AH-R12` building filter, `VR-R07`, CR-06, CR-15), visitor edit/cancel (CR-14), Security integration (CR-16), university SSO & HTTPS (CR-17), actual departures (CR-08), dashboard browser page (CR-24), and the other five Facilities modules (CR-01).
+- **Deferred as non-core / out of prototype scope:** Queue/building/visitor filters (`AH-R11`, `AH-R12` building filter, `VR-R07`, CR-06, CR-15), visitor edit/cancel (CR-14), Security integration (CR-16), university SSO & HTTPS (CR-17), actual departures (CR-08), dashboard browser page (CR-24), and the other five Facilities modules (CR-25).

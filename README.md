@@ -53,11 +53,11 @@ Open `http://127.0.0.1:8000/login`. A fresh checkout starts with an empty `demo.
 ## 2. Run Automated Checks, Security Tests & Regression Gate
 
 ```sh
-# App, SQLite services, acceptance, and D3 regression checks (178 checks)
-python -m pytest -q tests acceptance
+# App, SQLite services, acceptance, and D3 regression checks (182 checks)
+python -m pytest -q tests acceptance docs/d3/testing
 
-# Full suite including evaluation harness & security before/after tests (295 checks)
-python -m pytest -q tests acceptance evaluation
+# Full suite including evaluation harness & security before/after tests (299 checks)
+python -m pytest -q tests acceptance docs/d3/testing evaluation
 
 # Security threat & guardrail before/after checks only (27 checks)
 python -m pytest -v evaluation/test_security.py
@@ -69,6 +69,8 @@ python evaluation/harness.py status
 python evaluation/gate.py evaluation/results/baseline/results.json evaluation/results/d3-final/results.json
 python evaluation/gate.py evaluation/results/baseline/results.json evaluation/results/regression-3-steps/results.json
 ```
+
+The 182 product checks include four change-window unit tests in `docs/d3/testing`. The complete suite adds 117 evaluation checks. The saved D3 experiment used the D2 agent with prompt and context changes. Its 38/50 result predates v3. See [evaluation provenance](docs/d3/D3-Report.md) for the version comparison.
 
 ### Run the Lab 6 Agent in Docker (Evaluation & Guardrails)
 
@@ -98,7 +100,7 @@ python evaluation/harness.py run --agent core --auto-edits --insert-hint --outpu
    - Write a failing pytest check in `acceptance/` (service contract) or `tests/` (WSGI routes / regressions) and verify it fails for the expected reason.
    - Implement service logic in `after_hours.py`, `visitor_requests.py`, or a new `<module>.py` (sharing the same SQLite file cleanly with non-colliding table names and backward-compatible `ALTER TABLE` migrations).
    - Wire routes in `app.py` using the shared `layout()`, `form()`, `details()`, and `menu()` helpers, enforcing session-derived role checks and HTML escaping.
-   - Run `python -m pytest -q tests acceptance evaluation` and log non-trivial agent runs in [docs/D1-Agent-Work-Log.md](docs/D1-Agent-Work-Log.md).
+   - Run `python -m pytest -q tests acceptance docs/d3/testing evaluation` and log non-trivial agent runs in [docs/D1-Agent-Work-Log.md](docs/D1-Agent-Work-Log.md).
 3. **Add a new frozen task to the evaluation harness:**
    - Save the pre-feature starting code under `evaluation/starts/<TASK_ID>/<target>.py`.
    - Register the task in [evaluation/suite.json](evaluation/suite.json) with its spec section, acceptance test, regression tests, and `expected_failure` string.
@@ -118,6 +120,6 @@ python evaluation/harness.py run --agent core --auto-edits --insert-hint --outpu
 | `AGENTS.md`, `RELEASE-NOTES.md` | Agent governance rules and Release 1.0 notes |
 | `D1-After-Hours-Tasks.md`, `D2-After-Hours-Tasks.md`, `D2-Visitor-Tasks.md` | Requirement-traced task specifications |
 | `docs/D1-Agent-Work-Log.md` | Complete D1–D3 agent work log (tokens, costs, review outcomes, lessons) |
-| `docs/d3/` | D3 Final Package: `D3-Report.md`/`.pdf`, `D3-Red-Team-Record.md`, `D3-Defect-Log.md`, `D3-Traceability.md`, `D3-Agent-Work-Log.md`/`.pdf`, `D3-Peer-Log.md`/`.pdf` |
-| `docs/d2/`, `docs/d1/`, `docs/requirements/` | D1/D2 evidence packs, change-request log (CR-01–CR-24), and source requirement PDFs |
+| `docs/d3/` | D3 Final Package: `D3-Report.md`/`.pdf`, `D3-Red-Team-Record.md`, `D3-Defect-Log.md`, `D3-Traceability.md`, `D3-Agent-Work-Log.md`/`.pdf`, `D3-Peer-Log.md` and `D3-Peer-Contribution-Log.pdf` |
+| `docs/d2/`, `docs/d1/`, `docs/requirements/` | D1/D2 evidence packs, change-request log (CR-01–CR-25), and source requirement PDFs |
 | `scripts/build_report_pdf.py` | Markdown → A4 PDF report builder with page-count verification |

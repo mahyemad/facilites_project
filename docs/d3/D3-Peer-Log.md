@@ -2,7 +2,7 @@
 
 CS495 · Facilities Department System (After-Hours Access & Visitor Requests) · Release 1.0 (`final`)
 
-> *Review note: Confirm individual D3 contributions and Week 15 defense section assignments with all three teammates before submitting the `final` tag.*
+The project team conducted both internal security rounds. Mahy reviewed the three agent changes and reran all three visitor regression cases.
 
 ## Mahy Emadeldin
 
@@ -20,7 +20,7 @@ Owned the After-Hours Access service and browser workflows (full editing, reappr
 
 **Live D3 evaluation, cost analysis, legibility, and Final Report**
 
-Executed the live D3 evaluation trial (`d3-trial-01`) and full 50-run final suite (`d3-final`, 38/50 = 0.76, `gate.py` PASS), analyzed D1–D3 cost and efficiency trends, updated `AGENTS.md`, `README.md`, and `RELEASE-NOTES.md` for clean-checkout reproducibility, and prepared the D3 Final Report (`docs/d3/D3-Report.md` / `.pdf`) and Week 15 demo walkthrough.
+Executed the live D3 evaluation trial (`d3-trial-01`) and 50-run pre-v3 experiment (`d3-final`, 38/50 = 0.76, `gate.py` PASS), analyzed D1–D3 cost and efficiency trends, updated `AGENTS.md`, `README.md`, and `RELEASE-NOTES.md` for clean-checkout reproducibility, and prepared the D3 Final Report (`docs/d3/D3-Report.md` / `.pdf`) and Week 15 demo walkthrough.
 
 ## Shared Review & Defense Accountability
 

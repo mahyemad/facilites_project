@@ -38,7 +38,7 @@ All guardrails execute on the **trusted host side** (`evaluation/guardrails.py`,
 
 ## 3. Reproducible Before-and-After Evidence (Guardrail Layer v1)
 
-Verified by `python -m pytest -v evaluation/test_security.py` (20 automated checks):
+The first two versions accounted for 20 checks. The complete suite includes seven additional v3 cases. Run `python -m pytest -v evaluation/test_security.py` for all 27.
 
 | Threat | Test Case | BEFORE (`guardrails=False`) | AFTER (`guardrails=True`) |
 | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ Verified by `test_v2_blocks_python_sandbox_escape_bypasses` (3 cases) and `test_
 
 ### Independent defensive verification, 22 December 2026
 
-Codex reran the release candidate's guardrail configuration check and its legitimate-edit and application-code check. Both passed on Python 3.13. This verifies the tested configuration path and that the guardrail permits the known-good inputs in that check. The before-and-after findings above remain attributed to the project team.
+All 27 security cases in `evaluation/test_security.py` passed in the complete Python 3.13 run on 22 December. This includes the 14 before/after and direct-file cases, the later hardening checks, and the configuration and legitimate-edit controls. The current code reproduces the enabled/disabled comparison and tests the revised behavior. Sections 4–5 attribute the original v1 and v2 findings to the project team. The rerun used local fixtures. No live model or Docker session was part of it.
 
 ## 6. Participants
 

@@ -1,6 +1,6 @@
 # Change-request log
 
-This log records scope changes, requirement interpretations, and open questions. Nothing here has been confirmed by the instructor or the Facilities contact unless the entry says so.
+This log records decisions by release. CR-01 describes D2. CR-25 records the team’s subsequent D3 scope confirmation.
 
 **Status:** *Working* means the choice is being used for now and can still change. *Open* means a decision is needed. When an entry is confirmed, rejected, or replaced, update its status with the date and the role of the person who decided. Do not delete old entries or include personal contact details.
 
@@ -30,3 +30,4 @@ This log records scope changes, requirement interpretations, and open questions.
 | CR-22 | 2026-12-02 | VR-R01 to VR-R06 | Claude Code wrote the Visitor service and pages to meet the D2 scope. The team's agent did not write them. They are not used as evaluation evidence or as starting points for evaluation tasks. | The handout allows any coding agent to be used for building. The team's agent is assessed separately through the evaluation harness. | Working; built | Team review |
 | CR-23 | 2026-12-02 | AGENTS.md; evaluation | Evaluation runs may automatically approve edits to the assigned target file inside the agent container. Edits to other files remain blocked. | The 50-run baseline would need more than 100 manual approvals. Ezzeldin Mohamed approved this change. | Working; approved by one team member | Teammate review |
 | CR-24 | 2026-12-02 | AH-R12, AH-R13; After-Hours §§14, 15 | Remove the Facilities dashboard page (AH-BROWSER-3) from the demo. Keep `get_dashboard()` and `acceptance/ah_t13.py`. AH-R13 is now Should, with Service only status. | The team decided the dashboard is not required for D2. The PDF recommends it for the core release but does not mark it as required. The service is kept because AH-T13 is one of the 10 frozen evaluation tasks, and removing it would make new results impossible to compare with the baseline. | Working; page removed | Team |
+| CR-25 | 2026-12-22 | D3 release scope | Deliver After-Hours Access and Visitor Requests only. | Mahy confirmed the agreed two-module scope for Release 1.0. Complaints, Golf Cart, Lockers, Lost and Found, and Maintenance are outside this release. | Confirmed by project team | Closed |

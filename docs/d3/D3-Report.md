@@ -1,6 +1,7 @@
 # Facilities System · CS495 Deliverable 3 Final Report (Release 1.0)
 
-**Team:** Mahy Emadeldin, Ezzeldin Mohamed, Magdy Omar · **Release:** 1.0 (`final`) · **Date:** 21 December 2026  
+**Team:** Mahy Emadeldin, Ezzeldin Mohamed, Magdy Omar · **Release:** 1.0 (`final`) · **Date:** 22 December 2026
+
 **Scope:** After-Hours Access & Visitor Requests (University Facilities Department) · **Audience:** Grading reviewers and incoming team members onboarding onto the codebase.
 
 ---
@@ -9,14 +10,14 @@
 
 The university Facilities Department handles student requests for after-hours building stays and campus visitors through manual, fragmented workflows. Across three coordinated courses (Requirements, CS495 Agentic Software Engineering, and Testing), our team built the **Facilities Department System** as a working local prototype while proving that our AI coding-agent process is **controlled, measured, safe, and explainable**.
 
-Consistent with the instructor-confirmed scope (CR-01 in `docs/d2/D2-Change-Request-Log.md`), Release 1.0 delivers two complete modules end-to-end while deferring the other five Facilities modules (Complaints, Golf Cart, Lockers, Lost & Found, Maintenance) cleanly outside D2/D3 scope:
+The project team confirmed After-Hours Access and Visitor Requests as the agreed D3 scope (CR-25). CR-01 records the earlier D2 decision. Complaints, Golf Cart, Lockers, Lost and Found, and Maintenance are outside Release 1.0.
 
 | Module | Committed Requirements (Must) | Browser & Service Capabilities | Additional Service-Only Capabilities |
 | --- | --- | --- | --- |
 | **After-Hours Access** (`after_hours.py`, `app.py`) | `AH-R01` through `AH-R09` | Submit & validate single-day stays (`Africa/Cairo` time); owner-scoped list/detail views (404 isolation); Facilities review queue with full edit/status history; approve & reject (staff-only rejection reasons); full student editing before start with automatic reapproval on date/hours/location changes (CR-03); student cancellation before start; private in-app notifications; optimistic `version` check blocking stale staff decisions (CR-18). | Recurring stays (`AH-R10`: parent + weekday occurrences isolated from single-day queue); operational dashboard aggregation (`AH-R13`, `get_dashboard()` retained for frozen evaluation task `AH-T13` after browser dashboard removal per CR-24). |
 | **Visitor Requests** (`visitor_requests.py`, `app.py`) | `VR-R01` through `VR-R06` | Submit & validate visitor requests (no national IDs collected, CR-09); owner-scoped views with explicit notice that approval does not notify Security (CR-16); earliest-first Facilities pending queue; one-time approve/reject with optional staff-only rejection reason; atomic audit history (`visitor_request_history`); private in-app notifications (`visitor_notifications`). | — |
 
-Full requirement-to-task-to-test mapping is maintained in `docs/d3/D3-Traceability.md`, and all 24 scope decisions, interpretations, and stakeholder questions are recorded in `docs/d2/D2-Change-Request-Log.md`.
+Full requirement-to-task-to-test mapping is maintained in `docs/d3/D3-Traceability.md`, and all 25 scope decisions, interpretations, and stakeholder questions are recorded in `docs/d2/D2-Change-Request-Log.md`.
 
 ### Defect Triage & Release 1.0 Hardening (`docs/d3/D3-Defect-Log.md`)
 
@@ -30,7 +31,7 @@ Every defect identified against D2 RC1 is tracked with a triage decision (`Fixed
 | **DEF-SEC-02** | Internal red-team (v1 → v2) | Dead-code `if False: raise PermissionError` and Python dunder escapes (`__subclasses__`, `globals()["__builtins__"]`) bypassed Guardrail v1. | **Fixed** | `evaluation/test_security.py` (4 v2 checks) |
 | **DEF-SEC-03** | Team red-team Round 2 (v2 → v3) | Multi-line split prompt injection, compound dead-code auth (`if 1 == 2:`, `if False or False:`), dummy-string privacy leak (`_ = "rejection_reason"`), and SQLite `load_extension` bypassed Guardrail v2. | **Fixed** | `evaluation/test_security.py` (7 v3 checks) |
 
-*(Note: No formal defect list has been handed over from the Testing course yet as of 2026-12-21; `docs/d3/D3-Defect-Log.md` §2 is ready to log and triage Testing-course reports upon receipt.)*
+The Testing-course handoff reproduced two visitor defects in three cases against tag `d2` (15 passed, 3 failed). All 18 focused checks passed on D3, including four isolated change-window tests. Section 2 of the defect log records the inputs and outcomes.
 
 ---
 
@@ -51,7 +52,7 @@ Browser / WSGI Test Client
                                                                            │     schema migrations)
 ```
 
-Every write path in `after_hours.py` and `visitor_requests.py` persists the request update, audit history row, and student notification atomically in a single SQLite transaction, and automatically migrates older databases via `PRAGMA table_info(...)` + `ALTER TABLE`. Student read functions strip `rejection_reason` before returning data; staff endpoints enforce `actor_role == "facilities"` with `PermissionError`.
+Staff decisions update the request, history and student notification in a SQLite transaction. Startup checks add missing columns to older databases. Student reads remove staff rejection reasons, and staff operations check the Facilities role.
 
 ### Agent & Evaluation Harness Architecture
 
@@ -59,7 +60,7 @@ Our evaluation architecture separates **untrusted agent execution** from **trust
 
 ```text
 ┌─────────────────────────── TRUSTED HOST ───────────────────────────┐
-│ harness.py  ◀──▶  core_agent.py  ──▶  guardrails.py (v2)           │
+│ harness.py  ◀──▶  core_agent.py  ──▶  guardrails.py (v3)           │
 │ (freeze, run,      (API keys, usage    - Input sanitization        │
 │  pre-grade AST,     meter, step/cost   - Pre-edit AST & invariants │
 │  reports, gate.py)  caps, transcript)  - Pre-grade verification    │
@@ -91,13 +92,15 @@ Our evaluation architecture separates **untrusted agent execution** from **trust
 
 ### Frozen Benchmark Suite & Controls
 
-`evaluation/suite.json` defines **10 frozen service tasks** from this repository (9 After-Hours tasks `AH-T04`, `AH-T06`–`AH-T13`, plus `VR-T01` which creates `visitor_requests.py` from scratch; `VR-T02`–`VR-T05` are deferred in `deferred_tasks` per CR-21). Each task is locked in `evaluation/suite.lock.json` by a SHA-256 fingerprint of its spec, acceptance tests, regression tests, and pre-feature starting code, plus an exact collected test count. Both the D2 baseline and the D3 final evaluation ran the team's unchanged `evaluation/agent/core.py` in Docker using `gemini-3.1-flash-lite`, a 12-step limit, a \$0.25 configured cost cap (free-tier prices of \$0/M tokens), and 5 repeats per task (**50 graded runs**). API/Docker errors are separated from agent failures and retried without repeating graded runs.
+`evaluation/suite.json` defines **10 frozen service tasks** from this repository (9 After-Hours tasks `AH-T04`, `AH-T06`–`AH-T13`, plus `VR-T01` which creates `visitor_requests.py` from scratch; `VR-T02`–`VR-T05` are deferred in `deferred_tasks` per CR-21). Each task is locked in `evaluation/suite.lock.json` by a SHA-256 fingerprint of its spec, acceptance tests, regression tests, and pre-feature starting code, plus an exact collected test count. Both the D2 baseline and the recorded D3 experiment ran the team's unchanged `evaluation/agent/core.py` in Docker using `gemini-3.1-flash-lite`, a 12-step limit, a \$0.25 configured cost cap (free-tier prices of \$0/M tokens), and 5 repeats per task (**50 graded runs**). API/Docker errors are separated from agent failures and retried without repeating graded runs.
 
-### Repeated-Run Results: D2 Baseline vs. D3 Final (`d3-final`)
+**Which agent was measured?** The saved `evaluation/results/d3-final/results.json` records agent fingerprint `cd25b439282a` (prefix). Recomputing the digest on the submitted D2 tag `88d53d9` gives the same value. That source predates guardrails. The release agent fingerprint starts with `ea2721d73fc5` and includes `guardrails.py`. The 38/50 result measures the earlier agent with the three settings below. The v3 checks in section 4 measure control behavior separately. No live v3 pass rate is claimed.
+
+### Repeated-run results for the pre-v3 experiment (`d3-final`)
 
 In D2, failure diagnosis (`evaluation/analyze.py`) uncovered three root causes: (1) snippet edits replacing existing functions instead of inserting beside them (`--insert-hint`), (2) `core.py`'s 6,000-character tool output truncation hiding the rest of `after_hours.py` (`--output-limit 30000`), and (3) agents rerunning already-passing tests until stopped as "stuck" (`--stop-hint`). In D2, these fixes were only verified on partial task subsets. For **D3**, we ran the **full 10-task × 5-repeat suite** (`evaluation/results/d3-final/results.json`) with all three fixes enabled:
 
-| Task | D2 Baseline Pass Rate (95% Wilson CI) | D3 Final Pass Rate (95% Wilson CI) | D2 Mean Tokens | D3 Mean Tokens | Change |
+| Task | D2 Baseline Pass Rate (95% Wilson CI) | D3 Pass Rate (95% Wilson CI) | D2 Mean Tokens | D3 Mean Tokens | Change |
 | --- | --- | --- | ---: | ---: | --- |
 | `AH-T04` owner-scoped reads | 5/5 · 1.00 (0.57–1.00) | **5/5 · 1.00** (0.57–1.00) | 118,893 | **33,469** | Same pass, **−72% tokens** |
 | `AH-T06` rejection | 4/5 · 0.80 (0.38–0.96) | 3/5 · 0.60 (0.23–0.88) | 82,913 | 128,619 | −1 pass (within 0.40 task noise limit) |
@@ -117,7 +120,7 @@ Per-repeat pass rates in `d3-final` were `0.70, 0.70, 0.90, 0.70, 0.80` (mean `0
 
 Our regression gate fails (exit code `1`) if overall pass rate drops by **> 0.10** (~2 standard errors of baseline repeat noise) or any single task drops by **> 0.40** (> 2 passes out of 5), and refuses mismatched/incomplete suites (exit code `2`):
 
-* **D3 Final vs. D2 Baseline:** `Overall pass rate: 0.66 -> 0.76 (largest allowed drop: 0.10)` → **`PASS` (exit code `0`)**. No task exceeded the 0.40 drop limit.
+* **D3 experiment vs. D2 baseline:** `Overall pass rate: 0.66 -> 0.76 (largest allowed drop: 0.10)` → **`PASS` (exit code `0`)**. No task exceeded the 0.40 drop limit.
 * **Deliberate 3-Step Regression vs. D2 Baseline:** `Overall pass rate: 0.66 -> 0.20` (6 tasks exceeded 0.40 drop) → **`FAIL` (exit code `1`)**.
 
 ### Remaining Evaluation Failure Analysis & Honest Limits
@@ -168,23 +171,23 @@ All **27 automated security checks** in `evaluation/test_security.py` pass (`pyt
 
 ## 5. Cost & Efficiency Analysis (D1 → D3)
 
-All live Lab 6 evaluation runs used `gemini-3.1-flash-lite` at configured free-tier prices (`$0.00/M` tokens). Because dollar cost was identically `$0.00`, we track **tokens, calls, tokens per passing run, and wall-clock latency** across D1, D2, and D3 (`docs/D1-Agent-Work-Log.md`):
+The comparison batches below used Gemini 3.1 Flash-Lite with configured free-tier prices of $0 per million tokens. The separate Gemini 3.5 Flash experiment on AH-T10 passed 0/3. A Claude trial ended in an API error with no graded result. Both are logged separately in the cumulative work log.
 
 | Stage / Batch | Runs Graded | Pass Rate | Total Tokens (In + Out) | Mean Tokens / Run | Tokens / Passing Run | Mean Calls / Run | Mean Time / Run | Configured USD |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **D1 Logged Tasks** (`AH-T01`–`T10`, `AH-BROWSER`)* | 14 attempts | Single-run | ~755k in + 34k out | ~56k | — | ~8.8 | — | `$0.00` |
+| **D1 logged tasks** (AH-T01 to AH-T10 and AH-BROWSER) | 14 attempts | Evolving tasks | 660,280 + 37,854 | 49,867 | — | — | — | $0.00 |
 | **D2 Baseline** (10 tasks × 5) | 50 (26 retried) | **0.66** (33/50) | 4,606,460 + 143,673 | 95,003 | 143,943 | 9.86 | 56.3s | `$0.00` |
 | **D2 Regression Demo** (3-step cap) | 50 | **0.20** (10/50) | 1,071,643 + 54,331 | 22,519 | 112,597 | 3.00 | — | `$0.00` |
 | **D2 Planner Comparison** (10 tasks × 2) | 20 | **0.70** (14/20) | 2,057,928 + 61,173 | 105,955 | 151,364 | 11.00 | 83.7s | `$0.00` |
 | **D3 Trial** (`d3-trial-01`, `AH-T07`) | 1 (0 retried) | **1.00** (1/1) | 51,689 + 1,070 | 52,759 | 52,759 | 8.00 | 134.5s | `$0.00` |
-| **D3 Final** (`d3-final`, all 3 fixes, 10 × 5) | **50 (6 retried)** | **0.76** (38/50) | **4,547,616 + 110,362** | **93,160** | **122,578** | **8.42** | **34.7s** | **`$0.00`** |
+| **D3 experiment** (`d3-final`, all 3 fixes, 10 × 5) | **50 (6 retried)** | **0.76** (38/50) | **4,547,616 + 110,362** | **93,160** | **122,578** | **8.42** | **34.7s** | **`$0.00`** |
 
-*\*D1 runs are not directly comparable to D2/D3 because each D1 task ran once on evolving code rather than 5 times on frozen snapshots. External coding agent sessions (Claude Code, Codex, Antigravity) do not expose per-turn API token billing and are honestly recorded as `Unavailable` in `docs/D1-Agent-Work-Log.md`.*
+The D1 figures cover 14 logged attempts including retries. D2 and D3 comparison rows count graded runs only. Archived errors add 73,897 tokens across 26 baseline attempts, 38,832 across five regression attempts, 39,136 across three planner attempts and 9,628 across six D3 attempts. Including those errors, the baseline recorded 4,824,030 tokens and D3 recorded 4,667,606. Costs use configured rates. The raw per-task results and retry folders are under `evaluation/results/`. External coding sessions without metered data are marked unavailable.
 
 ### Concrete Engineering Changes Driven by Cost Data
 
 1. **Rejected the planner architecture:** The extra planning call increased tokens by +9% and calls by +0.9/run while slightly lowering pass rate (0.70 vs. 0.75 on matched repeats). Keeping the single agent directly saved tokens and latency.
-2. **Paired whole-file context (`--output-limit 30000`) with `--stop-hint` and `--insert-hint`:** In D2 isolated tests, raising `OUTPUT_LIMIT` alone increased `AH-T11` tokens by +35%. Across the full 50-run `d3-final` suite, combining all three fixes actually **reduced total tokens** (4.75M → 4.66M), cut mean calls (`9.86 → 8.42`), cut latency by **38%** (`56.3s → 34.7s`), and reduced **tokens per passing run by 14.8%** (`143,943 → 122,578`) — because tasks like `AH-T04` (−72% tokens) and `AH-T08` (−53% tokens) succeeded cleanly on earlier steps instead of looping until "stuck".
+2. **Paired whole-file context (`--output-limit 30000`) with `--stop-hint` and `--insert-hint`:** In D2 isolated tests, raising `OUTPUT_LIMIT` alone increased `AH-T11` tokens by +35%. Across the full 50-run `d3-final` suite, combining all three fixes actually **reduced total tokens** (4.75M → 4.66M), cut mean calls (`9.86 → 8.42`), cut latency by **38%** (`56.3s → 34.7s`), and reduced **tokens per passing run by 14.8%** (`143,943 → 122,578`) — with tasks like `AH-T04` (−72% tokens) and `AH-T08` (−53% tokens) succeeded cleanly on earlier steps instead of looping until "stuck".
 3. **Resumable error-only retries & single-task smoke trials:** After the D2 baseline exhausted the 500-request/day free quota, we enforced single-task smoke trials (`d3-trial-01`) before full batches and relied on error-only resume in `harness.py` (only 6 retried errors across all 50 `d3-final` runs).
 4. **Zero-token deterministic security guardrails:** Building `evaluation/guardrails.py` with host-side regex + Python `ast` checks instead of an LLM-as-judge guardrail adds **zero extra API calls and `$0.00` token overhead** per run.
 5. **Prompt caching for paid models:** `evaluation/claude_model.py` enables ephemeral prompt caching and cache-aware cost accounting so paid models stay within the `$0.25/run` cap if adopted later.
@@ -198,7 +201,7 @@ All live Lab 6 evaluation runs used `gemini-3.1-flash-lite` at configured free-t
 A new developer or TA can clone the `final` tag and both **run** and **extend** the system from `README.md` and `AGENTS.md` alone:
 * **`AGENTS.md`** documents the complete Release 1.0 codebase (`app.py`, `after_hours.py`, `visitor_requests.py`, `evaluation/`), exact verification commands, `--guardrails` rules, CR-23 auto-edit authorization, and the test-first defect workflow.
 * **`README.md`** provides step-by-step Windows PowerShell and macOS/Linux setup, a full manual demo walkthrough, automated check commands, Docker evaluation commands, and a concrete **"How to extend the system"** guide.
-* **Verified clean suite:** `python -m pytest -q tests acceptance evaluation` passes **294 checks** (178 app/acceptance/regression + 116 evaluation/security, with 1 Windows symlink check skipped), `python evaluation/harness.py status` confirms **10 of 10 frozen tasks ready**, and `python scripts/build_report_pdf.py` reproduces this PDF.
+* **Verification on 22 December 2026.** All 299 tests passed on Python 3.13, including 27 security cases and seven Claude adapter checks using a fake client. The application walkthrough exercised WSGI requests and responses. A live HTTP server and Docker daemon were unavailable in the verification environment. Run `python -m pytest -q tests acceptance docs/d3/testing evaluation` for 299 checks. Run `python evaluation/harness.py status` to verify the ten frozen tasks. The report source is `docs/d3/D3-Report.md`.
 
 ### Honest Known Limitations
 
@@ -211,6 +214,6 @@ A new developer or TA can clone the `final` tag and both **run** and **extend** 
 ### Lessons Learned
 
 1. **Test-first contracts catch silent failures early:** Defining runnable acceptance checks before implementation caught false-done acceptance on `AH-T06`, skipped acceptance discovery before `pytest.ini`, and `TypeError` validation gaps (`DEF-INT-01/02`).
-2. **Measure before optimizing architecture:** Repeated-run evaluation proved that fixing context truncation (`--output-limit 30000`) and edit/stop instructions delivered a +0.10 pass-rate gain and −14.8% tokens per pass, whereas adding a planner agent added cost without accuracy gains.
+2. **Measure before optimizing architecture:** Repeated-run evaluation showed that fixing context truncation (`--output-limit 30000`) and edit/stop instructions delivered a +0.10 pass-rate gain and −14.8% tokens per pass, whereas adding a planner agent added token usage without accuracy gains.
 3. **Never trust code running inside the same process as the grader:** Our `atexit` pytest-forgery exploit proved that even a network-isolated Docker container can fake a passing pytest summary unless deterministic host-side AST/invariant guardrails verify edits before approval and before grading.
-4. **Red-team your own guardrails:** Testing Guardrail v1 immediately exposed `if False:` dead-code auth bypasses and `__subclasses__`/`globals()` escapes, leading directly to Guardrail v2 before peer red-teaming even began.
+4. **Red-team your own guardrails:** Testing Guardrail v1 immediately exposed `if False:` dead-code auth bypasses and `__subclasses__`/`globals()` escapes, leading directly to Guardrail v2 before the second internal round.
