@@ -25,11 +25,17 @@ Codex reran all 178 product and acceptance checks on Python 3.13. All passed, in
 
 ## 2. Testing Course Defects (Handoff Against D2 RC1)
 
-> **Status:** No formal defect reports have been handed over from the Testing course team yet as of 2026-12-21. Append every Testing-course defect row below upon handoff, record the team's triage decision, and add a dedicated regression test in `tests/test_d3_regressions.py` for each defect triaged as **Fixed**.
+**Testing-course handoff, 22 December 2026.** The project member responsible for Testing requested unit testing. Codex executed the following checks on their behalf using Python 3.13. The same test inputs were run against clean exports of the submitted D2 tag (`88d53d9`) and D3 application code (`3ede161`). The visitor cases were copied into the temporary D2 checkout. Both defects were previously logged internally and are counted once.
 
-| Defect ID | Reported By (Testing Course) | Module / Route | Description | Severity | Triage Decision (`Fixed` / `Deferred` / `Rejected`) | Rationale / Fix Summary | Regression Test |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| *(Pending Testing handoff)* | — | — | — | — | — | — | — |
+| Checks | D2 RC1 | D3 | Finding and disposition |
+| --- | --- | --- | --- |
+| Four isolated unit cases for `can_change_request` | 4 passed | 4 passed | Approved requests can change one second before the Cairo start time. Changes are denied exactly at start, after start, and for a cancelled request before start. No database or server used. |
+| Existing after-hours service checks | 11 passed | 11 passed | Baseline service behavior retained. |
+| DEF-INT-01, datetime supplied as visitor date | 1 failed | 1 passed | **Fixed.** D2 raised TypeError. D3 raises the expected field-specific ValueError and saves no request. |
+| DEF-INT-02, timezone-aware arrival or departure time | 2 failed | 2 passed | **Fixed.** D2 raised TypeError. Both D3 cases raise the expected field-specific ValueError and save no request. |
+
+Reproduce from the repository root with `python -m pytest -q docs/d3/testing/test_change_window.py tests/test_after_hours.py tests/test_d3_regressions.py`. Expected D3 result: **18 passed**. No additional defect was observed in this focused run.
+
 
 ---
 
