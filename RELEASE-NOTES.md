@@ -31,7 +31,7 @@ python -m pytest -v evaluation/test_security.py
 
 ## What's new in Release 1.0 (since D2 RC1)
 
-### Five remaining modules (CR-26, team approval of CR-27 and CR-42 on 23 December)
+### Five remaining modules (CR-26, team approval of CR-27, CR-42 and CR-51 on 23 December)
 
 The instructor confirmed on 2026-12-22 that all seven modules are in scope. All seven modules have browser workflows. Golf cart, locker, lost property and maintenance history is stored and tested through services without separate history screens. Specs are in [D3-Module-Tasks.md](D3-Module-Tasks.md); traceability is in section 3 of [docs/d3/D3-Traceability.md](docs/d3/D3-Traceability.md).
 - **Complaints** (`complaints.py`): Facilities Head queue, investigation with private notes, information requests and replies, resolution, notifications, history.

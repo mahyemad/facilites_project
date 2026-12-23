@@ -8,7 +8,7 @@ Token counts for Lab 6 runs come from the host `Usage` meter at the configured f
 
 ## Deliverable 3 Agent Tasks
 
-The rows retain their original review status at the time of each run. On 23 December 2026 the team approved CR-27 and CR-42. Mahy communicated both decisions. The release review ran 35 menu and role checks and all 488 repository checks successfully.
+The rows retain their original review status at the time of each run. On 23 December 2026 the team approved CR-27, CR-42 and CR-51. Mahy communicated all three decisions. The release review ran 35 menu and role checks and all 488 repository checks successfully.
 
 | Date | Requirement / task | Tool and model | Request | Result and review | Input tokens | Output tokens | Cost | Lesson |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: | --- |

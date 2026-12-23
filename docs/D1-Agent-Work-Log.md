@@ -104,4 +104,4 @@ Each entry names the tool and model used. Claude Code does not report its token 
 
 ## Release review on 23 December 2026
 
-The team approved CR-27 and CR-42 on 23 December. Mahy communicated these decisions. [The D3 work log](d3/D3-Agent-Work-Log.md) records the rubric audit, payment and transport fixes, and release verification.
+The team approved CR-27, CR-42 and CR-51 on 23 December. Mahy communicated these decisions. [The D3 work log](d3/D3-Agent-Work-Log.md) records the rubric audit, payment and transport fixes, and release verification.

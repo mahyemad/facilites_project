@@ -47,7 +47,7 @@ The five modules followed the same `AGENTS.md` process as the first two:
 * **Spec first:** `D3-Module-Tasks.md` lists 46 requirements (41 Must, 5 Should) (`CM`, `GC`, `LK`, `LF`, `MT`), each citing its source PDF section, with service contracts and acceptance commands.
 * **Failing tests first:** the five acceptance files (`acceptance/cm_t01.py` … `mt_t01.py`) first failed with `ModuleNotFoundError`, and the browser tests first failed because the new accounts could not sign in. Product checks rose from 182 to 366.
 * **Requirements re-check:** re-reading the five PDFs after building found two agreed requirements our own spec had narrowed. Staff could not report maintenance problems (§2), and resolved complaints vanished from the Head's view (§9). Both were fixed test-first (CR-42, CR-43), and the new check exposed a real bug: a technician's task alerts leaked into their report notifications. Locker update and deactivation were added (CR-44); four smaller items were logged as deferrals or interpretations (CR-45 to CR-48).
-* **Not evaluation evidence (CR-41):** the frozen ten-task suite, harness, and agent files are unchanged, so section 3 measures only After-Hours and Visitor tasks. The team approved the menu and staff reporting checks (CR-27 and CR-42) on 23 December 2026.
+* **Not evaluation evidence (CR-41):** the frozen ten-task suite, harness, and agent files are unchanged, so section 3 measures only After-Hours and Visitor tasks. The team approved the menu, staff reporting and typed location checks (CR-27, CR-42 and CR-51) on 23 December 2026.
 
 ---
 
