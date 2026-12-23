@@ -188,15 +188,21 @@ def verify_payment(store, reference, *, actor_role, actor_id, payment_reference,
     now = campus(verified_at, "verified_at")
     when = now.isoformat()
     with _db(store) as conn, conn:
+        # Serialize receipt checks and allocations even across different reservations.
+        conn.execute("BEGIN IMMEDIATE")
         _release_expired(conn, now)
         reservation = conn.execute("SELECT * FROM locker_reservations WHERE reference=?", (reference,)).fetchone()
         if not reservation:
             return None
-        if reservation["status"] != ACTIVE:
+        duplicate = conn.execute(
+            "SELECT 1 FROM locker_payments WHERE payment_reference=? AND finance_status=? LIMIT 1",
+            (payment_reference, VERIFIED)).fetchone()
+        if duplicate or reservation["status"] != ACTIVE:
+            note = ("Payment reference already verified" if duplicate else
+                    "Reservation was no longer active when the payment was confirmed")
             conn.execute("INSERT INTO locker_payments (reference, payment_reference, finance_status, recorded_at, "
                          "recorded_by, note) VALUES (?,?,?,?,?,?)",
-                         (reference, payment_reference, FLAGGED, when, actor_id,
-                          "Reservation was no longer active when the payment was confirmed"))
+                         (reference, payment_reference, FLAGGED, when, actor_id, note))
             _history(conn, reservation["locker_id"], actor_id, when, "Payment flagged for review", reference)
             return "Flagged"
         conn.execute("UPDATE locker_reservations SET status=? WHERE reference=?", (PAID, reference))
@@ -242,9 +248,9 @@ def list_locker_admin(store, *, actor_role, now):
             "LEFT JOIN locker_rentals k ON k.locker_id = l.locker_id AND k.rental_status = 'Active' "
             "WHERE l.active=1 ORDER BY l.building, l.floor, l.locker_number").fetchall()
         flagged = conn.execute(
-            "SELECT p.reference, p.payment_reference, p.recorded_at, p.recorded_by, p.note, r.student_id, "
+            "SELECT p.reference, p.payment_reference, p.recorded_at, p.recorded_by, p.note, p.finance_status, r.student_id, "
             "r.locker_id FROM locker_payments p JOIN locker_reservations r USING (reference) "
-            "WHERE p.finance_status=? ORDER BY p.id", (FLAGGED,)).fetchall()
+            "WHERE p.finance_status IN (?, ?) ORDER BY p.id", (FLAGGED, REJECTED)).fetchall()
         deactivated = conn.execute(
             "SELECT locker_id, building, floor, locker_number, availability_status FROM lockers WHERE active=0 "
             "ORDER BY building, floor, locker_number").fetchall()

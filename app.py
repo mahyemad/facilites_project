@@ -1127,8 +1127,8 @@ def lockers_finance(req):
                 + button_form(f"/finance/lockers/{ref}/reject", "Reject / not matched",
                               input_field("payment_reference", "Payment reference"), input_field("note", "Reason")))
         return req.page(f"{LOCKERS} · Payment verification", LOCKERS_FINANCE,
-                        "<p>Only a verified payment allocates the locker. Payments confirmed after a reservation "
-                        "has expired are flagged for Facilities.</p>",
+                        "<p>Only a verified payment allocates the locker. Facilities reviews duplicate, late "
+                        "and rejected payments.</p>",
                         item_list(cards, "No reservations are waiting for payment."))
 
     parts = req.parts
@@ -1196,7 +1196,7 @@ def lockers_staff(req):
         values = values or {}
         data = lockers.list_locker_admin(req.store, actor_role=req.role, now=campus_now())
         flagged = [f'Reservation {escape(p["reference"])} · student {escape(p["student_id"])} · payment '
-                   f'{escape(p["payment_reference"])} · {stamp(p["recorded_at"])} · {escape(p["note"] or "")}'
+                   f'{escape(p["payment_reference"])} · {escape(p["finance_status"])} · {stamp(p["recorded_at"])} · {escape(p["note"] or "")}'
                    for p in data["flagged_payments"]]
         add = button_form("/facilities/lockers/new", "Add locker", *(
             input_field(name, label, value=values.get(name, "")) for name, label in LOCKERS_LOCATION_LABELS))

@@ -68,10 +68,10 @@ The demo accounts are **Student A** and **Student B** (students), **Facilities r
 ## 2. Run Automated Checks, Security Tests & Regression Gate
 
 ```sh
-# App, SQLite services, acceptance, and D3 regression checks (366 checks)
+# App, SQLite services, acceptance, and D3 regression checks (371 checks)
 python -m pytest -q tests acceptance docs/d3/testing
 
-# Full suite including evaluation harness & security before/after tests (483 checks)
+# Full suite including evaluation harness & security before/after tests (488 checks)
 python -m pytest -q tests acceptance docs/d3/testing evaluation
 
 # Security threat & guardrail before/after checks only (27 checks)
@@ -85,7 +85,7 @@ python evaluation/gate.py evaluation/results/baseline/results.json evaluation/re
 python evaluation/gate.py evaluation/results/baseline/results.json evaluation/results/regression-3-steps/results.json
 ```
 
-The 366 product checks include four change-window unit tests in `docs/d3/testing` and 179 checks for the five modules added under CR-26. The complete suite adds 117 evaluation checks. On Windows without symlink permission, one harness check is skipped (482 passed, 1 skipped). The saved D3 experiment used the D2 agent with prompt and context changes. Its 38/50 result predates v3. See [evaluation provenance](docs/d3/D3-Report.md) for the version comparison.
+The 371 product checks include four change-window unit tests in `docs/d3/testing` and 184 checks for the five modules added under CR-26. The complete suite adds 117 evaluation checks. On Windows without symlink permission, one harness check is skipped (487 expected passes, 1 skip). The saved D3 experiment used the D2 agent with prompt and context changes. Its 38/50 result predates v3. See [evaluation provenance](docs/d3/D3-Report.md) for the version comparison.
 
 ### Run the Lab 6 Agent in Docker (Evaluation & Guardrails)
 

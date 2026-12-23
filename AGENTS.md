@@ -25,8 +25,8 @@ Run all commands from the repository root (use `python` on Windows inside `.venv
 | Action | Command |
 | --- | --- |
 | Start the local demo | `python app.py` (open `http://127.0.0.1:8000/login`) |
-| Run app, service, and acceptance checks (366 checks) | `python -m pytest -q tests acceptance docs/d3/testing` |
-| Run all checks including evaluation & security (483 checks; one symlink check skips on Windows without symlink permission) | `python -m pytest -q tests acceptance docs/d3/testing evaluation` |
+| Run app, service, and acceptance checks (371 checks) | `python -m pytest -q tests acceptance docs/d3/testing` |
+| Run all checks including evaluation & security (488 checks; one symlink check skips on Windows without symlink permission) | `python -m pytest -q tests acceptance docs/d3/testing evaluation` |
 | Check frozen evaluation tasks | `python evaluation/harness.py status` |
 | Run the regression gate against the D2 baseline | `python evaluation/gate.py evaluation/results/baseline/results.json evaluation/results/d3-final/results.json` |
 | Run the security before/after suite | `python -m pytest -v evaluation/test_security.py` |

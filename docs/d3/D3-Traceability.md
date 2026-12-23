@@ -38,7 +38,7 @@ The team first confirmed a two-module D3 scope on 2026-12-22 (CR-25). The instru
 
 ## 3. Five modules added after the D3 review (CR-26, branch `seven-modules`)
 
-The instructor confirmed on 2026-12-22 that all seven modules are in scope (CR-26 replaces CR-25). Specs and service contracts are in [D3-Module-Tasks.md](../../D3-Module-Tasks.md). Must requirements are delivered as service plus browser pages; Should items are deferred change requests. Every module's role and ownership boundaries are also checked in `tests/test_roles_app.py`, and the shared menu in `tests/test_navigation_app.py` (NAV-T01, CR-27).
+The instructor confirmed on 2026-12-22 that all seven modules are in scope (CR-26 replaces CR-25). Specs and service contracts are in [D3-Module-Tasks.md](../../D3-Module-Tasks.md). All five have browser workflows. Four history requirements are service only; Should items are deferred change requests. Every module's role and ownership boundaries are also checked in `tests/test_roles_app.py`, and the shared menu in `tests/test_navigation_app.py` (NAV-T01, CR-27).
 
 ### 3.1 Complaints (Facilities Head only)
 
@@ -66,7 +66,7 @@ The instructor confirmed on 2026-12-22 that all seven modules are in scope (CR-2
 | GC-R05 Student cancel or change | Must | GC-T01, GC-BROWSER | same | Demo | Changed trips return for confirmation. |
 | GC-R06 Manual outcomes | Must | GC-T01, GC-BROWSER | same | Demo | Completed or Not Fulfilled with reason. |
 | GC-R07 Notifications | Must | GC-T01, GC-BROWSER | same | Demo | In-app only. |
-| GC-R08 History | Must | GC-T01 | `acceptance/gc_t01.py` | Service only | No history page. |
+| GC-R08 History | Must | GC-T01, DEF-GC-01 | `acceptance/gc_t01.py`, `tests/test_release_regressions.py` | Service only | Each decline records the cancelled trips. |
 | GC-R09 Search, calendar, statistics, reminders | Should | — | — | Deferred | CR-31, CR-46 (Facilities creating requests). |
 
 ### 3.3 Locker Rental
@@ -76,7 +76,7 @@ The instructor confirmed on 2026-12-22 that all seven modules are in scope (CR-2
 | LK-R01 Locker list with status | Must | LK-T01, LK-BROWSER | `acceptance/lk_t01.py`, `tests/test_lockers_app.py` | Demo | |
 | LK-R02 24-hour reservation | Must | LK-T01, LK-BROWSER | same | Demo | Server prevents double reservation. |
 | LK-R03 Expiry | Must | LK-T01, LK-BROWSER | same | Demo | Released when lockers are next read (CR-35). |
-| LK-R04 Finance verification | Must | LK-T01, LK-BROWSER | same | Demo | Finance account and page (CR-33); late or unmatched payments flagged. No real payments. |
+| LK-R04 Finance verification | Must | LK-T01, LK-BROWSER, DEF-LK-01/02 | `tests/test_release_regressions.py`, `tests/test_lockers_app.py`, `acceptance/lk_t01.py` | Demo | Late, duplicate and rejected payments go to staff review. No real payments. |
 | LK-R05 Keys | Must | LK-T01, LK-BROWSER | same | Demo | Damaged returns go Under Maintenance. |
 | LK-R06 Inventory and maintenance block | Must | LK-T01, LK-BROWSER | same, `acceptance/mt_t01.py` | Demo | Return to service blocked while a Lockers maintenance issue is open. Unrented lockers can be updated and deactivated; there is no reactivation (CR-44). |
 | LK-R07 Notifications | Must | LK-T01, LK-BROWSER | same | Demo | In-app only. |
@@ -101,7 +101,7 @@ The instructor confirmed on 2026-12-22 that all seven modules are in scope (CR-2
 
 | Requirement | Priority | Task | Automated Checks | Release 1.0 Status | Notes / Limits |
 | --- | --- | --- | --- | --- | --- |
-| MT-R01 Report with location | Must | MT-T01, MT-BROWSER | `acceptance/mt_t01.py`, `tests/test_maintenance_app.py` | Demo | Students and every staff account can report (CR-42). Typed location because no registry exists yet (CR-51); no QR or separate confirmation step (CR-38, CR-48); no reporter priority. |
+| MT-R01 Report with location | Must | MT-T01, MT-BROWSER | `acceptance/mt_t01.py`, `tests/test_maintenance_app.py` | Demo | Students and every staff account can report (CR-42, DEF-MT-01). Typed location because no registry exists yet (CR-51); no QR or separate confirmation step (CR-38, CR-48); no reporter priority. |
 | MT-R02 Own reports only | Must | MT-T01, MT-BROWSER | same | Demo | No shared list or "me too". |
 | MT-R03 Reject, create issue, link | Must | MT-T01, MT-BROWSER | same | Demo | Rejection reason staff-only (CR-40). |
 | MT-R04 Assign and reassign | Must | MT-T01, MT-BROWSER | same | Demo | Technician or named contractor. |

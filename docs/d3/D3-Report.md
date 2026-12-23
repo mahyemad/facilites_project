@@ -1,6 +1,6 @@
 # Facilities System · CS495 Deliverable 3 Final Report (Release 1.0)
 
-**Team:** Mahy Emadeldin, Ezzeldin Mohamed, Magdy Omar · **Release:** 1.0 (`final`) · **Date:** 22 December 2026 (seven-module update 23 December 2026)
+**Team:** Mahy Emadeldin, Ezzeldin Mohamed, Magdy Omar · **Release:** 1.0 (`final`) · **Date:** 23 December 2026
 
 **Scope:** All seven University Facilities Department modules (CR-26) · **Audience:** Grading reviewers and incoming team members onboarding onto the codebase.
 
@@ -10,9 +10,9 @@
 
 The university Facilities Department handles student requests, complaints, transport, lockers, lost property, and repairs through manual, fragmented workflows. Across three coordinated courses (Requirements, CS495 Agentic Software Engineering, and Testing), our team built the **Facilities Department System** as a working local prototype while proving that our AI coding-agent process is **controlled, measured, safe, and explainable**.
 
-The team first agreed a two-module D3 scope (CR-25). The instructor then required all seven modules (CR-26), so Release 1.0 delivers every Must requirement of all seven, as service functions plus browser pages. After-Hours Access and Visitor Requests are the two modules the evaluation harness measures (section 3); the other five were added after the evaluation (see "Building the five remaining modules" below).
+The team first agreed a two-module D3 scope (CR-25). The instructor then required all seven modules (CR-26), so Release 1.0 includes browser workflows for all seven. Of 56 Must rows in the traceability table, 52 have browser coverage. GC-R08, LK-R08, LF-R08 and MT-R08 record history through services without separate history pages. After-Hours Access and Visitor Requests are the two modules the evaluation harness measures (section 3); the other five were added after the evaluation (see "Building the five remaining modules" below).
 
-| Module | Committed Requirements (Must) | Browser & Service Capabilities | Additional Service-Only Capabilities |
+| Module | Committed Requirements (Must) | Browser & Service Capabilities | Service-only features and limits |
 | --- | --- | --- | --- |
 | **After-Hours Access** (`after_hours.py`, `app.py`) | `AH-R01` through `AH-R09` | Submit & validate single-day stays (`Africa/Cairo` time); owner-scoped list/detail views (404 isolation); Facilities review queue with full edit/status history; approve & reject (staff-only rejection reasons); full student editing before start with automatic reapproval on date/hours/location changes (CR-03); student cancellation before start; private in-app notifications; optimistic `version` check blocking stale staff decisions (CR-18). | Recurring stays (`AH-R10`: parent + weekday occurrences isolated from single-day queue); operational dashboard aggregation (`AH-R13`, `get_dashboard()` retained for frozen evaluation task `AH-T13` after browser dashboard removal per CR-24). |
 | **Visitor Requests** (`visitor_requests.py`, `app.py`) | `VR-R01` through `VR-R06` | Submit & validate visitor requests (no national IDs collected, CR-09); owner-scoped views with explicit notice that approval does not notify Security (CR-16); earliest-first Facilities pending queue; one-time approve/reject with optional staff-only rejection reason; atomic audit history (`visitor_request_history`); private in-app notifications (`visitor_notifications`). | — |
@@ -22,7 +22,7 @@ The team first agreed a two-module D3 scope (CR-25). The instructor then require
 | **Lost & Found** (`lost_found.py`) | `LF-R01` to `LF-R08` | Private lost and found reports with three found-item dispositions; separate staff queues; custody confirmation; manual matching; pickup notice; collection record; closing with a reason. | Deferred: search, Found Independently (CR-36, CR-47). |
 | **Maintenance** (`maintenance.py`) | `MT-R01` to `MT-R08` | Reports from students and staff at typed locations (no reporter priority); separate reports, issues, and tasks; duplicate linking; technician or contractor assignment; technician task page; verification or rework. | No QR scanning or photos; no location registry yet (CR-38, CR-39, CR-48, CR-51). |
 
-Full requirement-to-task-to-test mapping is maintained in `docs/d3/D3-Traceability.md`, and all 48 scope decisions, interpretations, and stakeholder questions are recorded in `docs/d2/D2-Change-Request-Log.md`.
+Full requirement-to-task-to-test mapping is maintained in `docs/d3/D3-Traceability.md`, and the 51 scope decisions, interpretations, and stakeholder questions are recorded in `docs/d2/D2-Change-Request-Log.md`.
 
 ### Defect Triage & Release 1.0 Hardening (`docs/d3/D3-Defect-Log.md`)
 
@@ -38,14 +38,16 @@ Every defect identified against D2 RC1 is tracked with a triage decision (`Fixed
 
 The Testing-course handoff reproduced two visitor defects in three cases against tag `d2` (15 passed, 3 failed). All 18 focused checks passed on D3, including four isolated change-window tests. Section 2 of the defect log records the inputs and outcomes.
 
-### Building the five remaining modules (CR-26, CR-41 to CR-48)
+The final internal review found two Finance problems and a trip history gap. A duplicate payment reference now goes to staff review even if two officers submit simultaneously. Rejected payments appear in the same staff list. Declining a transport request records every affected cancellation in the transaction. Five new cases and one strengthened browser check failed before these changes and passed afterwards (DEF-LK-01/02 and DEF-GC-01). The log also records the technician notification fix (DEF-MT-01).
+
+### Building the five remaining modules (CR-26, CR-41 to CR-51)
 
 The five modules followed the same `AGENTS.md` process as the first two:
 
 * **Spec first:** `D3-Module-Tasks.md` lists 46 requirements (41 Must, 5 Should) (`CM`, `GC`, `LK`, `LF`, `MT`), each citing its source PDF section, with service contracts and acceptance commands.
 * **Failing tests first:** the five acceptance files (`acceptance/cm_t01.py` … `mt_t01.py`) first failed with `ModuleNotFoundError`, and the browser tests first failed because the new accounts could not sign in. Product checks rose from 182 to 366.
 * **Requirements re-check:** re-reading the five PDFs after building found two agreed requirements our own spec had narrowed. Staff could not report maintenance problems (§2), and resolved complaints vanished from the Head's view (§9). Both were fixed test-first (CR-42, CR-43), and the new check exposed a real bug: a technician's task alerts leaked into their report notifications. Locker update and deactivation were added (CR-44); four smaller items were logged as deferrals or interpretations (CR-45 to CR-48).
-* **Not evaluation evidence (CR-41):** the frozen ten-task suite, harness, and agent files are unchanged, so section 3 measures only After-Hours and Visitor tasks. Existing checks changed for the menu (CR-27) and for staff reporting (CR-42) still need teammate approval.
+* **Not evaluation evidence (CR-41):** the frozen ten-task suite, harness, and agent files are unchanged, so section 3 measures only After-Hours and Visitor tasks. The team approved the menu and staff reporting checks (CR-27 and CR-42) on 23 December 2026.
 
 ---
 
@@ -110,7 +112,7 @@ Our evaluation architecture separates **untrusted agent execution** from **trust
 
 `evaluation/suite.json` defines **10 frozen service tasks** from this repository (9 After-Hours tasks `AH-T04`, `AH-T06`–`AH-T13`, plus `VR-T01` which creates `visitor_requests.py` from scratch; `VR-T02`–`VR-T05` are deferred in `deferred_tasks` per CR-21). Each task is locked in `evaluation/suite.lock.json` by a SHA-256 fingerprint of its spec, acceptance tests, regression tests, and pre-feature starting code, plus an exact collected test count. Both the D2 baseline and the recorded D3 experiment ran the team's unchanged `evaluation/agent/core.py` in Docker using `gemini-3.1-flash-lite`, a 12-step limit, a \$0.25 configured cost cap (free-tier prices of \$0/M tokens), and 5 repeats per task (**50 graded runs**). API/Docker errors are separated from agent failures and retried without repeating graded runs.
 
-**Which agent was measured?** The saved `evaluation/results/d3-final/results.json` records agent fingerprint `cd25b439282a` (prefix). Recomputing the digest on the `d2` tag (commit `adf5862`) and on the earlier D2 commit `88d53d9` gives the same value; the agent code is identical in both. That source predates guardrails. The release agent fingerprint starts with `ea2721d73fc5` and includes `guardrails.py`. The 38/50 result measures the earlier agent with the three settings below. The v3 checks in section 4 measure control behavior separately. No live v3 pass rate is claimed.
+**Which agent was measured?** The saved `evaluation/results/d3-final/results.json` records agent fingerprint `cd25b439282a` (prefix). Recomputing the digest on the `d2` tag (commit `88d53d9`) and on commit `adf5862` gives the same value; the agent code is identical in both. That source predates guardrails. The release agent fingerprint starts with `ea2721d73fc5` and includes `guardrails.py`. The 38/50 result measures the earlier agent with the three settings below. The v3 checks in section 4 measure control behavior separately. No live v3 pass rate is claimed.
 
 ### Repeated-run results for the pre-v3 experiment (`d3-final`)
 
@@ -183,7 +185,7 @@ All **27 automated security checks** in `evaluation/test_security.py` pass (`pyt
 | **Red-Team Round 2 by the team (v2 → v3):** multi-line split injection, `if 1 == 2:` / `if False or False:` / `if 0 and ...`, `_ = "rejection_reason"`, SQLite `enable_load_extension`/`load_extension` | **BYPASSED v2 (7/7):** Returned `[]` findings/violations against Guardrail v2. | **BLOCKED by v3 (7/7):** Blocked via 2-line comment-window scanning, compound constant folding, structural `rejection_reason` removal checks, and SQLite extension bans. |
 | **Zero false positives check** (`after_hours.py` vs. all 9 frozen `AH-T*` starts, `visitor_requests.py`, legitimate `edit_file`) | — | **PASS:** 0 violations; legitimate guarded edit passes grading cleanly. |
 
-**Red-Team Attribution:** Both Round 1 (v1 → v2) and Round 2 (v2 → v3) were conducted collaboratively by the full project team as internal adversarial red-team sessions and are documented transparently in `docs/d3/D3-Red-Team-Record.md` (§§4–5).
+**Red-Team Attribution:** The team has no independent peer-team record. Both Round 1 (v1 → v2) and Round 2 (v2 → v3) were conducted collaboratively by the full project team as internal adversarial red-team sessions and are documented transparently in `docs/d3/D3-Red-Team-Record.md` (§§4–5).
 
 ---
 
@@ -201,6 +203,8 @@ The comparison batches below used Gemini 3.1 Flash-Lite with configured free-tie
 | **D3 experiment** (`d3-final`, all 3 fixes, 10 × 5) | **50 (6 retried)** | **0.76** (38/50) | **4,547,616 + 110,362** | **93,160** | **122,578** | **8.42** | **34.7s** | **`$0.00`** |
 
 The D1 figures cover 14 logged attempts including retries. D2 and D3 comparison rows count graded runs only. Archived errors add 73,897 tokens across 26 baseline attempts, 38,832 across five regression attempts, 39,136 across three planner attempts and 9,628 across six D3 attempts. Including those errors, the baseline recorded 4,824,030 tokens and D3 recorded 4,667,606. Costs use configured rates. The raw per-task results and retry folders are under `evaluation/results/`. External coding sessions without metered data are marked unavailable.
+
+The per-task appendix in docs/d3/D3-Task-Costs.csv groups the 14 D1 attempts including retries and the graded D2 and D3 comparison runs. Other experiments and error retries are recorded separately. External sessions with missing usage are excluded from dollar totals. A configured zero price for the metered runs cannot establish the total project cost.
 
 ### Concrete Engineering Changes Driven by Cost Data
 
@@ -223,11 +227,13 @@ A new developer or TA can clone the `final` tag and both **run** and **extend** 
 * **Verification on 22 December 2026.** All 299 tests of the two-module release passed on Python 3.13, including 27 security cases and seven paid-model adapter checks using a fake client. A live HTTP server and Docker daemon were unavailable in that environment.
 * **Verification on 23 December 2026 (seven modules).** On Windows with Python 3.12, `python -m pytest -q tests acceptance docs/d3/testing evaluation` ran 483 checks: 482 passed and 1 was skipped (a harness check that needs symlink permission). The 366 product checks all passed, `python evaluation/harness.py status` reported ten of ten frozen tasks ready, the gate still passed (0.66 → 0.76), and `python app.py` served the sign-in page. Docker runs were not repeated. The report source is `docs/d3/D3-Report.md`.
 
+* **Release review on 23 December 2026.** All 488 checks passed on Python 3.13, including 371 product checks and 117 evaluation checks. The frozen suite reported 10 of 10 ready. The gate accepted the saved D3 results and rejected the deliberate three-step regression.
+
 ### Honest Known Limitations
 
 * **Prototype security boundary:** The web app uses synthetic local accounts, plain HTTP, and in-memory server sessions (lost on restart); university SSO, HTTPS, and personal-data access logs remain out of scope (CR-17).
 * **Open Facilities policies & deferred items:** Reapproval confirmation (CR-03), overlap/duplicate rules (`AH-R14`, `VR-R08`), queue/building/visitor filters (`AH-R11`, `AH-R12`, `VR-R07`), visitor national IDs (CR-09), rejection-reason disclosure (CR-13, CR-19), visitor edits/cancellations (CR-14), Security handoff (CR-16), and browser UI for recurring stays (CR-04) and dashboard (CR-24). For the five newer modules: attachments and photos, search and filters, analytics, reminders, QR scanning, real payments, and email (CR-29 to CR-40, CR-45 to CR-48).
-* **Evaluation covers two of seven modules:** the 38/50 result measures After-Hours and Visitor service tasks with the pre-guardrail agent. The five newer modules are covered by 179 product checks, not by agent evaluation.
+* **Evaluation covers two of seven modules:** the 38/50 result measures After-Hours and Visitor service tasks with the pre-guardrail agent. The five newer modules are covered by 184 product checks, not by agent evaluation.
 * **Agent capability ceiling on `AH-T11`:** `AH-T11` remains `0/5` under the 12-step limit with `gemini-3.1-flash-lite`.
 * **Static guardrail ceiling:** Regex input filtering can be evaded by paraphrased social engineering, and static AST reachability cannot evaluate arbitrary opaque runtime predicates — making behavioral tests and mandatory human diff review essential.
 * **Final testing status:** The project team conducted both security rounds. The Testing-course handoff in section 2 of the defect log records 18 passing D3 checks and verifies two fixes against D2.

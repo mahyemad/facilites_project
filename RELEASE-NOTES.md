@@ -1,6 +1,6 @@
 # Release Notes · Deliverable 3 Final Package (Release 1.0)
 
-Date: 2026-12-22 · Tag: `final` · Local prototype with synthetic accounts and SQLite only (never enter real data or commit API keys).
+Date: 2026-12-23 · Tag: `final` · Local prototype with synthetic accounts and SQLite only (never enter real data or commit API keys).
 
 ## How to run and verify
 
@@ -31,16 +31,22 @@ python -m pytest -v evaluation/test_security.py
 
 ## What's new in Release 1.0 (since D2 RC1)
 
-### Five remaining modules (CR-26, branch `seven-modules`, pending teammate review)
+### Five remaining modules (CR-26, team approval of CR-27 and CR-42 on 23 December)
 
-The instructor confirmed on 2026-12-22 that all seven modules are in scope. The Must requirements of the five remaining modules now work in the browser, with SQLite services, acceptance tests written first, and browser tests. Specs are in [D3-Module-Tasks.md](D3-Module-Tasks.md); traceability is in section 3 of [docs/d3/D3-Traceability.md](docs/d3/D3-Traceability.md).
+The instructor confirmed on 2026-12-22 that all seven modules are in scope. All seven modules have browser workflows. Golf cart, locker, lost property and maintenance history is stored and tested through services without separate history screens. Specs are in [D3-Module-Tasks.md](D3-Module-Tasks.md); traceability is in section 3 of [docs/d3/D3-Traceability.md](docs/d3/D3-Traceability.md).
 - **Complaints** (`complaints.py`): Facilities Head queue, investigation with private notes, information requests and replies, resolution, notifications, history.
 - **Golf Cart Transportation** (`golf_cart.py`): single, multi-leg, and recurring trips; approve with adjusted times or decline; student cancel and change; manual outcomes.
 - **Locker Rental** (`lockers.py`): 24-hour reservations with expiry, Finance payment verification, key handover, return, and loss, and a maintenance block.
 - **Lost and Found** (`lost_found.py`): private lost and found reports, custody confirmation, manual matching, collection, and closing with a reason.
 - **Maintenance** (`maintenance.py`): reports at typed locations (CR-51), issue triage and duplicate linking, technician and contractor assignment, technician task pages, and verification.
 - New synthetic accounts: `head-a` (Facilities Head), `finance-a` (Finance officer), `technician-a`, `technician-b`. The module menu now lists every module for each role (CR-27, CR-28).
-- Product checks rose from 182 to 366 (483 including evaluation). Checking the modules against their PDFs added staff maintenance reporting, a resolved-complaints page for the Head, and locker update and deactivation (CR-42 to CR-44); the remaining differences are logged as deferrals (CR-45 to CR-48). Every page now shares one simple built-in style sheet (CR-49), and golf cart pickup and destination use the team's campus points (CR-50). The frozen evaluation suite, harness, and agent files are unchanged (CR-41), so the 38/50 evaluation result does not cover these modules.
+- Product checks rose from 182 to 371 (488 including evaluation). Checking the modules against their PDFs added staff maintenance reporting, a resolved-complaints page for the Head, and locker update and deactivation (CR-42 to CR-44); the remaining differences are logged as deferrals (CR-45 to CR-48). Every page now shares one simple built-in style sheet (CR-49), and golf cart pickup and destination use the team's campus points (CR-50). The frozen evaluation suite, harness, and agent files are unchanged (CR-41), so the 38/50 evaluation result does not cover these modules.
+
+### Release review fixes
+
+- LK-R04 now serializes Finance verifications. Reusing a verified receipt leaves the second active reservation reserved and sends the duplicate to Facilities. Rejected payments also appear in the staff review list.
+- GC-R08 records every affected trip cancellation when Facilities declines a request. Existing historical records remain unchanged.
+- For the cost breakdown and regression evidence see `docs/d3/D3-Task-Costs.csv` and `docs/d3/D3-Defect-Log.md`.
 
 ### Evaluation & Efficiency
 

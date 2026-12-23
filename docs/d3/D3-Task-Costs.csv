@@ -1,0 +1,53 @@
+Cohort,Task,Attempts counted,Passes,Input tokens,Output tokens,Total tokens,Configured USD,Scope
+D1,AH-T01,1,,13646,635,14281,0.00,Logged attempts including retries
+D1,AH-T02,1,,27461,1776,29237,0.00,Logged attempts including retries
+D1,AH-T03,1,,23222,1324,24546,0.00,Logged attempts including retries
+D1,AH-T04,1,,28669,1674,30343,0.00,Logged attempts including retries
+D1,AH-T05,1,,42107,4219,46326,0.00,Logged attempts including retries
+D1,AH-BROWSER,2,,149214,11816,161030,0.00,Logged attempts including retries
+D1,AH-T06,3,,88098,8990,97088,0.00,Logged attempts including retries
+D1,AH-T07,1,,52120,1658,53778,0.00,Logged attempts including retries
+D1,AH-T08,1,,38118,548,38666,0.00,Logged attempts including retries
+D1,AH-T09,1,,100690,3245,103935,0.00,Logged attempts including retries
+D1,AH-T10,1,,96935,1969,98904,0.00,Logged attempts including retries
+baseline,AH-T04,5,5,577863,16604,594467,0.00,Graded runs only
+baseline,AH-T06,5,4,401454,13111,414565,0.00,Graded runs only
+baseline,AH-T07,5,2,429042,12018,441060,0.00,Graded runs only
+baseline,AH-T08,5,4,418478,8087,426565,0.00,Graded runs only
+baseline,AH-T09,5,5,361843,8458,370301,0.00,Graded runs only
+baseline,AH-T10,5,0,471300,23126,494426,0.00,Graded runs only
+baseline,AH-T11,5,0,768039,22484,790523,0.00,Graded runs only
+baseline,AH-T12,5,4,638972,13316,652288,0.00,Graded runs only
+baseline,AH-T13,5,4,449024,21715,470739,0.00,Graded runs only
+baseline,VR-T01,5,5,90445,4754,95199,0.00,Graded runs only
+planner,AH-T04,2,2,139137,3785,142922,0.00,Graded runs only
+planner,AH-T06,2,1,200337,5691,206028,0.00,Graded runs only
+planner,AH-T07,2,2,160421,3646,164067,0.00,Graded runs only
+planner,AH-T08,2,1,201663,4719,206382,0.00,Graded runs only
+planner,AH-T09,2,2,172597,5567,178164,0.00,Graded runs only
+planner,AH-T10,2,0,232457,10278,242735,0.00,Graded runs only
+planner,AH-T11,2,0,350867,11895,362762,0.00,Graded runs only
+planner,AH-T12,2,2,246001,5264,251265,0.00,Graded runs only
+planner,AH-T13,2,2,282024,6140,288164,0.00,Graded runs only
+planner,VR-T01,2,2,72424,4188,76612,0.00,Graded runs only
+regression-3-steps,AH-T04,5,2,125470,6957,132427,0.00,Graded runs only
+regression-3-steps,AH-T06,5,0,88263,4479,92742,0.00,Graded runs only
+regression-3-steps,AH-T07,5,1,87988,5281,93269,0.00,Graded runs only
+regression-3-steps,AH-T08,5,1,97778,4289,102067,0.00,Graded runs only
+regression-3-steps,AH-T09,5,2,90774,3614,94388,0.00,Graded runs only
+regression-3-steps,AH-T10,5,0,91584,9576,101160,0.00,Graded runs only
+regression-3-steps,AH-T11,5,0,145695,2518,148213,0.00,Graded runs only
+regression-3-steps,AH-T12,5,0,136681,2626,139307,0.00,Graded runs only
+regression-3-steps,AH-T13,5,1,162449,10137,172586,0.00,Graded runs only
+regression-3-steps,VR-T01,5,3,44961,4854,49815,0.00,Graded runs only
+d3-trial-01,AH-T07,1,1,51689,1070,52759,0.00,Graded runs only
+d3-final,AH-T04,5,5,163700,3647,167347,0.00,Graded runs only
+d3-final,AH-T06,5,3,632026,11070,643096,0.00,Graded runs only
+d3-final,AH-T07,5,5,412670,9855,422525,0.00,Graded runs only
+d3-final,AH-T08,5,5,195417,4142,199559,0.00,Graded runs only
+d3-final,AH-T09,5,4,411327,9823,421150,0.00,Graded runs only
+d3-final,AH-T10,5,3,312268,10474,322742,0.00,Graded runs only
+d3-final,AH-T11,5,0,1026678,25957,1052635,0.00,Graded runs only
+d3-final,AH-T12,5,4,659051,14220,673271,0.00,Graded runs only
+d3-final,AH-T13,5,4,645860,15884,661744,0.00,Graded runs only
+d3-final,VR-T01,5,5,88619,5290,93909,0.00,Graded runs only

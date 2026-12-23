@@ -1,6 +1,6 @@
 # Deliverable 3 · Remaining five modules: task specs
 
-The instructor required all seven Facilities modules in Release 1.0 (CR-26, replacing CR-25). This file specifies the five modules that were not in the D2 scope. The IDs and priorities below are proposed by the project team from the requirements PDFs. Scope decisions and assumptions are CR-26 to CR-40 in the [change-request log](docs/d2/D2-Change-Request-Log.md). Status is tracked in the [traceability table](docs/d3/D3-Traceability.md).
+The instructor required all seven Facilities modules in Release 1.0 (CR-26, replacing CR-25). This file specifies the five modules that were not in the D2 scope. The IDs and priorities below are proposed by the project team from the requirements PDFs. Scope decisions and assumptions are CR-26 to CR-51 in the [change-request log](docs/d2/D2-Change-Request-Log.md). Status is tracked in the [traceability table](docs/d3/D3-Traceability.md).
 
 Sources:
 
@@ -12,7 +12,7 @@ Sources:
 
 ## Rules for all tasks
 
-- **Target files:** Each service task changes only its own service file (`complaints.py`, `golf_cart.py`, `lockers.py`, `lost_found.py`, `maintenance.py`) and the shared helpers in `facilities_common.py`. Each browser task changes only its own section of `app.py`, as After-Hours and Visitor pages do. Leave `after_hours.py`, `visitor_requests.py`, the evaluation suite, and existing tests unchanged, except for the navigation check named in CR-27.
+- **Target files:** Each service task changes only its own service file (`complaints.py`, `golf_cart.py`, `lockers.py`, `lost_found.py`, `maintenance.py`) and the shared helpers in `facilities_common.py`. Each browser task changes only its own section of `app.py`, as After-Hours and Visitor pages do. Leave `after_hours.py`, `visitor_requests.py`, the evaluation suite, and existing tests unchanged, except for documented scope corrections in CR-27 and CR-42 and added regression assertions.
 - **Out of scope for all tasks:** Real university sign-in, HTTPS, email or push notifications, file uploads (photos, receipts, evidence), and analytics dashboards. See CR-28 to CR-40 for each module.
 - **Data:** Synthetic data only. Callers get the user ID and role from the server-side session. Return dates, times, and timezone-aware datetimes as Python values. Store event times in Africa/Cairo time and reject event times without a timezone with `ValueError` naming the field.
 - **Validation:** Invalid input raises `ValueError` whose message is the invalid field's name, and saves nothing.
@@ -65,7 +65,7 @@ Sources:
 | GC-R05 | Must | Before pickup, students cancel a trip or the whole request, or change a trip. A changed trip returns to Facilities for confirmation. | §§1, 5, 8 |
 | GC-R06 | Must | Facilities manually marks scheduled trips Completed or Not Fulfilled (with reason), never automatically. | §§1, 6, 7 |
 | GC-R07 | Must | In-app notifications to the student (submission, approval or decline, confirmed or adjusted times, changes, cancellations) and to Facilities (new or modified requests). | §10 |
-| GC-R08 | Must | History of every request and trip status change. | §§7, 11 |
+| GC-R08 | Must | History of every request and trip status change, including individual trip cancellations on decline. | §§7, 11 |
 | GC-R09 | Should | Search and filters, schedule calendar, conflict warnings, demand statistics, and pickup reminders. Deferred (CR-31). | §§6, 8, 10, 13 |
 
 ### GC-T01 — Golf Cart service · GC-R01 to GC-R08
@@ -90,7 +90,7 @@ Sources:
 | LK-R01 | Must | Students see lockers by building, floor, and number with status Available, Reserved, Taken, or Under Maintenance. | §§2–4 |
 | LK-R02 | Must | Students reserve one Available locker. It is held for 24 hours with a visible deadline, and the server prevents two reservations of the same locker. | §§2, 4, 7 |
 | LK-R03 | Must | Unpaid reservations expire after 24 hours and the locker becomes Available again. | §§2, 7 |
-| LK-R04 | Must | Only Finance verifies a payment against a reservation and payment reference; only a verified payment makes the locker Taken. Late or unmatched payments are flagged. | §6 |
+| LK-R04 | Must | Only Finance verifies a payment against a reservation and payment reference; only a verified payment makes the locker Taken. Duplicate, late and rejected payments go to staff review. | §§6–7 |
 | LK-R05 | Must | Facilities records key handover, return, and loss. Returned undamaged lockers become Available; damaged ones go Under Maintenance. | §§3, 5, 9 |
 | LK-R06 | Must | Facilities maintains the locker inventory, blocks damaged lockers, and returns them to service only when no maintenance issue is open and no rental is active. | §§5, 8 |
 | LK-R07 | Must | Notifications: reservation deadline and payment confirmation (collect the key). | §4 |

@@ -79,6 +79,8 @@ def test_finance_can_reject_a_payment(demo):
                      form={"payment_reference": "PAY-X", "note": "Synthetic: amount wrong"}))
     page = send(app, f"/lockers/reservations/{reference}", cookie=accounts["student-a"])["body"]
     assert "Rejected / Not Matched" in page and "Synthetic: amount wrong" not in page
+    staff = send(app, "/facilities/lockers", cookie=accounts["reviewer-a"])["body"]
+    assert "PAY-X" in staff and "Rejected / Not Matched" in staff and "Synthetic: amount wrong" in staff
 
 
 def test_facilities_update_and_deactivate_through_the_page(demo):

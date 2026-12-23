@@ -1,6 +1,6 @@
 # Deliverable 3 · Defect Log (Release 1.0)
 
-**System:** Facilities Department System (After-Hours Access & Visitor Requests)  
+**System:** Facilities Department System, all seven modules (CR-26)
 **Baseline Release Tested:** D2 Release Candidate 1 (`88d53d9`) → **Target Release:** D3 Release 1.0 (`final`)
 
 Every defect reported against RC1 (from the Testing course or internal pre-release audit) is triaged as **Fixed**, **Deferred**, or **Rejected** with a clear rationale. Every fixed defect includes a regression test written before the fix and verified to fail for the expected reason first.
@@ -39,8 +39,21 @@ Reproduce from the repository root with `python -m pytest -q docs/d3/testing/tes
 
 ---
 
-## 3. Known Deferred Scope Items (Cross-Referenced to Change-Request Log)
+## 3. Seven-module release review, 23 December 2026
+
+These findings came from internal checks after the two-module RC1 handoff. Testing-course results remain in section 2.
+
+| ID | Requirement and impact | Decision and evidence |
+| --- | --- | --- |
+| DEF-MT-01 | MT-R01, CR-42. Technician task alerts appeared as personal reports without a report link. | Fixed during CR-42. Separate the lists. See `tests/test_maintenance_app.py::test_technician_report_notifications_link_to_reports`. |
+| DEF-LK-01 | LK-R04, high. One receipt could allocate two lockers across distinct reservations. | Fixed. A write transaction checks for a verified reference before allocation. A duplicate goes to Pending Review and leaves the other active reservation intact. See `tests/test_release_regressions.py::test_one_payment_cannot_allocate_two_lockers` for sequential and simultaneous attempts. |
+| DEF-LK-02 | LK-R04, medium. Rejected payments were missing from Facilities follow-up. | Fixed. Show both rejected and pending payments with their status and staff-only note. See `tests/test_lockers_app.py::test_finance_can_reject_a_payment`. |
+| DEF-GC-01 | GC-R08, medium. Declines cancelled trips without individual audit entries. | Fixed. Save a cancellation per pending trip alongside the decline. See `tests/test_release_regressions.py::test_decline_audits_each_cancelled_trip` for single, multi-leg and recurring cases. |
+
+The five new cases and the strengthened rejection check failed before the fixes. All six passed afterwards. The service returns the existing action result Flagged and stores Pending Review as the payment status. Staff must review any older duplicate allocations separately. The release does not reconstruct past events.
+
+## 4. Known Deferred Scope Items (Cross-Referenced to Change-Request Log)
 
 Items intentionally left outside Release 1.0 scope are tracked transparently in [D2-Change-Request-Log.md](../d2/D2-Change-Request-Log.md) rather than silently dropped:
 - **Deferred pending Facilities policy:** Reapproval confirmation (CR-03), overlap/duplicate rules (`AH-R14` CR-05, `VR-R08` CR-12), national ID fields (CR-09), student rejection-reason visibility (CR-13, CR-19), dashboard grouping rules (CR-20), and recurring approval policy (CR-04).
-- **Deferred as non-core / out of prototype scope:** Queue/building/visitor filters (`AH-R11`, `AH-R12` building filter, `VR-R07`, CR-06, CR-15), visitor edit/cancel (CR-14), Security integration (CR-16), university SSO & HTTPS (CR-17), actual departures (CR-08), dashboard browser page (CR-24), and the other five Facilities modules (CR-25).
+- **Deferred as non-core / out of prototype scope:** Queue/building/visitor filters (`AH-R11`, `AH-R12` building filter, `VR-R07`, CR-06, CR-15), visitor edit/cancel (CR-14), Security integration (CR-16), university SSO & HTTPS (CR-17), actual departures (CR-08), and dashboard browser page (CR-24). CR-26 superseded CR-25 and brought all seven modules into scope. See CR-29 through CR-51 for module-specific decisions.

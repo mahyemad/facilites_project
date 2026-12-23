@@ -2,7 +2,7 @@
 
 CS495 · Facilities Department System (all seven modules, CR-26) · Release 1.0 (`final`)
 
-The project team conducted both internal security rounds. Mahy reviewed the three agent changes and reran all three visitor regression cases. The five modules added under CR-26 are awaiting teammate review, including approval of the two changed checks (CR-27, CR-42).
+The project team conducted both internal security rounds. Mahy reviewed the three agent changes and reran all three visitor regression cases. On 23 December 2026 the team approved the exact role menus (CR-27) and staff maintenance reporting with private reports and separate technician alerts (CR-42). Mahy communicated both team decisions.
 
 ## Mahy Emadeldin
 

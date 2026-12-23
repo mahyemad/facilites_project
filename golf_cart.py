@@ -220,8 +220,12 @@ def decline_transport_request(store, reference, *, actor_role, actor_id, decided
                            "WHERE reference=? AND status=?", (DECLINED, actor_id, when, reason, reference, PENDING))
         if not cur.rowcount:
             return False
+        pending = conn.execute("SELECT trip_id FROM transport_trips WHERE reference=? AND status=?",
+                               (reference, PENDING)).fetchall()
         conn.execute("UPDATE transport_trips SET status=? WHERE reference=? AND status=?",
                      (CANCELLED, reference, PENDING))
+        for trip in pending:
+            _history(conn, reference, trip["trip_id"], actor_id, when, PENDING, CANCELLED, "Request declined")
         _history(conn, reference, None, actor_id, when, PENDING, DECLINED, reason)
         student = conn.execute("SELECT student_id FROM transport_requests WHERE reference=?",
                                (reference,)).fetchone()
